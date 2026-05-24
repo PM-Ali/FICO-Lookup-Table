@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Quality — Tab Exploration</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sf-primary:#101b22;--sf-container:#16252f;--sf-raised:#1c2e3d;--sf-hover:#1a3a5c;
+  --sf-disabled:#304552;--tx-primary:#fbfbfb;--tx-secondary:#d0d6da;--tx-disabled:#5e707a;
+  --tx-link:#79a7ff;--sk-primary:#5e707a;--sk-focus:#aac5fb;--fl-success:#66e5c5;
+  --fl-info:#b5acff;--fl-danger:#ffa5a9;--fl-caution:#ffde33;
+  --fl-info-bg:rgba(181,172,255,.10);--fl-info-bg-subtle:rgba(181,172,255,.06);--fl-info-border:rgba(181,172,255,.15);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf-primary);color:var(--tx-primary);font-family:'Outfit',sans-serif;font-size:14px;line-height:1.5;padding:24px;min-height:100vh}
+h1{font-family:'Inter',sans-serif;font-size:22px;font-weight:700;margin-bottom:8px}
+.page-sub{font-size:13px;color:var(--tx-secondary);margin-bottom:32px}
+
+/* Tab bar mockup */
+.tab-bar{display:flex;gap:0;border-bottom:2px solid var(--sk-primary);margin-bottom:20px}
+.tab-item{font-family:'Inter',sans-serif;font-size:12px;font-weight:600;padding:10px 18px;color:var(--tx-secondary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .12s}
+.tab-item:hover{color:var(--tx-primary)}
+.tab-item.active{color:var(--tx-link);border-bottom-color:var(--tx-link)}
+
+/* Cards */
+.info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.info-card{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;padding:14px 16px}
+.info-card-label{font-family:'Inter',sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-secondary)}
+.info-card-val{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;margin:4px 0 2px}
+.info-card-val.red{color:var(--fl-danger)}.info-card-val.green{color:var(--fl-success)}.info-card-val.blue{color:var(--fl-info)}.info-card-val.purple{color:var(--fl-info)}
+.info-card-sub{font-size:10px;color:var(--tx-disabled)}
+.info-card-trend{font-size:10px;font-weight:600;margin-top:2px}
+.info-card-trend.up{color:var(--fl-success)}.info-card-trend.down{color:var(--fl-danger)}
+
+/* Donut section */
+.quality-section{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.quality-panel{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;padding:18px 20px}
+.quality-panel h3{font-family:'Inter',sans-serif;font-size:13px;font-weight:700;margin-bottom:12px}
+.donut-center{display:flex;align-items:center;justify-content:center;gap:20px}
+.donut-legend{display:flex;flex-direction:column;gap:6px}
+.donut-legend-item{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--tx-secondary)}
+.donut-legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.donut-legend-val{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--tx-primary);margin-left:auto;padding-left:12px}
+
+/* Trend chart */
+.trend-section{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;padding:18px 20px;margin-bottom:16px}
+.trend-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.trend-header h3{font-family:'Inter',sans-serif;font-size:13px;font-weight:700}
+.trend-header .badge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:4px;background:rgba(102,229,197,.12);color:var(--fl-success)}
+.chart-area{position:relative;height:120px;border-bottom:1px solid var(--sk-primary);margin-bottom:8px}
+.chart-line{position:absolute;bottom:0;left:0;right:0;height:100%}
+.chart-grid-line{position:absolute;left:0;right:0;border-top:1px dashed rgba(94,112,122,.2)}
+.chart-grid-label{position:absolute;left:-28px;font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--tx-disabled);transform:translateY(-50%)}
+.bar-container{display:flex;align-items:flex-end;gap:3px;height:100%;padding:0 2px}
+.bar-day{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar-stack{width:100%;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.bar-clean{background:var(--fl-success);border-radius:2px 2px 0 0;opacity:.8}
+.bar-malformed{background:var(--fl-danger);border-radius:0;opacity:.7}
+.bar-label{font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--tx-disabled);margin-top:4px}
+
+/* Breakdown table */
+.breakdown-table{width:100%;border-collapse:collapse;font-size:11px}
+.breakdown-table th{text-align:left;font-family:'Inter',sans-serif;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);padding:8px 10px;border-bottom:1px solid var(--sk-primary)}
+.breakdown-table td{padding:8px 10px;border-bottom:1px solid rgba(94,112,122,.1)}
+.breakdown-table .field-name{font-family:'JetBrains Mono',monospace;font-weight:500;color:var(--tx-primary)}
+.breakdown-table .pct-bar{height:6px;border-radius:3px;background:var(--sf-raised);overflow:hidden;min-width:80px}
+.breakdown-table .pct-fill{height:100%;border-radius:3px}
+.breakdown-table .pct-val{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:10px}
+
+/* Disclaimer */
+.disclaimer-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(121,167,255,.05);border:1px solid rgba(121,167,255,.12);border-radius:8px;margin-bottom:16px;font-size:11px;color:var(--tx-secondary)}
+.disclaimer-bar .icon{font-size:16px;color:var(--tx-link);flex-shrink:0}
+.disclaimer-bar strong{color:var(--tx-primary)}
+
+/* Composition filter */
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.toolbar select{background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:6px;color:var(--tx-primary);font-family:'Inter',sans-serif;font-size:12px;padding:6px 10px;outline:none}
+.toolbar .date-range{display:flex;align-items:center;gap:6px}
+.toolbar .date-range label{font-family:'Inter',sans-serif;font-size:11px;color:var(--tx-secondary);font-weight:500}
+.toolbar input[type="date"]{background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:6px;color:var(--tx-primary);font-family:'Inter',sans-serif;font-size:12px;padding:6px 10px;outline:none}
+</style>
+</head>
+<body>
+<h1>Data Quality as a Dedicated Tab</h1>
+<p class="page-sub">Exploring the idea of making Data Quality its own section — separate from the Unprocessed queue management — focused on metrics, trends, and field-level breakdown.</p>
+
+<!-- Tab bar showing where it would live -->
+<div class="tab-bar">
+  <div class="tab-item">Overview</div>
+  <div class="tab-item">Reconciliation</div>
+  <div class="tab-item">Unprocessed Data</div>
+  <div class="tab-item active">Data Quality</div>
+  <div class="tab-item">SLA</div>
+</div>
+
+<!-- Disclaimer -->
+<div class="disclaimer-bar">
+  <span class="icon">&#9432;</span>
+  <span><strong>Maintenance Composition</strong> — Records are processed via the Maintenance Composition to update Features and Profiles. Quality metrics reflect schema validation results across all ingested data.</span>
+</div>
+
+<!-- Toolbar -->
+<div class="toolbar">
+  <select>
+    <option>All Compositions</option>
+    <option>Bank-0001</option>
+    <option>New-Bank-0001</option>
+    <option>FeaturePerfEP-0006</option>
+    <option>m0perf</option>
+  </select>
+  <div class="date-range">
+    <label>From</label>
+    <input type="date" value="2026-05-08">
+    <label>To</label>
+    <input type="date" value="2026-05-21">
+  </div>
+</div>
+
+<!-- Summary cards -->
+<div class="info-grid">
+  <div class="info-card">
+    <div class="info-card-label">Total Records Processed</div>
+    <div class="info-card-val">12,847</div>
+    <div class="info-card-sub">In selected range</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Clean Rate</div>
+    <div class="info-card-val green">75.2%</div>
+    <div class="info-card-trend up">&#9650; +4.1% vs prior period</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Malformed Records</div>
+    <div class="info-card-val red">3,184</div>
+    <div class="info-card-trend up">&#9660; -312 vs prior period</div>
+  </div>
+  <div class="info-card">
+    <div class="info-card-label">Fields Affected</div>
+    <div class="info-card-val purple">8</div>
+    <div class="info-card-sub">Distinct field errors</div>
+  </div>
+</div>
+
+<!-- Donut + Breakdown side by side -->
+<div class="quality-section">
+  <!-- Donut -->
+  <div class="quality-panel">
+    <h3>Quality Ratio</h3>
+    <div class="donut-center">
+      <svg viewBox="0 0 100 100" style="width:110px;height:110px">
+        <circle cx="50" cy="50" r="38" fill="none" stroke="#304552" stroke-width="10"/>
+        <circle cx="50" cy="50" r="38" fill="none" stroke="var(--fl-success)" stroke-width="10" stroke-dasharray="179 60" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+        <circle cx="50" cy="50" r="38" fill="none" stroke="var(--fl-danger)" stroke-width="10" stroke-dasharray="60 179" stroke-dashoffset="-179" transform="rotate(-90 50 50)"/>
+        <text x="50" y="47" text-anchor="middle" fill="var(--tx-primary)" font-family="JetBrains Mono" font-size="16" font-weight="700">75.2%</text>
+        <text x="50" y="61" text-anchor="middle" fill="var(--tx-disabled)" font-family="Inter" font-size="8">clean</text>
+      </svg>
+      <div class="donut-legend">
+        <div class="donut-legend-item"><div class="donut-legend-dot" style="background:var(--fl-success)"></div>Clean records<span class="donut-legend-val">9,663</span></div>
+        <div class="donut-legend-item"><div class="donut-legend-dot" style="background:var(--fl-danger)"></div>Malformed<span class="donut-legend-val">3,184</span></div>
+      </div>
+    </div>
+  </div>
+  <!-- Breakdown by error type -->
+  <div class="quality-panel">
+    <h3>Error Type Breakdown</h3>
+    <table class="breakdown-table">
+      <thead><tr><th>Error Type</th><th>Count</th><th>Share</th><th></th></tr></thead>
+      <tbody>
+        <tr><td class="field-name">Invalid Date Format</td><td class="pct-val">412</td><td><div class="pct-bar"><div class="pct-fill" style="width:38%;background:var(--fl-danger)"></div></div></td><td class="pct-val" style="color:var(--fl-danger)">13%</td></tr>
+        <tr><td class="field-name">Missing Currency Code</td><td class="pct-val">201</td><td><div class="pct-bar"><div class="pct-fill" style="width:24%;background:var(--fl-caution)"></div></div></td><td class="pct-val" style="color:var(--fl-caution)">6.3%</td></tr>
+        <tr><td class="field-name">Negative Amount</td><td class="pct-val">187</td><td><div class="pct-bar"><div class="pct-fill" style="width:22%;background:var(--fl-caution)"></div></div></td><td class="pct-val" style="color:var(--fl-caution)">5.9%</td></tr>
+        <tr><td class="field-name">Invalid Enum</td><td class="pct-val">156</td><td><div class="pct-bar"><div class="pct-fill" style="width:18%;background:var(--fl-caution)"></div></div></td><td class="pct-val" style="color:var(--fl-caution)">4.9%</td></tr>
+        <tr><td class="field-name">Null Account #</td><td class="pct-val">128</td><td><div class="pct-bar"><div class="pct-fill" style="width:15%;background:var(--tx-disabled)"></div></div></td><td class="pct-val">4.0%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 14-day trend -->
+<div class="trend-section">
+  <div class="trend-header">
+    <h3>Daily Clean Rate — 14 Day Trend</h3>
+    <span class="badge">&#9650; +22% improvement</span>
+  </div>
+  <div style="position:relative;padding-left:32px">
+    <div class="chart-area">
+      <div class="chart-grid-line" style="bottom:100%"><span class="chart-grid-label">100%</span></div>
+      <div class="chart-grid-line" style="bottom:75%"><span class="chart-grid-label">75%</span></div>
+      <div class="chart-grid-line" style="bottom:50%"><span class="chart-grid-label">50%</span></div>
+      <div class="chart-grid-line" style="bottom:25%"><span class="chart-grid-label">25%</span></div>
+      <div class="bar-container">
+        <div class="bar-day"><div class="bar-stack"><div class="bar-malformed" style="height:47%"></div><div class="bar-clean" style="height:53%"></div></div><span class="bar-label">8</span></div>
+        <div class="bar-day"><div class="bar-stack"><div class="bar-malformed" style="height:44%"></div><div class="bar-clean" style="height:56%"></div></div><span class="bar-label">9</span></div>
+        <div class="bar-day"><div class="bar-stack"><div class="bar-malformed" style="height:42%"></div><div class="bar-clean" style="height:58%"></div></div><span class="bar-label">10</span></div>
+        <div class="bar-day"><div class="bar-stack"><div class="bar-malformed" style="height:40%"></div><div class="bar-clean" style="height:60%"></div></div><span class="bar-label">11</span></div>
+        <div class="bar-day"><div class="bar-stack"><div class="bar-malformed" style="height:38%"></div><div class="bar-clean" style="height:62%"></div></div><span class="bar-label">12</span></div>
+        <div class="bar-day"><div class="bar-stack"><div class="bar-malformed" style="height:36%"></div><div class="bar-clean" style="height:64%"></div></div><span class="bar-label">13</span></div>
+        <div class="bar-day"><div class="bar-stack"><div class="bar-malformed" style="height:34%"></div><div class="bar-clean" style="height:66%"></div></div><span class="bar-label">14</span></div>
+        <div class="bar-day"><div class="bar-stack"><div class="bar-malformed" style="height:32%"></div><div class="bar-clean" style="height:68%"></div></div><span class="bar-label">15</span></div>
+        <div class="bar-day"><div class="bar-stack"><div class="bar-malformed" style="height:30%"></div><div class="bar-clean" style="height:70%"></div></div><span class="bar-label">16</span></div>
+        <div class="bar-day"><div class="bar-stack"><div class="bar-malformed" style="height:29%"></div><div class="bar-clean" style="height:71%"></div></div><span class="bar-label">17</span></div>
+        <div class="bar-day"><div class="bar-stack"><div class="bar-malformed" style="height:28%"></div><div class="bar-clean" style="height:72%"></div></div><span class="bar-label">18</span></div>
+        <div class="bar-day"><div class="bar-stack"><div class="bar-malformed" style="height:27%"></div><div class="bar-clean" style="height:73%"></div></div><span class="bar-label">19</span></div>
+        <div class="bar-day"><div class="bar-stack"><div class="bar-malformed" style="height:26%"></div><div class="bar-clean" style="height:74%"></div></div><span class="bar-label">20</span></div>
+        <div class="bar-day"><div class="bar-stack"><div class="bar-malformed" style="height:25%"></div><div class="bar-clean" style="height:75%"></div></div><span class="bar-label">21</span></div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;gap:16px;margin-top:8px;font-size:10px">
+    <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:var(--fl-success);opacity:.8"></span>Clean records</span>
+    <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:var(--fl-danger);opacity:.7"></span>Malformed records</span>
+  </div>
+</div>
+
+</body>
+</html>

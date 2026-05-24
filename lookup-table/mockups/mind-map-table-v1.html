@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reference Data Capabilities - Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#101b22;--surface:#16252f;--card:#1f323f;--border:#304552;
+--text-primary:#fbfbfb;--text-secondary:#8a99a3;--text-muted:#5e707a;
+--blue:#0a6de6;--blue-light:#79a7ff;--green:#00d49e;--orange:#ff704a;
+--magenta:#fa618d;--purple:#9288fd;--teal:#58e6e9;--yellow:#ffd600;
+--radius-sm:4px;--radius-md:8px;--radius-lg:12px;--radius-xl:16px;
+--shadow-sm:0 1px 3px rgba(0,0,0,.3);--shadow-md:0 4px 12px rgba(0,0,0,.4);
+--shadow-lg:0 8px 24px rgba(0,0,0,.5);
+--font-sans:'Inter',system-ui,sans-serif;--font-mono:'JetBrains Mono',monospace;
+--transition:200ms cubic-bezier(.4,0,.2,1);
+}
+html{font-size:14px;scroll-behavior:smooth}
+body{
+font-family:var(--font-sans);background:var(--bg);color:var(--text-primary);
+min-height:100vh;line-height:1.5;
+background-image:
+  linear-gradient(rgba(48,69,82,.07) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(48,69,82,.07) 1px,transparent 1px);
+background-size:32px 32px;
+}
+.header{
+background:rgba(22,37,47,.94);border-bottom:1px solid var(--border);
+padding:18px 32px;display:flex;align-items:center;gap:16px;
+position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);
+}
+.header-logo{
+width:36px;height:36px;border-radius:var(--radius-md);
+background:linear-gradient(135deg,var(--blue),var(--blue-light));
+display:flex;align-items:center;justify-content:center;
+font-weight:800;font-size:15px;color:#fff;flex-shrink:0;
+}
+.header h1{font-size:1.2rem;font-weight:700;letter-spacing:-.02em}
+.header-sub{font-size:.78rem;color:var(--text-muted);margin-left:auto;font-family:var(--font-mono)}
+.stats-bar{
+display:flex;gap:0;padding:0 32px;background:var(--surface);border-bottom:1px solid var(--border);
+}
+.stat-item{flex:1;padding:12px 16px;text-align:center;position:relative}
+.stat-item+.stat-item::before{content:'';position:absolute;left:0;top:20%;height:60%;width:1px;background:var(--border)}
+.stat-value{font-size:1.4rem;font-weight:800;font-family:var(--font-mono)}
+.stat-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-top:2px}
+.stat-acquire .stat-value{color:var(--blue-light)}
+.stat-manage .stat-value{color:var(--green)}
+.stat-protect .stat-value{color:var(--orange)}
+.stat-total .stat-value{color:var(--text-primary)}
+.main{padding:24px 32px 48px;max-width:1920px;margin:0 auto}
+.section-title{
+font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;
+color:var(--text-muted);margin-bottom:12px;font-weight:600;
+display:flex;align-items:center;gap:8px;
+}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.cap-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:28px}
+.cap-card{
+background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);
+padding:14px;transition:all var(--transition);position:relative;overflow:hidden;
+}
+.cap-card:hover{border-color:var(--text-muted);transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.cap-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.cap-card[data-cap="lookup"]::before{background:var(--purple)}
+.cap-card[data-cap="enrichment"]::before{background:var(--teal)}
+.cap-card[data-cap="reflist"]::before{background:var(--yellow)}
+.cap-card[data-cap="datastore"]::before{background:var(--blue-light)}
+.cap-card[data-cap="datamanagement"]::before{background:var(--blue-light)}
+.cap-card[data-cap="routing"]::before{background:var(--green)}
+.cap-card[data-cap="credentials"]::before{background:var(--orange)}
+.cap-icon{font-size:1.25rem;margin-bottom:6px}
+.cap-name{font-size:.78rem;font-weight:700;margin-bottom:4px}
+.cap-def{font-size:.67rem;color:var(--text-secondary);line-height:1.45}
+.legend{
+display:flex;flex-wrap:wrap;gap:16px;align-items:center;
+background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+padding:12px 20px;margin-bottom:20px;
+}
+.legend-group{display:flex;align-items:center;gap:8px}
+.legend-title{font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);font-weight:600}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:.7rem;color:var(--text-secondary)}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.legend-pill{padding:2px 8px;border-radius:99px;font-size:.63rem;font-weight:600}
+.legend-sep{width:1px;height:20px;background:var(--border)}
+.toolbar{display:flex;gap:8px;margin-bottom:14px}
+.toolbar-btn{
+padding:6px 14px;border-radius:var(--radius-md);font-size:.72rem;font-weight:600;
+background:var(--card);border:1px solid var(--border);color:var(--text-secondary);
+cursor:pointer;transition:all var(--transition);font-family:var(--font-sans);
+}
+.toolbar-btn:hover{background:var(--surface);color:var(--text-primary);border-color:var(--text-muted)}
+.tree{display:flex;flex-direction:column;gap:12px}
+.pillar{
+background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);
+overflow:hidden;transition:border-color var(--transition);
+}
+.pillar:hover{border-color:color-mix(in srgb,var(--border) 50%,var(--text-muted))}
+.pillar-header{
+display:flex;align-items:center;gap:14px;padding:14px 20px;cursor:pointer;
+user-select:none;transition:background var(--transition);
+}
+.pillar-header:hover{background:rgba(255,255,255,.02)}
+.pillar-node{
+width:42px;height:42px;border-radius:var(--radius-md);display:flex;
+align-items:center;justify-content:center;font-weight:800;font-size:.8rem;
+color:#fff;flex-shrink:0;letter-spacing:.04em;
+}
+.pillar[data-pillar="acquire"] .pillar-node{background:linear-gradient(135deg,var(--blue),var(--blue-light))}
+.pillar[data-pillar="manage"] .pillar-node{background:linear-gradient(135deg,#00a67e,var(--green))}
+.pillar[data-pillar="protect"] .pillar-node{background:linear-gradient(135deg,#e0522e,var(--orange))}
+.pillar-info{flex:1}
+.pillar-name{font-size:1rem;font-weight:700;letter-spacing:.02em}
+.pillar-count{font-size:.7rem;color:var(--text-muted);font-family:var(--font-mono)}
+.pillar-chevron{
+width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+color:var(--text-muted);transition:transform .3s ease;
+}
+.pillar.open .pillar-chevron{transform:rotate(180deg)}
+.pillar-body{max-height:0;overflow:hidden;transition:max-height .45s cubic-bezier(.4,0,.2,1)}
+.pillar.open .pillar-body{max-height:4000px}
+.pillar-content{padding:4px 20px 20px;display:flex;flex-direction:column;gap:10px}
+.cap-group{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px}
+.cap-group-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cap-group-pill{padding:3px 10px;border-radius:99px;font-size:.66rem;font-weight:700;letter-spacing:.02em}
+.pill-lookup{background:rgba(146,136,253,.15);color:var(--purple)}
+.pill-enrichment{background:rgba(88,230,233,.12);color:var(--teal)}
+.pill-reflist{background:rgba(255,214,0,.12);color:var(--yellow)}
+.pill-datastore{background:rgba(121,167,255,.12);color:var(--blue-light)}
+.pill-datamanagement{background:rgba(121,167,255,.12);color:var(--blue-light)}
+.pill-metadata{background:rgba(250,97,141,.12);color:var(--magenta)}
+.pill-routing{background:rgba(0,212,158,.12);color:var(--green)}
+.pill-credentials{background:rgba(255,112,74,.12);color:var(--orange)}
+.cap-group-count{font-size:.63rem;color:var(--text-muted);font-family:var(--font-mono)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+display:inline-flex;align-items:center;padding:4px 10px;
+border-radius:99px;font-size:.68rem;font-weight:500;
+background:rgba(255,255,255,.03);border:1px solid var(--border);
+color:var(--text-secondary);transition:all var(--transition);cursor:default;white-space:nowrap;
+}
+.chip:hover{background:rgba(255,255,255,.07);border-color:var(--text-muted);color:var(--text-primary);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.chip::before{content:'';width:5px;height:5px;border-radius:50%;margin-right:6px;flex-shrink:0}
+.chip-lookup::before{background:var(--purple)}
+.chip-enrichment::before{background:var(--teal)}
+.chip-reflist::before{background:var(--yellow)}
+.chip-datastore::before{background:var(--blue-light)}
+.chip-datamanagement::before{background:var(--blue-light)}
+.chip-metadata::before{background:var(--magenta)}
+.chip-routing::before{background:var(--green)}
+.chip-credentials::before{background:var(--orange)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeUp .35s ease both}
+@media(prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition-duration:0s!important}}
+.blur-callout{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius-xl);
+  padding:20px 24px;margin-bottom:20px;position:relative;overflow:hidden;
+}
+.blur-callout::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--purple),var(--yellow));
+}
+.blur-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.blur-icon{font-size:1.2rem}
+.blur-title{font-size:.85rem;font-weight:700;letter-spacing:-.01em}
+.blur-body{display:flex;align-items:stretch;gap:16px;margin-bottom:14px}
+.blur-col{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px}
+.blur-col-label{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.blur-col-classic{font-size:.72rem;color:var(--text-muted);margin-bottom:8px;font-style:italic}
+.blur-col-now{font-size:.72rem;color:var(--text-secondary);line-height:1.5}
+.blur-col-now strong{color:var(--text-primary);font-weight:600}
+.blur-col-now em{color:var(--text-primary);font-style:italic}
+.blur-vs{display:flex;align-items:center;font-size:.75rem;font-weight:800;color:var(--text-muted);letter-spacing:.08em}
+.blur-footer{font-size:.72rem;color:var(--text-secondary);line-height:1.5;padding-top:12px;border-top:1px solid var(--border)}
+.blur-footer strong{color:var(--text-primary)}
+.compare-table{width:100%;border-collapse:collapse;margin:16px 0 14px;font-size:.72rem}
+.compare-table th{
+  padding:8px 12px;text-align:left;font-weight:700;font-size:.65rem;
+  text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);
+  border-bottom:2px solid var(--border);background:var(--surface);
+}
+.compare-table th:first-child{width:130px;border-radius:var(--radius-md) 0 0 0}
+.compare-table th.col-lookup{color:var(--purple);border-bottom-color:var(--purple)}
+.compare-table th.col-decision{color:var(--yellow);border-bottom-color:var(--yellow)}
+.compare-table td{
+  padding:10px 12px;border-bottom:1px solid rgba(48,69,82,.5);
+  color:var(--text-secondary);vertical-align:top;line-height:1.5;
+}
+.compare-table td:first-child{
+  font-weight:600;color:var(--text-primary);font-size:.68rem;
+  white-space:nowrap;
+}
+.compare-table tr:last-child td{border-bottom:none}
+.compare-table tr:hover td{background:rgba(255,255,255,.02)}
+.compare-table .blur-row{
+  background:linear-gradient(90deg,rgba(146,136,253,.06),rgba(255,214,0,.06));
+}
+.compare-table .blur-row td{
+  color:var(--text-primary);font-weight:500;border-bottom:none;
+  padding-top:12px;padding-bottom:12px;
+}
+.compare-table .blur-row td:first-child{
+  color:var(--orange);font-weight:700;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-logo">F</div>
+  <h1>Reference Data Capabilities in Retail Banking Decisioning</h1>
+  <span class="header-sub">Mind Map v1.0</span>
+</header>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item stat-acquire"><div class="stat-value">27</div><div class="stat-label">Acquire</div></div>
+  <div class="stat-item stat-manage"><div class="stat-value">39</div><div class="stat-label">Manage</div></div>
+  <div class="stat-item stat-protect"><div class="stat-value">36</div><div class="stat-label">Protect</div></div>
+  <div class="stat-item stat-total"><div class="stat-value">102</div><div class="stat-label">Total Scenarios</div></div>
+</div>
+
+<div class="main">
+
+<!-- CAPABILITY DEFINITIONS -->
+<div class="section-title">Capability Definitions</div>
+<div class="cap-grid">
+  <div class="cap-card fade-in" data-cap="lookup">
+    <div class="cap-icon">&#128269;</div>
+    <div class="cap-name">Lookup</div>
+    <div class="cap-def">Pre-loaded key-value table that maps an input to an output at decision time. Now supports expressions &mdash; embedded logic that evaluates, transforms, and calculates. No external call; internally maintained.</div>
+  </div>
+  <div class="cap-card fade-in" data-cap="enrichment">
+    <div class="cap-icon">&#9889;</div>
+    <div class="cap-name">Enrichment</div>
+    <div class="cap-def">Real-time call to an external or internal source that appends new attributes to a record mid-decision. The payload goes in thin and comes out enriched with data the engine did not originally have.</div>
+  </div>
+  <div class="cap-card fade-in" data-cap="reflist">
+    <div class="cap-icon">&#128203;</div>
+    <div class="cap-name">Reference List</div>
+    <div class="cap-def">Curated list of entities &mdash; people, accounts, devices, countries &mdash; used for match/no-match screening. A hit triggers an immediate action: block, escalate, suppress, or route.</div>
+  </div>
+  <div class="cap-card fade-in" data-cap="datamanagement">
+    <div class="cap-icon">&#128451;</div>
+    <div class="cap-name">3rd Party Data Management</div>
+    <div class="cap-def">Versioned cache of external provider responses for reuse across decisions, combined with metadata about the data itself &mdash; last bureau file date, score version, score provider, model vintage &mdash; used to govern freshness, validity, and reuse.</div>
+  </div>
+  <div class="cap-card fade-in" data-cap="routing">
+    <div class="cap-icon">&#128256;</div>
+    <div class="cap-name">Composition Memory</div>
+    <div class="cap-def">The system's memory of component health, fallback paths, and routing state. If a Ruleset is unavailable, route to a Decision Tree. Enables circuit breakers, champion-challenger testing, version control, and segment-based routing without redeployment.</div>
+  </div>
+  <div class="cap-card fade-in" data-cap="credentials">
+    <div class="cap-icon">&#128274;</div>
+    <div class="cap-name">Credential Management</div>
+    <div class="cap-def">Secure storage and lifecycle of authentication credentials for third-party connectors &mdash; API keys, OAuth tokens, certificates. Tracks rotation, rate limits, quotas, and environment isolation.</div>
+  </div>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <span class="legend-title">Pillars:</span>
+  <div class="legend-item"><span class="legend-dot" style="background:var(--blue)"></span>Acquire</div>
+  <div class="legend-item"><span class="legend-dot" style="background:var(--green)"></span>Manage</div>
+  <div class="legend-item"><span class="legend-dot" style="background:var(--orange)"></span>Protect</div>
+  <div class="legend-sep"></div>
+  <span class="legend-title">Capabilities:</span>
+  <div class="legend-item"><span class="legend-pill pill-lookup">Lookup</span></div>
+  <div class="legend-item"><span class="legend-pill pill-enrichment">Enrichment</span></div>
+  <div class="legend-item"><span class="legend-pill pill-reflist">Reference List</span></div>
+  <div class="legend-item"><span class="legend-pill pill-datamanagement">Data Mgmt</span></div>
+  <div class="legend-item"><span class="legend-pill pill-routing">Memory</span></div>
+  <div class="legend-item"><span class="legend-pill pill-credentials">Credentials</span></div>
+  <div class="legend-sep"></div>
+  <div class="legend-item" style="color:var(--text-primary);font-weight:600">102 scenarios mapped</div>
+</div>
+
+<!-- DECISION TABLE VS LOOKUP -->
+<div class="blur-callout">
+  <div class="blur-header">
+    <span class="blur-icon">&#9878;</span>
+    <span class="blur-title">Where the Line Blurs: Decision Table vs Lookup Table</span>
+  </div>
+  <div class="blur-body">
+    <div class="blur-col">
+      <div class="blur-col-label" style="color:var(--purple)">Lookup Table</div>
+      <div class="blur-col-classic">Traditionally a passive dictionary — key in, value out, no logic.</div>
+      <div class="blur-col-now">Now supports <strong>Expressions</strong> — embedded logic that evaluates conditions, transforms values, and applies calculations at lookup time. <em>The lookup can think.</em></div>
+    </div>
+    <div class="blur-vs">vs</div>
+    <div class="blur-col">
+      <div class="blur-col-label" style="color:var(--yellow)">Decision Table</div>
+      <div class="blur-col-classic">Traditionally pure logic — IF-THEN rules that evaluate conditions and fire actions.</div>
+      <div class="blur-col-now">Now supports <strong>depth of data</strong> — can hold vast volumes of structured reference data inline. <em>The decision table doubles as a data store.</em></div>
+    </div>
+  </div>
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th></th>
+        <th class="col-lookup">Lookup Table</th>
+        <th class="col-decision">Decision Table</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Analogy</td>
+        <td>A <strong>dictionary</strong> &mdash; look up a word, get the definition</td>
+        <td>A <strong>judge</strong> &mdash; hear the evidence, render a verdict</td>
+      </tr>
+      <tr>
+        <td>Thinking</td>
+        <td>&ldquo;What is the risk tier for this MCC code?&rdquo;</td>
+        <td>&ldquo;Given all these risk factors, should we block this transaction?&rdquo;</td>
+      </tr>
+      <tr>
+        <td>Contains</td>
+        <td><strong>Data</strong></td>
+        <td><strong>Logic</strong></td>
+      </tr>
+      <tr>
+        <td>Alone, it can</td>
+        <td>Return a value</td>
+        <td>Make a decision</td>
+      </tr>
+      <tr>
+        <td>It cannot</td>
+        <td>Make a decision by itself</td>
+        <td>Decide without data &mdash; it needs values to evaluate, often from lookups</td>
+      </tr>
+      <tr class="blur-row">
+        <td>Where it blurs</td>
+        <td>Now supports <strong>Expressions</strong> &mdash; embedded logic that evaluates conditions, transforms values, and applies calculations. <em>The lookup can think.</em></td>
+        <td>Now supports <strong>depth of data</strong> &mdash; can hold vast volumes of structured reference data inline. <em>The decision table doubles as a data store.</em></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="blur-footer">As Lookup Tables gain expressions and Decision Tables gain data depth, the boundary between reference data and decision logic is converging &mdash; a spectrum, not a line.</div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <button class="toolbar-btn" onclick="toggleAll(true)">&#9660; Expand All</button>
+  <button class="toolbar-btn" onclick="toggleAll(false)">&#9650; Collapse All</button>
+</div>
+
+<!-- MIND MAP TREE -->
+<div class="section-title">Mind Map &mdash; Retail Banking Decisioning</div>
+<div class="tree" id="tree"></div>
+
+</div><!-- .main -->
+
+<script>
+const DATA = {
+  acquire: {
+    label: "ACQUIRE", count: 27,
+    groups: [
+      { type: "lookup", label: "Lookup", items: ["Credit Score to Risk Grade","Product Eligibility Rules","DTI Thresholds","LTV Limits","Pricing Matrix","Geographic Lending Limits","Document Requirements","CDD/EDD Routing","Offer/Promotion Codes","Channel Preference","CLV Tiers"] },
+      { type: "enrichment", label: "Enrichment", items: ["Credit Bureau Pull","Income/Employment Verification","Property Valuation (AVM)","Bank Statement Aggregation","Application Fraud Scoring","Identity Document Verification","Address Verification","Life Event Signals","Behavioral Triggers"] },
+      { type: "reflist", label: "Reference List", items: ["Employer Whitelist","Prohibited Industry List","Approved Appraiser Panel","Pre-Approved Customer List","Marketing Suppression List","Do-Not-Bank List","Fraud Ring Association List"] }
+    ]
+  },
+  manage: {
+    label: "MANAGE", count: 39,
+    groups: [
+      { type: "lookup", label: "Lookup", items: ["BIC/Routing Directory","Payment Scheme Rules","FX Rate Table","Holiday Calendar","Delinquency to Strategy Mapping","Contact Channel Priority","Hardship Program Eligibility","Write-Off Thresholds"] },
+      { type: "enrichment", label: "Enrichment", items: ["Beneficiary Name Validation","Payment Fraud Scoring","Updated Bureau Pull","Skip Tracing","Propensity-to-Pay Score"] },
+      { type: "reflist", label: "Reference List", items: ["Trusted Payee Whitelist","Payment Limit Override","Bankruptcy Filing List","Deceased Customer List","Do-Not-Call/TCPA","Military/SCRA List"] },
+      { type: "datamanagement", label: "3rd Party Data Management", items: ["Bureau Response Cache","KYC Provider Cache","Open Banking Data Cache","Screening Results Cache","Last Bureau File Date","Score Version","Score Provider","Provider SLA & Uptime"] },
+      { type: "routing", label: "Composition Memory", items: ["Component Health Registry","Fallback Strategy Table","Champion-Challenger","Version Routing","Circuit Breaker","Segment-Based Routing","Feature Toggles"] },
+      { type: "credentials", label: "Credential Management", items: ["API Key/Token Vault","Connection Registry","Rate Limit Tracker","Rotation Schedule","Environment Credentials"] }
+    ]
+  },
+  protect: {
+    label: "PROTECT", count: 36,
+    groups: [
+      { type: "lookup", label: "Lookup", items: ["MCC Risk Table","Country/Region Risk","BIN Table","Velocity Thresholds","Device Reputation","AML Country Risk","Customer Risk Category","Occupation/Industry Risk","Transaction Type Risk","Structuring Thresholds","Regulatory Reporting Thresholds","Tax Withholding Rates","Usury/Rate Cap Table","Capital Risk-Weight Table"] },
+      { type: "enrichment", label: "Enrichment", items: ["Geolocation","Device Intelligence","Email/Phone Reputation","Consortium Fraud Data","Beneficial Ownership","Adverse Media","PEP Relationship Network","Census Tract/FIPS","Tax Residency (FATCA/CRS)"] },
+      { type: "reflist", label: "Reference List", items: ["OFAC SDN List","EU/UN Sanctions","PEP List","Known-Fraud Hotlist","Compromised Card List","Mule Account Watchlist","High-Risk IP Blocklist","Embargo Country List","Suspicious Entity List","OFAC Batch Rescreening","Section 314(a) List","Reg O Insider List","FATCA/CRS Reportable Accounts"] }
+    ]
+  }
+};
+
+function buildTree() {
+  const tree = document.getElementById("tree");
+  let html = "";
+  for (const [key, pillar] of Object.entries(DATA)) {
+    html += '<div class="pillar open fade-in" data-pillar="' + key + '">';
+    html += '<div class="pillar-header" onclick="togglePillar(this.parentElement)">';
+    html += '<div class="pillar-node">' + pillar.label.charAt(0) + '</div>';
+    html += '<div class="pillar-info"><div class="pillar-name">' + pillar.label + '</div>';
+    html += '<div class="pillar-count">' + pillar.count + ' scenarios &middot; ' + pillar.groups.length + ' capability types</div></div>';
+    html += '<div class="pillar-chevron"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
+    html += '</div>';
+    html += '<div class="pillar-body"><div class="pillar-content">';
+    for (const group of pillar.groups) {
+      html += '<div class="cap-group">';
+      html += '<div class="cap-group-header">';
+      html += '<span class="cap-group-pill pill-' + group.type + '">' + group.label + '</span>';
+      html += '<span class="cap-group-count">' + group.items.length + ' scenarios</span>';
+      html += '</div>';
+      html += '<div class="chips">';
+      for (const item of group.items) {
+        html += '<span class="chip chip-' + group.type + '">' + item + '</span>';
+      }
+      html += '</div></div>';
+    }
+    html += '</div></div></div>';
+  }
+  tree.innerHTML = html;
+}
+
+function togglePillar(el) {
+  el.classList.toggle("open");
+}
+
+function toggleAll(open) {
+  document.querySelectorAll(".pillar").forEach(function(p) {
+    if (open) p.classList.add("open"); else p.classList.remove("open");
+  });
+}
+
+buildTree();
+</script>
+</body>
+</html>

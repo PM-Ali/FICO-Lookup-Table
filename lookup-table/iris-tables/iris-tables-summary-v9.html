@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRIS — Data Sources</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:fds-icons;src:url("fds-icons.woff2") format("woff2")}
+[class^=fi-],[class*=" fi-"]{font-family:fds-icons,serif!important;font-style:normal;-webkit-font-smoothing:antialiased}
+.fi-notifications:before{content:"\ea81"}.fi-search:before{content:"\ea97"}.fi-home:before{content:"\ea61"}
+.fi-task:before{content:"\eaa7"}.fi-approval:before{content:"\ea06"}.fi-deployed_code:before{content:"\ea35"}
+.fi-grid_view:before{content:"\ea5b"}.fi-database:before{content:"\ea2d"}.fi-dataset:before{content:"\ea31"}
+.fi-shield:before{content:"\ea9f"}.fi-policy:before{content:"\ea8b"}.fi-mode_heat:before{content:"\ea79"}.fi-description:before{content:"\ea37"}
+.fi-rocket_launch:before{content:"\ea93"}.fi-open_in_new:before{content:"\ea83"}.fi-settings:before{content:"\ea9b"}
+.fi-light_mode:before{content:"\ea6b"}.fi-dark_mode:before{content:"\ea2f"}.fi-person:before{content:"\ea89"}
+.fi-business_composability:before{content:"\ea19"}.fi-pie_chart:before{content:"\ea8c"}.fi-diamond:before{content:"\ea39"}
+.fi-intelligent_decisions:before{content:"\ea65"}.fi-play_circle:before{content:"\ea8d"}.fi-list_alt:before{content:"\ea6f"}.fi-arrow_menu_close:before{content:"\ea0e"}.fi-arrow_menu_open:before{content:"\ea0f"}
+.fico-icon{font-style:normal}
+:root, :root[data-theme="dark"] {
+  --sf-primary:#101b22;--sf-container:#16252f;--sf-raised:#1c2e3d;--sf-hover:#1a3a5c;
+  --sf-disabled:#304552;--tx-primary:#fbfbfb;--tx-secondary:#d0d6da;--tx-disabled:#5e707a;
+  --tx-link:#79a7ff;--sk-primary:#5e707a;--sk-focus:#aac5fb;--fl-success:#66e5c5;
+  --fl-info:#b5acff;--fl-danger:#ffa5a9;--fl-caution:#ffde33;--nav-bg:#101b22;
+  --nav-border:#5e707a;--nav-active-bg:#1a3a5c;--nav-active-tx:#79a7ff;
+  --badge-pub-bg:rgba(102,229,197,.12);--badge-dft-bg:rgba(181,172,255,.12);
+  --badge-arc-bg:rgba(94,112,122,.12);--row-hover:rgba(28,46,61,.6);
+}
+:root[data-theme="light"] {
+  --sf-primary:#f8f8f8;--sf-container:#ffffff;--sf-raised:#e7eaec;--sf-hover:#e9f0fe;
+  --sf-disabled:#e7eaec;--tx-primary:#0c1013;--tx-secondary:#5e707a;--tx-disabled:#8a99a3;
+  --tx-link:#0a6de6;--sk-primary:#b9c2c8;--sk-focus:#79a7ff;--fl-success:#00855d;
+  --fl-info:#695ecc;--fl-danger:#c94a51;--fl-caution:#8a7300;--nav-bg:#ffffff;
+  --nav-border:#b9c2c8;--nav-active-bg:#e9f0fe;--nav-active-tx:#0a6de6;
+  --badge-pub-bg:rgba(0,133,93,.1);--badge-dft-bg:rgba(105,94,204,.1);
+  --badge-arc-bg:rgba(138,153,163,.1);--row-hover:rgba(0,0,0,.04);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf-primary);color:var(--tx-primary);font-family:'Inter',sans-serif;font-size:14px;line-height:20px;min-height:100vh;display:flex}
+
+/* ── Sidebar ── */
+.sidebar{width:220px;min-height:100vh;background:var(--nav-bg);border-right:1px solid var(--nav-border);position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:100;overflow:hidden;transition:width .2s ease}
+.sidebar-header{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 12px}
+.sidebar-logo{font-size:14px;font-weight:600;color:var(--tx-primary)}
+.sidebar-bell{background:none;border:none;color:var(--tx-disabled);cursor:pointer;font-size:16px}
+.sidebar-search{padding:0 12px 12px}
+.sidebar-search input{width:100%;background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:6px;color:var(--tx-primary);font-family:inherit;font-size:13px;padding:7px 10px 7px 30px;outline:none;transition:border-color .12s}
+.sidebar-search input:focus{border-color:var(--sk-focus)}
+.sidebar-search input::placeholder{color:var(--tx-disabled)}
+.sidebar-search-wrap{position:relative}
+.sidebar-search-wrap .s-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--tx-disabled);font-size:13px;pointer-events:none}
+.sidebar-create{padding:0 12px 16px}
+.sidebar-create button{width:100%;background:#0a6de6;color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:13px;font-weight:600;padding:9px 0;cursor:pointer;transition:background .12s}
+.sidebar-create button:hover{background:#6395f8}
+.nav-group{padding:0 0 8px}
+.nav-group-label{padding:8px 16px 4px;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--tx-disabled);white-space:nowrap}
+.nav-item{display:flex;align-items:center;gap:10px;padding:0 16px;height:34px;font-size:13px;color:var(--tx-secondary);cursor:pointer;transition:background .1s,color .1s;text-decoration:none;border-left:3px solid transparent;white-space:nowrap}
+.nav-item:hover{background:var(--sf-raised);color:var(--tx-primary)}
+.nav-item.active{background:var(--nav-active-bg);color:var(--nav-active-tx);border-left-color:#0a6de6;font-weight:600}
+.nav-item .ni-icon{width:18px;text-align:center;font-size:14px;flex-shrink:0}
+.nav-item .fico-icon{width:18px;text-align:center;font-size:14px;flex-shrink:0}
+.nav-item .ni-ext{margin-left:auto;font-size:10px;color:var(--tx-disabled)}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--nav-border);padding:8px 0}
+.sidebar-bottom .nav-item{height:36px}
+.theme-toggle{display:flex;align-items:center;gap:10px;padding:0 16px;height:36px;font-size:13px;color:var(--tx-secondary);cursor:pointer;border:none;background:none;width:100%;font-family:inherit;transition:background .1s}
+.theme-toggle:hover{background:var(--sf-raised);color:var(--tx-primary)}
+.user-avatar{width:26px;height:26px;border-radius:50%;background:#0a6de6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+
+/* ── Main ── */
+.main{margin-left:220px;flex:1;padding:28px 28px 28px 32px;max-width:1200px;transition:margin-left .2s ease}
+.header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:4px}
+.header-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--fl-success);margin-bottom:5px}
+.header-title{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.header-sub{font-size:12px;color:var(--tx-secondary);margin-top:3px}
+.header-actions{display:flex;gap:8px;align-items:center;flex-shrink:0;padding-top:4px}
+.divider{height:1px;background:var(--sk-primary);margin:20px 0;opacity:.4}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:6px;border:none;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .12s,color .12s}
+.btn-primary{background:#0a6de6;color:#fff}
+.btn-primary:hover{background:#6395f8}
+.btn-ghost{background:transparent;color:var(--tx-secondary);border:1px solid var(--sk-primary)}
+.btn-ghost:hover{background:var(--sf-raised);color:var(--tx-primary)}
+
+/* ── View Toggle ── */
+.view-toggle{display:flex;background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:6px;overflow:hidden}
+.view-btn{background:transparent;border:none;padding:6px 11px;color:var(--tx-disabled);cursor:pointer;font-size:15px;line-height:1;transition:background .12s,color .12s}
+.view-btn:hover{color:var(--tx-secondary)}
+.view-btn.active{background:var(--sf-hover);color:var(--tx-primary)}
+
+/* ── Toolbar ── */
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:200px;max-width:340px}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--tx-disabled);font-size:13px;pointer-events:none}
+.search-input{width:100%;background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:6px;color:var(--tx-primary);font-family:inherit;font-size:13px;padding:7px 10px 7px 30px;outline:none;transition:border-color .12s}
+.search-input:focus{border-color:var(--sk-focus)}
+.search-input::placeholder{color:var(--tx-disabled)}
+.filter-pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;border:1px solid var(--sk-primary);background:transparent;color:var(--tx-secondary);font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;cursor:pointer;transition:all .12s}
+.pill:hover{border-color:var(--sk-focus);color:var(--tx-primary)}
+.pill.active{background:var(--sf-hover);border-color:var(--sk-focus);color:var(--tx-primary)}
+.pill-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+
+/* ── Summary ── */
+.summary-bar{display:flex;gap:24px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--tx-disabled);margin-bottom:20px}
+.summary-bar strong{color:var(--tx-secondary);font-weight:500}
+
+/* ── Tiles ── */
+.tiles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.tile{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;padding:20px;cursor:pointer;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:12px;transition:border-color .15s,background .15s,transform .15s,box-shadow .15s;position:relative;overflow:hidden}
+.tile::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--tile-accent,#0a6de6);opacity:0;transition:opacity .15s}
+.tile:hover{border-color:rgba(121,167,255,.3);background:var(--sf-raised);transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.tile:hover::after{opacity:1}
+.tile-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.tile-icon{width:34px;height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.tile-name{font-size:14px;font-weight:600;line-height:19px}
+.tile-desc{font-size:12px;color:var(--tx-secondary);line-height:17px;flex:1}
+.tile-meta{display:flex;gap:18px;font-size:11px;color:var(--tx-disabled);margin-top:auto;padding-top:12px;border-top:1px solid var(--sk-primary);opacity:.5}
+.tile-meta-item{display:flex;flex-direction:column;gap:2px}
+.tile-meta-item strong{color:var(--tx-secondary);font-weight:500;font-family:'IBM Plex Mono',monospace;font-size:12px}
+.tile-footer{display:flex;justify-content:space-between;align-items:center}
+.tile-tags{font-size:11px;color:var(--tx-disabled);font-family:'IBM Plex Mono',monospace}
+.tile-arrow{font-size:11px;color:var(--tx-disabled);transition:color .12s,transform .12s}
+.tile:hover .tile-arrow{color:var(--tx-link);transform:translateX(3px)}
+
+/* ── Table ── */
+.list-wrap{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;overflow:hidden}
+.list-table{width:100%;border-collapse:collapse}
+.list-table thead tr{background:var(--sf-primary);border-bottom:1px solid var(--sk-primary)}
+.list-table th{padding:9px 14px;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--tx-disabled);white-space:nowrap;text-align:left}
+.list-table th.th-icon{width:44px}.list-table th.th-records{text-align:right}.list-table th.th-arrow{width:40px}
+.list-table th.sortable{cursor:pointer;user-select:none}.list-table th.sortable:hover{color:var(--tx-secondary)}
+.sort-ind{margin-left:4px;opacity:.4}.sort-ind.active{opacity:1;color:var(--tx-link)}
+.list-table tbody tr{border-bottom:1px solid var(--sk-primary);cursor:pointer;transition:background .1s;opacity:.85}
+.list-table tbody tr:last-child{border-bottom:none}
+.list-table tbody tr:hover{background:var(--row-hover);opacity:1}
+.list-table td{padding:11px 14px;vertical-align:middle}
+.td-icon{text-align:center}
+.td-icon-inner{width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.td-name{font-weight:600;font-size:14px}.td-owner{font-size:11px;color:var(--tx-disabled);font-family:'IBM Plex Mono',monospace;margin-top:1px}
+.td-desc{font-size:12px;color:var(--tx-secondary);line-height:16px}
+.td-records{text-align:right;font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--tx-secondary);white-space:nowrap}
+.td-updated{font-size:12px;color:var(--tx-disabled);font-family:'IBM Plex Mono',monospace;white-space:nowrap}
+.td-arrow{text-align:right;font-size:11px;color:var(--tx-disabled)}
+.list-table tbody tr:hover .td-arrow{color:var(--tx-link)}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.04em;white-space:nowrap;text-transform:uppercase}
+.badge-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.badge-publish{background:var(--badge-pub-bg);color:var(--fl-success)}.badge-publish .badge-dot{background:var(--fl-success)}
+.badge-draft{background:var(--badge-dft-bg);color:var(--fl-info)}.badge-draft .badge-dot{background:var(--fl-info)}
+.badge-archive{background:var(--badge-arc-bg);color:var(--tx-disabled)}.badge-archive .badge-dot{background:var(--tx-disabled)}
+
+.no-results{padding:56px 24px;text-align:center;color:var(--tx-disabled)}
+.no-results-icon{font-size:26px;opacity:.3;margin-bottom:10px}
+.no-results-title{font-size:14px;font-weight:600;color:var(--tx-secondary);margin-bottom:4px}
+.no-results-desc{font-size:12px}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:8px;padding:10px 16px;font-size:13px;display:flex;align-items:center;gap:8px;opacity:0;transform:translateY(6px);transition:all .2s;z-index:200;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}.toast.info{border-left:3px solid var(--fl-info)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.tile,.list-table tbody tr{animation:fadeUp .18s ease both}
+/* ── Sidebar Collapse ── */
+.sidebar.collapsed{width:52px}
+.sidebar.collapsed .sidebar-logo,.sidebar.collapsed .sidebar-search,.sidebar.collapsed .sidebar-create,.sidebar.collapsed .nav-group-label,.sidebar.collapsed .nav-item span:not(.ni-icon),.sidebar.collapsed .ni-ext,.sidebar.collapsed #themeLabel{display:none}
+.sidebar.collapsed .nav-item{justify-content:center;padding:0;height:38px}
+.sidebar.collapsed .nav-item .ni-icon,.sidebar.collapsed .nav-item .fico-icon{width:auto;font-size:16px}
+.sidebar.collapsed .sidebar-header{justify-content:center;padding:12px 8px}
+.sidebar.collapsed .sidebar-bell{display:none}
+.sidebar.collapsed .theme-toggle{justify-content:center;padding:0}
+.sidebar.collapsed .theme-toggle .ni-icon,.sidebar.collapsed .theme-toggle .fico-icon{width:auto;font-size:16px}
+.sidebar.collapsed+.main{margin-left:52px}
+.collapse-btn{background:none;border:none;color:var(--tx-disabled);cursor:pointer;font-size:14px;padding:8px 16px;width:100%;text-align:left;transition:color .1s}
+.collapse-btn:hover{color:var(--tx-primary)}
+.sidebar.collapsed .collapse-btn{text-align:center;padding:8px}
+
+/* ── Submenu Flyout ── */
+.nav-item-expandable{position:relative}
+.submenu{display:none;position:absolute;left:100%;top:0;background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;min-width:180px;padding:6px 0;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.nav-item-expandable:hover .submenu{display:block}
+.submenu-item{display:block;padding:8px 16px;font-size:13px;color:var(--tx-secondary);cursor:pointer;transition:background .1s,color .1s;text-decoration:none}
+.submenu-item:hover{background:var(--sf-raised);color:var(--tx-primary)}
+
+/* ── Pagination ── */
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--sk-primary);font-size:12px;color:var(--tx-disabled);font-family:'IBM Plex Mono',monospace}
+.pagination select{background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:4px;color:var(--tx-primary);font-family:inherit;font-size:12px;padding:3px 6px;outline:none}
+.pagination-nav{display:flex;gap:4px}
+.pagination-nav button{background:none;border:1px solid var(--sk-primary);border-radius:4px;color:var(--tx-secondary);cursor:pointer;padding:3px 8px;font-size:12px;transition:background .1s}
+.pagination-nav button:hover{background:var(--sf-raised);color:var(--tx-primary)}
+.pagination-nav button:disabled{opacity:.3;cursor:default}
+
+/* ── Responsive ── */
+@media(max-width:768px){
+  .sidebar{display:none}
+  .main{margin-left:0!important;padding:16px}
+  .tiles-grid{grid-template-columns:1fr}
+  .header{flex-direction:column}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .search-wrap{max-width:none}
+}
+
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <a href="iris-tables-summary-v7.html" class="sidebar-logo" style="text-decoration:none;color:inherit">FICO Platform</a>
+    <button class="sidebar-bell" title="Notifications"><i class="fi-notifications fico-icon"></i></button>
+  </div>
+  <div class="sidebar-search">
+    <div class="sidebar-search-wrap">
+      <span class="s-icon">&#9740;</span>
+      <input type="text" placeholder="Search" autocomplete="off">
+    </div>
+  </div>
+  <div class="sidebar-create"><button>+ Create</button></div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Your Work</div>
+    <a class="nav-item"><i class="fi-home fico-icon"></i>My Work</a>
+    <a class="nav-item"><i class="fi-task fico-icon"></i>Assigned Tasks</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">List Management</div>
+    <a class="nav-item active" href="iris-tables-summary-v7.html"><i class="fi-list_alt fico-icon"></i>Reference Tables</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Compositions</div>
+    <a class="nav-item"><i class="fi-intelligent_decisions fico-icon"></i>Transactional</a>
+    <a class="nav-item"><i class="fi-approval fico-icon"></i>Approvals</a>
+    <a class="nav-item"><i class="fi-deployed_code fico-icon"></i>Deployments</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Data and Composition Asset</div>
+    <a class="nav-item"><i class="fi-grid_view fico-icon"></i>Explore All Assets</a>
+    <div class="nav-item-expandable">
+      <a class="nav-item"><i class="fi-database fico-icon"></i>Data Asset, Schemas <span class="ni-ext">&#9656;</span></a>
+      <div class="submenu">
+        <a class="submenu-item">Schemas</a>
+        <a class="submenu-item">Data Transformations</a>
+        <a class="submenu-item">Endpoints</a>
+        <a class="submenu-item">API Connectors</a>
+        <a class="submenu-item">Task Definitions</a>
+      </div>
+    </div>
+    <div class="nav-item-expandable">
+      <a class="nav-item"><i class="fi-dataset fico-icon"></i>Logic Assets <span class="ni-ext">&#9656;</span></a>
+      <div class="submenu">
+        <a class="submenu-item">Rulesets</a>
+        <a class="submenu-item">Expressions</a>
+        <a class="submenu-item">Aggregations</a>
+      </div>
+    </div>
+    <div class="nav-item-expandable">
+      <a class="nav-item"><i class="fi-pie_chart fico-icon"></i>Feature Management <span class="ni-ext">&#9656;</span></a>
+      <div class="submenu">
+        <a class="submenu-item">Business Term Sets</a>
+        <a class="submenu-item">Primitives</a>
+        <a class="submenu-item">Hotlists</a>
+      </div>
+    </div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Monitor, Improve and Learn</div>
+    <a class="nav-item"><i class="fi-description fico-icon"></i>Test Cases</a>
+    <a class="nav-item"><i class="fi-rocket_launch fico-icon"></i>Test Executions</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Solutions</div>
+    <a class="nav-item"><i class="fi-shield fico-icon"></i>Fraud Solution <span class="ni-ext">&#8599;</span></a>
+  </div>
+
+  <div class="sidebar-bottom">
+    <button class="collapse-btn" onclick="toggleSidebar()" id="collapseBtn" title="Collapse sidebar"><i class="fi-arrow_menu_close fico-icon" id="collapseIcon"></i> Collapse</button>
+    <a class="nav-item"><i class="fi-settings fico-icon"></i>Settings</a>
+    <button class="theme-toggle" onclick="toggleTheme()"><i class="fi-dark_mode fico-icon" id="themeIcon" style="width:18px;text-align:center;font-size:14px"></i><span id="themeLabel">Light Mode</span></button>
+    <a class="nav-item"><span class="user-avatar">AK</span>Ali Khan</a>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<div class="main">
+  <div class="header">
+    <div>
+      <div class="header-title">Reference Tables</div>
+      <div class="header-sub">Browse and manage reference data tables used across IRIS</div>
+    </div>
+    <div class="header-actions">
+      <div class="view-toggle">
+        <button class="view-btn active" id="btnTile" title="Tile view" onclick="setView('tile')">&#8862;</button>
+        <button class="view-btn" id="btnList" title="Table view" onclick="setView('list')">&#9776;</button>
+      </div>
+      <a href="authoring-matching-strategy-v5.html" class="btn btn-primary" style="text-decoration:none">+ New Table</a>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-icon">&#9740;</span>
+      <input id="searchInput" class="search-input" type="text" placeholder="Search tables, owners, tags..." oninput="applyFilters()" autocomplete="off">
+    </div>
+    <div class="filter-pills" id="filterPills">
+      <button class="pill active" data-status="all" onclick="setStatusFilter(this)">All</button>
+      <button class="pill" data-status="publish" onclick="setStatusFilter(this)"><span class="pill-dot" style="background:var(--fl-success)"></span>Published</button>
+      <button class="pill" data-status="draft" onclick="setStatusFilter(this)"><span class="pill-dot" style="background:var(--fl-info)"></span>Draft</button>
+      <button class="pill" data-status="archive" onclick="setStatusFilter(this)"><span class="pill-dot" style="background:var(--tx-disabled)"></span>Archived</button>
+    </div>
+  </div>
+  <div class="summary-bar">
+    <span><strong id="visibleCount">5</strong> tables</span>
+    <span><strong id="totalRecords">13,192</strong> total records</span>
+    <span>Last sync: <strong>Today, 09:41</strong></span>
+  </div>
+  <div id="tileView" class="tiles-grid"></div>
+  <div id="listView" class="list-wrap hidden">
+    <table class="list-table">
+      <thead><tr>
+        <th class="th-icon"></th>
+        <th class="sortable" onclick="sortBy('name')">Name <span class="sort-ind" id="sort-name">&#8693;</span></th>
+        <th>Description</th>
+        <th class="sortable th-records" onclick="sortBy('records')">Records <span class="sort-ind" id="sort-records">&#8693;</span></th>
+        <th>Status</th>
+        <th class="sortable" onclick="sortBy('updated')">Updated <span class="sort-ind" id="sort-updated">&#8693;</span></th>
+        <th class="th-arrow"></th>
+      </tr></thead>
+      <tbody id="listBody"></tbody>
+    </table>
+    <div id="listEmpty" class="no-results hidden">
+      <div class="no-results-icon">&#8856;</div>
+      <div class="no-results-title">No tables match your filter</div>
+      <div class="no-results-desc">Try a different search term or clear the filter</div>
+    </div>
+    <div class="pagination" id="pagination">
+      <span>Items Per Page <select id="pageSize" onchange="render()"><option>10</option><option>25</option><option>50</option><option selected>200</option></select></span>
+      <span id="pageInfo">1-5 of 5</span>
+      <div class="pagination-nav">
+        <button disabled>&lsaquo;</button>
+        <button disabled>&rsaquo;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TABLES=[
+{id:'reference-list',name:'Reference List',desc:'Core lookup values used for data standardisation and cross-referencing across all IRIS modules.',icon:'<i class="fi-dataset fico-icon"></i>',accentColor:'#fbfbfb',accentBg:'rgba(10,109,230,.15)',barColor:'#0a6de6',records:1204,status:'publish',updated:'2026-03-18',updatedLabel:'Today',owner:'Data Ops',tags:['core','lookup']},
+{id:'data-enrichment',name:'Data Enrichment',desc:'Supplemental attributes appended to entity profiles during intake processing and KYC workflows.',icon:'<i class="fi-dataset fico-icon"></i>',accentColor:'#fbfbfb',accentBg:'rgba(0,133,93,.15)',barColor:'#00855d',records:3412,status:'publish',updated:'2026-03-17',updatedLabel:'Yesterday',owner:'KYC Team',tags:['enrichment','kyc']},
+{id:'fraud-file',name:'Fraud File',desc:'Known fraud indicators, compromised identities, and flagged account patterns for real-time screening.',icon:'<i class="fi-shield fico-icon"></i>',accentColor:'#fbfbfb',accentBg:'rgba(201,74,81,.15)',barColor:'#c94a51',records:892,status:'draft',updated:'2026-03-15',updatedLabel:'Mar 15',owner:'Fraud Risk',tags:['fraud','screening','sensitive']},
+{id:'pep-list',name:'PEP List',desc:'Politically Exposed Persons database maintained in compliance with global AML regulatory requirements.',icon:'<i class="fi-policy fico-icon"></i>',accentColor:'#fbfbfb',accentBg:'rgba(105,94,204,.15)',barColor:'#695ecc',records:2184,status:'archive',updated:'2026-03-12',updatedLabel:'Mar 12',owner:'Compliance',tags:['aml','pep','regulatory']},
+{id:'sanctions',name:'Sanctions',desc:'OFAC, UN, EU and HMT sanctioned entities list \u2014 auto-synced daily from authoritative sources.',icon:'<i class="fi-policy fico-icon"></i>',accentColor:'#fbfbfb',accentBg:'rgba(204,171,0,.15)',barColor:'#ccab00',records:5500,status:'publish',updated:'2026-03-18',updatedLabel:'Today',owner:'Compliance',tags:['sanctions','ofac','regulatory']}
+];
+let currentView='tile',statusFilter='all',sortKey=null,sortDir=1;
+
+function toggleTheme(){
+  const html=document.documentElement;
+  const isDark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',isDark?'light':'dark');
+  document.getElementById('themeIcon').className=isDark?'fi-light_mode fico-icon':'fi-dark_mode fico-icon';
+  document.getElementById('themeLabel').textContent=isDark?'Dark Mode':'Light Mode';
+}
+function toggleSidebar(){
+  const sb=document.querySelector('.sidebar');
+  const mn=document.querySelector('.main');
+  const btn=document.getElementById('collapseBtn');
+  sb.classList.toggle('collapsed');
+  const isCollapsed=sb.classList.contains('collapsed');
+  mn.style.marginLeft=isCollapsed?'52px':'220px';
+  btn.innerHTML=isCollapsed?'<i class="fi-arrow_menu_open fico-icon" id="collapseIcon"></i>':'<i class="fi-arrow_menu_close fico-icon" id="collapseIcon"></i> Collapse';
+}
+function setView(v){currentView=v;document.getElementById('tileView').classList.toggle('hidden',v!=='tile');document.getElementById('listView').classList.toggle('hidden',v!=='list');document.getElementById('btnTile').classList.toggle('active',v==='tile');document.getElementById('btnList').classList.toggle('active',v==='list');render()}
+function setStatusFilter(el){statusFilter=el.dataset.status;document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');applyFilters()}
+function sortBy(key){if(sortKey===key)sortDir*=-1;else{sortKey=key;sortDir=1}document.querySelectorAll('.sort-ind').forEach(s=>{s.textContent='\u21D5';s.classList.remove('active')});const ind=document.getElementById('sort-'+key);if(ind){ind.textContent=sortDir===1?'\u2191':'\u2193';ind.classList.add('active')}render()}
+function applyFilters(){render()}
+function getFiltered(){const q=document.getElementById('searchInput').value.trim().toLowerCase();let data=TABLES.filter(t=>{const ms=!q||t.name.toLowerCase().includes(q)||t.desc.toLowerCase().includes(q)||t.tags.some(tag=>tag.includes(q))||t.owner.toLowerCase().includes(q);return ms&&(statusFilter==='all'||t.status===statusFilter)});if(sortKey)data=[...data].sort((a,b)=>{let va=a[sortKey],vb=b[sortKey];return typeof va==='string'?va.localeCompare(vb)*sortDir:(va-vb)*sortDir});return data}
+function badgeHTML(s){const m={publish:['badge-publish','Published'],draft:['badge-draft','Draft'],archive:['badge-archive','Archived']};const[c,l]=m[s]||['badge-archive',s];return`<span class="badge ${c}"><span class="badge-dot"></span>${l}</span>`}
+function render(){const f=getFiltered();document.getElementById('visibleCount').textContent=f.length;document.getElementById('totalRecords').textContent=f.reduce((s,t)=>s+t.records,0).toLocaleString();const pi=document.getElementById('pageInfo');if(pi)pi.textContent=f.length?`1-${f.length} of ${f.length}`:'0 of 0';if(currentView==='tile')renderTiles(f);else renderList(f)}
+function renderTiles(f){const c=document.getElementById('tileView');if(!f.length){c.innerHTML='<div style="grid-column:1/-1" class="no-results"><div class="no-results-icon">\u2298</div><div class="no-results-title">No tables match your filter</div><div class="no-results-desc">Try a different search term or clear the filter</div></div>';return}c.innerHTML=f.map((t,i)=>`<a class="tile" href="iris-table.html" title="Open ${t.name}" style="--tile-accent:${t.barColor};animation-delay:${i*.04}s"><div class="tile-head"><div class="tile-icon" style="background:${t.accentBg};color:${t.accentColor}">${t.icon}</div>${badgeHTML(t.status)}</div><div class="tile-name">${t.name}</div><div class="tile-desc">${t.desc}</div><div class="tile-meta"><div class="tile-meta-item"><span>Records</span><strong>${t.records.toLocaleString()}</strong></div><div class="tile-meta-item"><span>Owner</span><strong style="font-family:inherit;font-size:12px">${t.owner}</strong></div><div class="tile-meta-item"><span>Updated</span><strong style="font-family:inherit;font-size:12px">${t.updatedLabel}</strong></div></div><div class="tile-footer"><span class="tile-tags">${t.tags.map(tag=>'<span style="display:inline-flex;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;background:rgba(10,109,230,.12);color:var(--tx-link);font-family:IBM Plex Mono,monospace">'+tag+'</span>').join(' ')}</span><span class="tile-arrow">\u2192</span></div></a>`).join('')}
+function renderList(f){const tb=document.getElementById('listBody'),em=document.getElementById('listEmpty');if(!f.length){tb.innerHTML='';em.classList.remove('hidden');return}em.classList.add('hidden');tb.innerHTML=f.map((t,i)=>`<tr onclick="location.href='iris-table.html'" style="animation-delay:${i*.04}s"><td class="td-icon"><div class="td-icon-inner" style="background:${t.accentBg};color:${t.accentColor}">${t.icon}</div></td><td><div class="td-name">${t.name}</div><div class="td-owner">${t.owner}</div></td><td style="max-width:320px"><div class="td-desc">${t.desc}</div></td><td class="td-records">${t.records.toLocaleString()}</td><td>${badgeHTML(t.status)}</td><td class="td-updated">${t.updatedLabel}</td><td class="td-arrow">\u2192</td></tr>`).join('')}
+let toastTmr;function showToast(){const el=document.getElementById('toast');el.innerHTML='<b>i</b> New table creation coming soon';el.className='toast show info';clearTimeout(toastTmr);toastTmr=setTimeout(()=>el.classList.remove('show'),2600)}
+render();
+</script>
+</body>
+</html>

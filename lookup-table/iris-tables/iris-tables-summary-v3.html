@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IRIS — Data Sources</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── IRIS Design Tokens ── */
+    :root {
+      --surface-primary:    #0d1920;
+      --surface-container:  #131f28;
+      --surface-raised:     #182633;
+      --surface-hover:      #1c2e3d;
+      --surface-disabled:   #2a3d4d;
+      --text-primary:       #f0f4f7;
+      --text-secondary:     #8fa8bb;
+      --text-muted:         #4d6678;
+      --text-link:          #79a7ff;
+      --stroke-base:        #243545;
+      --stroke-focus:       #79a7ff;
+      --fill-publish:       #3de8c0;
+      --fill-draft:         #b5acff;
+      --fill-archive:       #4d6678;
+      --btn-primary:        #0a6de6;
+      --btn-primary-hover:  #5c8ef0;
+      --radius-xs: 3px;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--surface-primary);
+      color: var(--text-primary);
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 14px;
+      line-height: 20px;
+      min-height: 100vh;
+      padding: 32px 28px;
+    }
+
+    .app { max-width: 1200px; margin: 0 auto; }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 4px;
+    }
+    .header-eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--fill-publish);
+      margin-bottom: 5px;
+    }
+    .header-title { font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+    .header-sub   { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; padding-top: 4px; }
+
+    .divider { height: 1px; background: var(--stroke-base); margin: 20px 0; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-xs); border: none;
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: background .12s, color .12s;
+    }
+    .btn-primary { background: var(--btn-primary); color: #fff; }
+    .btn-primary:hover { background: var(--btn-primary-hover); }
+    .btn-ghost {
+      background: transparent; color: var(--text-secondary);
+      border: 1px solid var(--stroke-base);
+    }
+    .btn-ghost:hover { background: var(--surface-raised); color: var(--text-primary); }
+
+    /* ── View Toggle ── */
+    .view-toggle {
+      display: flex;
+      background: var(--surface-raised);
+      border: 1px solid var(--stroke-base);
+      border-radius: var(--radius-xs);
+      overflow: hidden;
+    }
+    .view-btn {
+      background: transparent; border: none;
+      padding: 6px 11px;
+      color: var(--text-muted); cursor: pointer;
+      font-size: 15px; line-height: 1;
+      transition: background .12s, color .12s;
+    }
+    .view-btn:hover { color: var(--text-secondary); }
+    .view-btn.active { background: var(--surface-hover); color: var(--text-primary); }
+
+    /* ── Toolbar ── */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* ── Search ── */
+    .search-wrap {
+      position: relative;
+      flex: 1; min-width: 200px; max-width: 340px;
+    }
+    .search-icon {
+      position: absolute; left: 10px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted); font-size: 13px;
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--surface-raised);
+      border: 1px solid var(--stroke-base);
+      border-radius: var(--radius-xs);
+      color: var(--text-primary);
+      font-family: inherit; font-size: 13px;
+      padding: 7px 10px 7px 30px;
+      outline: none; transition: border-color .12s;
+    }
+    .search-input:focus { border-color: var(--stroke-focus); }
+    .search-input::placeholder { color: var(--text-muted); }
+
+    /* ── Filter pills ── */
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--stroke-base);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px; font-weight: 500; cursor: pointer;
+      transition: all .12s;
+    }
+    .pill:hover { border-color: var(--stroke-focus); color: var(--text-primary); }
+    .pill.active { background: var(--surface-hover); border-color: var(--stroke-focus); color: var(--text-primary); }
+    .pill-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ── Summary bar ── */
+    .summary-bar {
+      display: flex; gap: 24px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px; color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+    .summary-bar strong { color: var(--text-secondary); font-weight: 500; }
+
+    /* ════════════════════════════════════
+       TILE VIEW
+    ════════════════════════════════════ */
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 12px;
+    }
+
+    .tile {
+      background: var(--surface-container);
+      border: 1px solid var(--stroke-base);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      cursor: pointer;
+      text-decoration: none; color: inherit;
+      display: flex; flex-direction: column; gap: 12px;
+      transition: border-color .15s, background .15s, transform .15s, box-shadow .15s;
+      position: relative; overflow: hidden;
+    }
+    .tile::after {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--tile-accent, var(--btn-primary));
+      opacity: 0; transition: opacity .15s;
+    }
+    .tile:hover {
+      border-color: rgba(121,167,255,.3);
+      background: var(--surface-raised);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(0,0,0,.35);
+    }
+    .tile:hover::after { opacity: 1; }
+
+    .tile-head {
+      display: flex; align-items: flex-start;
+      justify-content: space-between; gap: 10px;
+    }
+    .tile-icon {
+      width: 34px; height: 34px;
+      border-radius: var(--radius-xs);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+    .tile-name  { font-size: 14px; font-weight: 600; line-height: 19px; }
+    .tile-desc  { font-size: 12px; color: var(--text-secondary); line-height: 17px; flex: 1; }
+
+    .tile-meta {
+      display: flex; gap: 18px;
+      font-size: 11px; color: var(--text-muted);
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid rgba(36,53,69,.8);
+    }
+    .tile-meta-item { display: flex; flex-direction: column; gap: 2px; }
+    .tile-meta-item strong {
+      color: var(--text-secondary); font-weight: 500;
+      font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+    }
+
+    .tile-footer {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .tile-tags { font-size: 11px; color: var(--text-muted); font-family: 'IBM Plex Mono', monospace; }
+    .tile-arrow {
+      font-size: 11px; color: var(--text-muted);
+      transition: color .12s, transform .12s;
+    }
+    .tile:hover .tile-arrow { color: var(--text-link); transform: translateX(3px); }
+
+    /* ════════════════════════════════════
+       TABLE VIEW
+    ════════════════════════════════════ */
+    .list-wrap {
+      background: var(--surface-container);
+      border: 1px solid var(--stroke-base);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .list-table { width: 100%; border-collapse: collapse; }
+    .list-table thead tr {
+      background: var(--surface-primary);
+      border-bottom: 1px solid var(--stroke-base);
+    }
+    .list-table th {
+      padding: 9px 14px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px; font-weight: 500; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--text-muted);
+      white-space: nowrap; text-align: left;
+    }
+    .list-table th.th-icon   { width: 44px; }
+    .list-table th.th-records { text-align: right; }
+    .list-table th.th-arrow  { width: 40px; }
+    .list-table th.sortable  { cursor: pointer; user-select: none; }
+    .list-table th.sortable:hover { color: var(--text-secondary); }
+    .sort-ind { margin-left: 4px; opacity: .4; }
+    .sort-ind.active { opacity: 1; color: var(--text-link); }
+
+    .list-table tbody tr {
+      border-bottom: 1px solid rgba(36,53,69,.8);
+      cursor: pointer; transition: background .1s;
+    }
+    .list-table tbody tr:last-child { border-bottom: none; }
+    .list-table tbody tr:hover { background: rgba(28,46,61,.6); }
+
+    .list-table td { padding: 11px 14px; vertical-align: middle; }
+    .td-icon { text-align: center; }
+    .td-icon-inner {
+      width: 28px; height: 28px; border-radius: var(--radius-xs);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 14px;
+    }
+    .td-name  { font-weight: 600; font-size: 14px; }
+    .td-owner { font-size: 11px; color: var(--text-muted); font-family: 'IBM Plex Mono', monospace; margin-top: 1px; }
+    .td-desc  { font-size: 12px; color: var(--text-secondary); line-height: 16px; }
+    .td-records { text-align: right; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+    .td-updated { font-size: 12px; color: var(--text-muted); font-family: 'IBM Plex Mono', monospace; white-space: nowrap; }
+    .td-arrow   { text-align: right; font-size: 11px; color: var(--text-muted); }
+    .list-table tbody tr:hover .td-arrow { color: var(--text-link); }
+
+    /* ── Status badges ── */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 9px; border-radius: 999px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px; font-weight: 500; letter-spacing: .04em;
+      white-space: nowrap; text-transform: uppercase;
+    }
+    .badge-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+
+    .badge-publish  { background: rgba(61,232,192,.1);  color: var(--fill-publish); }
+    .badge-publish  .badge-dot { background: var(--fill-publish); }
+    .badge-draft    { background: rgba(181,172,255,.1); color: var(--fill-draft); }
+    .badge-draft    .badge-dot { background: var(--fill-draft); }
+    .badge-archive  { background: rgba(77,102,120,.12); color: var(--fill-archive); }
+    .badge-archive  .badge-dot { background: var(--fill-archive); }
+
+    /* ── No results ── */
+    .no-results {
+      padding: 56px 24px; text-align: center; color: var(--text-muted);
+    }
+    .no-results-icon  { font-size: 26px; opacity: .3; margin-bottom: 10px; }
+    .no-results-title { font-size: 14px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+    .no-results-desc  { font-size: 12px; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--surface-raised); border: 1px solid var(--stroke-base);
+      border-radius: var(--radius-sm); padding: 10px 16px;
+      font-size: 13px; display: flex; align-items: center; gap: 8px;
+      opacity: 0; transform: translateY(6px); transition: all .2s;
+      z-index: 200; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.info { border-left: 3px solid var(--fill-draft); }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .tile, .list-table tbody tr {
+      animation: fadeUp .18s ease both;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="header-eyebrow">IRIS / Data Sources</div>
+      <div class="header-title">Reference Tables</div>
+      <div class="header-sub">Browse and manage reference data tables used across IRIS</div>
+    </div>
+    <div class="header-actions">
+      <div class="view-toggle">
+        <button class="view-btn active" id="btnTile" title="Tile view" onclick="setView('tile')">⊞</button>
+        <button class="view-btn" id="btnList" title="Table view" onclick="setView('list')">☰</button>
+      </div>
+      <button class="btn btn-primary" onclick="showToast()">+ New Table</button>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input id="searchInput" class="search-input" type="text"
+        placeholder="Search tables, owners, tags…"
+        oninput="applyFilters()" autocomplete="off">
+    </div>
+    <div class="filter-pills" id="filterPills">
+      <button class="pill active" data-status="all" onclick="setStatusFilter(this)">All</button>
+      <button class="pill" data-status="publish" onclick="setStatusFilter(this)">
+        <span class="pill-dot" style="background:var(--fill-publish)"></span>Published
+      </button>
+      <button class="pill" data-status="draft" onclick="setStatusFilter(this)">
+        <span class="pill-dot" style="background:var(--fill-draft)"></span>Draft
+      </button>
+      <button class="pill" data-status="archive" onclick="setStatusFilter(this)">
+        <span class="pill-dot" style="background:var(--fill-archive)"></span>Archived
+      </button>
+    </div>
+  </div>
+
+  <!-- Summary bar -->
+  <div class="summary-bar">
+    <span><strong id="visibleCount">5</strong> tables</span>
+    <span><strong id="totalRecords">13,192</strong> total records</span>
+    <span>Last sync: <strong>Today, 09:41</strong></span>
+  </div>
+
+  <!-- TILE VIEW -->
+  <div id="tileView" class="tiles-grid"></div>
+
+  <!-- LIST VIEW -->
+  <div id="listView" class="list-wrap hidden">
+    <table class="list-table">
+      <thead>
+        <tr>
+          <th class="th-icon"></th>
+          <th class="sortable" onclick="sortBy('name')">Name <span class="sort-ind" id="sort-name">↕</span></th>
+          <th>Description</th>
+          <th class="sortable th-records" onclick="sortBy('records')">Records <span class="sort-ind" id="sort-records">↕</span></th>
+          <th>Status</th>
+          <th class="sortable" onclick="sortBy('updated')">Updated <span class="sort-ind" id="sort-updated">↕</span></th>
+          <th class="th-arrow"></th>
+        </tr>
+      </thead>
+      <tbody id="listBody"></tbody>
+    </table>
+    <div id="listEmpty" class="no-results hidden">
+      <div class="no-results-icon">⊘</div>
+      <div class="no-results-title">No tables match your filter</div>
+      <div class="no-results-desc">Try a different search term or clear the filter</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const TABLES = [
+    {
+      id: 'reference-list',
+      name: 'Reference List',
+      desc: 'Core lookup values used for data standardisation and cross-referencing across all IRIS modules.',
+      icon: '📋',
+      accentColor: '#79a7ff',
+      accentBg: 'rgba(121,167,255,.12)',
+      records: 1204,
+      status: 'publish',
+      updated: '2026-03-18',
+      updatedLabel: 'Today',
+      owner: 'Data Ops',
+      tags: ['core', 'lookup'],
+    },
+    {
+      id: 'data-enrichment',
+      name: 'Data Enrichment',
+      desc: 'Supplemental attributes appended to entity profiles during intake processing and KYC workflows.',
+      icon: '⚙',
+      accentColor: '#3de8c0',
+      accentBg: 'rgba(61,232,192,.1)',
+      records: 3412,
+      status: 'publish',
+      updated: '2026-03-17',
+      updatedLabel: 'Yesterday',
+      owner: 'KYC Team',
+      tags: ['enrichment', 'kyc'],
+    },
+    {
+      id: 'fraud-file',
+      name: 'Fraud File',
+      desc: 'Known fraud indicators, compromised identities, and flagged account patterns for real-time screening.',
+      icon: '🛡',
+      accentColor: '#ff8fa0',
+      accentBg: 'rgba(255,143,160,.1)',
+      records: 892,
+      status: 'draft',
+      updated: '2026-03-15',
+      updatedLabel: 'Mar 15',
+      owner: 'Fraud Risk',
+      tags: ['fraud', 'screening', 'sensitive'],
+    },
+    {
+      id: 'pep-list',
+      name: 'PEP List',
+      desc: 'Politically Exposed Persons database maintained in compliance with global AML regulatory requirements.',
+      icon: '🏛',
+      accentColor: '#b5acff',
+      accentBg: 'rgba(181,172,255,.12)',
+      records: 2184,
+      status: 'archive',
+      updated: '2026-03-12',
+      updatedLabel: 'Mar 12',
+      owner: 'Compliance',
+      tags: ['aml', 'pep', 'regulatory'],
+    },
+    {
+      id: 'sanctions',
+      name: 'Sanctions',
+      desc: 'OFAC, UN, EU and HMT sanctioned entities list — auto-synced daily from authoritative sources.',
+      icon: '⚠',
+      accentColor: '#ffd27a',
+      accentBg: 'rgba(255,210,122,.1)',
+      records: 5500,
+      status: 'publish',
+      updated: '2026-03-18',
+      updatedLabel: 'Today',
+      owner: 'Compliance',
+      tags: ['sanctions', 'ofac', 'regulatory'],
+    },
+  ];
+
+  let currentView  = 'tile';
+  let statusFilter = 'all';
+  let sortKey      = null;
+  let sortDir      = 1;
+
+  function setView(v) {
+    currentView = v;
+    document.getElementById('tileView').classList.toggle('hidden', v !== 'tile');
+    document.getElementById('listView').classList.toggle('hidden', v !== 'list');
+    document.getElementById('btnTile').classList.toggle('active', v === 'tile');
+    document.getElementById('btnList').classList.toggle('active', v === 'list');
+    render();
+  }
+
+  function setStatusFilter(el) {
+    statusFilter = el.dataset.status;
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    applyFilters();
+  }
+
+  function sortBy(key) {
+    if (sortKey === key) sortDir *= -1;
+    else { sortKey = key; sortDir = 1; }
+    document.querySelectorAll('.sort-ind').forEach(s => { s.textContent = '↕'; s.classList.remove('active'); });
+    const ind = document.getElementById('sort-' + key);
+    if (ind) { ind.textContent = sortDir === 1 ? '↑' : '↓'; ind.classList.add('active'); }
+    render();
+  }
+
+  function applyFilters() { render(); }
+
+  function getFiltered() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    let data = TABLES.filter(t => {
+      const matchSearch = !q
+        || t.name.toLowerCase().includes(q)
+        || t.desc.toLowerCase().includes(q)
+        || t.tags.some(tag => tag.includes(q))
+        || t.owner.toLowerCase().includes(q);
+      const matchStatus = statusFilter === 'all' || t.status === statusFilter;
+      return matchSearch && matchStatus;
+    });
+    if (sortKey) {
+      data = [...data].sort((a, b) => {
+        let va = a[sortKey], vb = b[sortKey];
+        if (typeof va === 'string') return va.localeCompare(vb) * sortDir;
+        return (va - vb) * sortDir;
+      });
+    }
+    return data;
+  }
+
+  function badgeHTML(status) {
+    const map = {
+      publish: ['badge-publish', 'Published'],
+      draft:   ['badge-draft',   'Draft'],
+      archive: ['badge-archive', 'Archived'],
+    };
+    const [cls, label] = map[status] ?? ['badge-archive', status];
+    return `<span class="badge ${cls}"><span class="badge-dot"></span>${label}</span>`;
+  }
+
+  function render() {
+    const filtered = getFiltered();
+    document.getElementById('visibleCount').textContent = filtered.length;
+    document.getElementById('totalRecords').textContent =
+      filtered.reduce((s, t) => s + t.records, 0).toLocaleString();
+    if (currentView === 'tile') renderTiles(filtered);
+    else renderList(filtered);
+  }
+
+  function renderTiles(filtered) {
+    const container = document.getElementById('tileView');
+    if (!filtered.length) {
+      container.innerHTML = `<div style="grid-column:1/-1" class="no-results">
+        <div class="no-results-icon">⊘</div>
+        <div class="no-results-title">No tables match your filter</div>
+        <div class="no-results-desc">Try a different search term or clear the filter</div>
+      </div>`;
+      return;
+    }
+    container.innerHTML = filtered.map((t, i) => `
+      <a class="tile" href="iris-table.html" title="Open ${t.name}"
+        style="--tile-accent:${t.accentColor};animation-delay:${i * 0.04}s">
+        <div class="tile-head">
+          <div class="tile-icon" style="background:${t.accentBg};color:${t.accentColor}">${t.icon}</div>
+          ${badgeHTML(t.status)}
+        </div>
+        <div class="tile-name">${t.name}</div>
+        <div class="tile-desc">${t.desc}</div>
+        <div class="tile-meta">
+          <div class="tile-meta-item">
+            <span>Records</span>
+            <strong>${t.records.toLocaleString()}</strong>
+          </div>
+          <div class="tile-meta-item">
+            <span>Owner</span>
+            <strong style="font-family:inherit;font-size:12px">${t.owner}</strong>
+          </div>
+          <div class="tile-meta-item">
+            <span>Updated</span>
+            <strong style="font-family:inherit;font-size:12px">${t.updatedLabel}</strong>
+          </div>
+        </div>
+        <div class="tile-footer">
+          <span class="tile-tags">${t.tags.map(tag => `#${tag}`).join(' ')}</span>
+          <span class="tile-arrow">→</span>
+        </div>
+      </a>`).join('');
+  }
+
+  function renderList(filtered) {
+    const tbody = document.getElementById('listBody');
+    const empty = document.getElementById('listEmpty');
+    if (!filtered.length) {
+      tbody.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+    tbody.innerHTML = filtered.map((t, i) => `
+      <tr onclick="location.href='iris-table.html'" style="animation-delay:${i * 0.04}s">
+        <td class="td-icon">
+          <div class="td-icon-inner" style="background:${t.accentBg};color:${t.accentColor}">${t.icon}</div>
+        </td>
+        <td>
+          <div class="td-name">${t.name}</div>
+          <div class="td-owner">${t.owner}</div>
+        </td>
+        <td style="max-width:320px"><div class="td-desc">${t.desc}</div></td>
+        <td class="td-records">${t.records.toLocaleString()}</td>
+        <td>${badgeHTML(t.status)}</td>
+        <td class="td-updated">${t.updatedLabel}</td>
+        <td class="td-arrow">→</td>
+      </tr>`).join('');
+  }
+
+  let toastTmr;
+  function showToast() {
+    const el = document.getElementById('toast');
+    el.innerHTML = '<b>i</b> New table creation coming soon';
+    el.className = 'toast show info';
+    clearTimeout(toastTmr);
+    toastTmr = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  render();
+</script>
+</body>
+</html>

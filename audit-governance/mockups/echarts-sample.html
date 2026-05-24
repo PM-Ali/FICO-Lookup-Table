@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Platform Governance — ECharts Sample</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0f1923; color: #e2e8f0; font-family: Inter, sans-serif; padding: 24px; }
+  h1 { font-size: 18px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .meta { font-size: 12px; color: #64748b; margin-bottom: 24px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-full { grid-column: 1 / -1; }
+  .card {
+    background: #151f2e;
+    border: 1px solid #1e2d40;
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .card-title { font-size: 13px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 16px; }
+  .chart { width: 100%; }
+</style>
+</head>
+<body>
+
+<h1>Platform Governance — Audit Analytics</h1>
+<p class="meta">639 events · nsci-0006 · Apr 25–27 2026 · ECharts sample</p>
+
+<div class="grid">
+
+  <!-- HEATMAP -->
+  <div class="card grid-full">
+    <div class="card-title">Activity Heatmap — Hour of Day vs Day of Week</div>
+    <div id="heatmap" class="chart" style="height:220px"></div>
+  </div>
+
+  <!-- DONUT -->
+  <div class="card">
+    <div class="card-title">Operation Breakdown</div>
+    <div id="donut" class="chart" style="height:280px"></div>
+  </div>
+
+  <!-- USERS BAR -->
+  <div class="card">
+    <div class="card-title">Top Users by Activity</div>
+    <div id="users" class="chart" style="height:280px"></div>
+  </div>
+
+  <!-- SANKEY -->
+  <div class="card grid-full">
+    <div class="card-title">Asset Lineage — Type → Operation Flow</div>
+    <div id="sankey" class="chart" style="height:300px"></div>
+  </div>
+
+</div>
+
+<script>
+const TEAL   = '#2EC4BB';
+const PEACH  = '#F4956A';
+const BLUE   = '#3b82f6';
+const PURPLE = '#a78bfa';
+const RED    = '#f87171';
+const MUTED  = '#1e3a4a';
+
+// ── HEATMAP ──────────────────────────────────────────────────────────
+const days  = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const hours = Array.from({length:24}, (_,i) => i + ':00');
+
+const rawHeat = [[2,15,2],[2,14,4],[2,13,7],[2,12,8],[2,11,1],[2,10,6],[2,9,2],[2,8,16],[2,7,5],[2,6,6],[2,5,13],[2,4,15],[2,3,22],[2,2,14],[2,1,8],[2,0,32],[1,23,43],[1,22,5],[1,21,15],[1,20,32],[1,19,4],[1,18,18],[1,17,15],[1,16,11],[1,15,2],[1,14,5],[1,13,4],[1,12,7],[1,11,1],[1,10,2],[1,9,8],[1,8,23],[1,7,9],[1,6,63],[1,4,6],[1,2,12],[1,1,18],[0,15,7],[0,14,1],[0,13,1],[0,11,17],[0,10,26],[0,9,12],[0,8,20],[0,7,24],[0,6,10],[0,5,21],[0,4,1],[0,2,7],[0,1,12],[0,0,16]];
+const heatData = rawHeat.map(([d,h,v]) => [h, d, v]);
+const maxHeat  = Math.max(...rawHeat.map(r => r[2]));
+
+echarts.init(document.getElementById('heatmap'), null, {renderer:'canvas'}).setOption({
+  tooltip: {
+    formatter: p => `${days[p.data[1]]} ${String(p.data[0]).padStart(2,'0')}:00 — <b>${p.data[2]} events</b>`
+  },
+  grid: { top: 10, bottom: 40, left: 50, right: 20 },
+  xAxis: {
+    type: 'category', data: hours, splitArea: {show:true},
+    axisLabel: { color:'#64748b', fontSize:10, interval: 2 },
+    axisLine: { lineStyle: { color:'#1e2d40' } }
+  },
+  yAxis: {
+    type: 'category', data: days, splitArea: {show:true},
+    axisLabel: { color:'#94a3b8', fontSize:11 },
+    axisLine: { lineStyle: { color:'#1e2d40' } }
+  },
+  visualMap: {
+    min: 0, max: maxHeat, calculable: false, show: false,
+    inRange: { color: ['#0f1923', '#1d3a4a', '#2EC4BB', '#F4956A'] }
+  },
+  series: [{
+    type: 'heatmap', data: heatData,
+    emphasis: { itemStyle: { shadowBlur: 8, shadowColor: 'rgba(46,196,187,0.5)' } }
+  }]
+});
+
+// ── DONUT ─────────────────────────────────────────────────────────────
+echarts.init(document.getElementById('donut'), null, {renderer:'canvas'}).setOption({
+  tooltip: { trigger:'item', formatter:'{b}: {c} ({d}%)' },
+  legend: {
+    orient:'vertical', right:10, top:'center',
+    textStyle:{ color:'#94a3b8', fontSize:11 }
+  },
+  series: [{
+    type:'pie', radius:['42%','70%'],
+    center:['38%','50%'],
+    data: [
+      { value:245, name:'Read',    itemStyle:{color:TEAL}   },
+      { value:129, name:'Create',  itemStyle:{color:BLUE}   },
+      { value:61,  name:'Publish', itemStyle:{color:PURPLE} },
+      { value:38,  name:'Update',  itemStyle:{color:'#34d399'} },
+      { value:31,  name:'Delete',  itemStyle:{color:RED}    },
+      { value:24,  name:'Archive', itemStyle:{color:PEACH}  },
+      { value:101, name:'Failed',  itemStyle:{color:'#334155'} }
+    ],
+    label:{ show:false },
+    emphasis:{ label:{ show:true, fontSize:13, fontWeight:'bold', color:'#fff' } }
+  }]
+});
+
+// ── USERS BAR ─────────────────────────────────────────────────────────
+const users  = ['Federated-UJ-Client','polarisadmin','asset-test-client','feat-platform-admin','hotlist-resiliency-test','featuresplatformadmin','comp-ns-iam-user','alikhan@fico.com','macbelniak@fico.com','feat-authoring-svc'];
+const counts = [16,19,21,23,28,35,43,53,120,158];
+const colors = counts.map(v => v > 100 ? PEACH : v > 40 ? TEAL : '#3b6a7a');
+
+echarts.init(document.getElementById('users'), null, {renderer:'canvas'}).setOption({
+  tooltip: { trigger:'axis', axisPointer:{type:'shadow'} },
+  grid: { top:10, bottom:20, left:130, right:30 },
+  xAxis: { type:'value', axisLabel:{color:'#64748b',fontSize:10}, axisLine:{lineStyle:{color:'#1e2d40'}}, splitLine:{lineStyle:{color:'#1e2d40'}} },
+  yAxis: { type:'category', data:users, axisLabel:{color:'#94a3b8',fontSize:10}, axisLine:{lineStyle:{color:'#1e2d40'}} },
+  series: [{
+    type:'bar', data: counts.map((v,i) => ({ value:v, itemStyle:{ color:colors[i], borderRadius:[0,3,3,0] } })),
+    label:{ show:true, position:'right', color:'#94a3b8', fontSize:10 }
+  }]
+});
+
+// ── SANKEY ────────────────────────────────────────────────────────────
+echarts.init(document.getElementById('sankey'), null, {renderer:'canvas'}).setOption({
+  tooltip: { trigger:'item', triggerOn:'mousemove' },
+  series: [{
+    type:'sankey',
+    layout:'none',
+    emphasis:{ focus:'adjacency' },
+    nodeAlign: 'left',
+    data: [
+      { name:'Hotlist',     itemStyle:{color:TEAL}   },
+      { name:'Feature Set', itemStyle:{color:BLUE}   },
+      { name:'Aggregation', itemStyle:{color:PURPLE} },
+      { name:'Expression',  itemStyle:{color:'#34d399'} },
+      { name:'Other',       itemStyle:{color:'#64748b'} },
+      { name:'Create',      itemStyle:{color:BLUE}   },
+      { name:'Update',      itemStyle:{color:'#34d399'} },
+      { name:'Publish',     itemStyle:{color:PURPLE} },
+      { name:'Archive',     itemStyle:{color:PEACH}  },
+      { name:'Delete',      itemStyle:{color:RED}    },
+    ],
+    links: [
+      { source:'Hotlist',     target:'Create',  value:43 },
+      { source:'Hotlist',     target:'Update',  value:28 },
+      { source:'Hotlist',     target:'Delete',  value:11 },
+      { source:'Feature Set', target:'Create',  value:57 },
+      { source:'Feature Set', target:'Publish', value:27 },
+      { source:'Aggregation', target:'Create',  value:22 },
+      { source:'Aggregation', target:'Update',  value:9  },
+      { source:'Expression',  target:'Create',  value:7  },
+      { source:'Other',       target:'Publish', value:34 },
+      { source:'Other',       target:'Archive', value:24 },
+      { source:'Other',       target:'Delete',  value:20 },
+      { source:'Other',       target:'Update',  value:1  },
+    ],
+    label:{ color:'#e2e8f0', fontSize:12 },
+    lineStyle:{ color:'gradient', opacity:0.4 }
+  }]
+});
+
+window.addEventListener('resize', () => {
+  echarts.getInstanceByDom(document.getElementById('heatmap'))?.resize();
+  echarts.getInstanceByDom(document.getElementById('donut'))?.resize();
+  echarts.getInstanceByDom(document.getElementById('users'))?.resize();
+  echarts.getInstanceByDom(document.getElementById('sankey'))?.resize();
+});
+</script>
+</body>
+</html>

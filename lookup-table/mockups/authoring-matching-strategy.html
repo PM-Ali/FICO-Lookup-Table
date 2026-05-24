@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Author Table Definition</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:fds-icons;src:url("fds-icons.woff2") format("woff2")}
+[class^=fi-],[class*=" fi-"]{font-family:fds-icons,serif!important;font-style:normal;-webkit-font-smoothing:antialiased}
+.fi-notifications:before{content:"\ea81"}.fi-search:before{content:"\ea97"}.fi-home:before{content:"\ea61"}
+.fi-task:before{content:"\eaa7"}.fi-arrow_forward:before{content:"\ea0c"}.fi-arrow_back:before{content:"\ea08"}
+.fi-settings:before{content:"\ea9b"}.fi-add:before{content:"\ea02"}.fi-close:before{content:"\ea28"}
+.fi-check:before{content:"\ea21"}.fi-check_circle:before{content:"\ea23"}.fi-approval:before{content:"\ea06"}
+.fi-deployed_code:before{content:"\ea35"}.fi-grid_view:before{content:"\ea5b"}.fi-list_alt:before{content:"\ea6f"}
+.fi-diamond:before{content:"\ea39"}.fi-dataset:before{content:"\ea31"}.fi-description:before{content:"\ea37"}
+.fi-shield:before{content:"\ea9f"}.fi-shield_fill:before{content:"\eaa0"}.fi-policy:before{content:"\ea8b"}
+.fi-warning:before{content:"\eab4"}.fi-flag:before{content:"\ea50"}.fi-light_mode:before{content:"\ea6b"}
+.fi-dark_mode:before{content:"\ea2f"}.fi-arrow_menu_close:before{content:"\ea0e"}.fi-arrow_menu_open:before{content:"\ea0f"}
+.fi-person:before{content:"\ea89"}.fi-business_composability:before{content:"\ea19"}.fi-database:before{content:"\ea2d"}
+.fi-mode_heat:before{content:"\ea79"}.fi-upload:before{content:"\eaae"}.fi-download:before{content:"\ea3e"}
+.fi-edit:before{content:"\ea44"}.fi-timelapse:before{content:"\eaab"}.fi-play_circle:before{content:"\ea8d"}.fi-intelligent_decisions:before{content:"\ea65"}
+.fi-tune:before{content:"\eaac"}.fi-info:before{content:"\ea63"}.fi-visibility:before{content:"\eab0"}
+.fi-refresh:before{content:"\ea91"}.fi-delete:before{content:"\ea33"}.fi-rocket_launch:before{content:"\ea93"}
+.fi-pie_chart:before{content:"\ea8c"}.fi-open_in_new:before{content:"\ea83"}.fi-lock:before{content:"\ea73"}.fi-calendar_today:before{content:"\ea1b"}
+:root,:root[data-theme="dark"]{--sf:#101b22;--sfc:#16252f;--sfr:#1c2e3d;--sfh:#1a3a5c;--sfd:#304552;--tp:#fbfbfb;--ts:#d0d6da;--td:#5e707a;--tl:#79a7ff;--sk:#5e707a;--skf:#aac5fb;--gs:#66e5c5;--gi:#b5acff;--gd:#ffa5a9;--gc:#ffde33;--nb:#101b22;--nbo:#5e707a;--nab:#1a3a5c;--nat:#79a7ff;--rh:rgba(28,46,61,.6)}
+:root[data-theme="light"]{--sf:#f8f8f8;--sfc:#ffffff;--sfr:#e7eaec;--sfh:#e9f0fe;--sfd:#e7eaec;--tp:#0c1013;--ts:#5e707a;--td:#8a99a3;--tl:#0a6de6;--sk:#b9c2c8;--skf:#79a7ff;--gs:#00855d;--gi:#695ecc;--gd:#c94a51;--gc:#8a7300;--nb:#ffffff;--nbo:#b9c2c8;--nab:#e9f0fe;--nat:#0a6de6;--rh:rgba(0,0,0,.04)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf);color:var(--tp);font-family:'Inter',Arial,sans-serif;font-size:14px;line-height:20px;min-height:100vh;display:flex}
+.sb{width:220px;min-height:100vh;background:var(--nb);border-right:1px solid var(--nbo);position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:100;overflow-y:auto;overflow-x:hidden}
+.sb-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 12px}
+.sb-logo{font-size:14px;font-weight:600;color:var(--tp)}
+.ng{padding:0 0 8px}.ng-l{padding:8px 16px 4px;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--td)}
+.ni{display:flex;align-items:center;gap:10px;padding:0 16px;height:34px;font-size:14px;color:var(--ts);cursor:pointer;transition:background .1s;text-decoration:none;border-left:3px solid transparent;white-space:nowrap}
+.ni:hover{background:var(--sfr);color:var(--tp)}.ni.act{background:var(--nab);color:var(--nat);border-left-color:#0a6de6;font-weight:600}
+.ni i{width:18px;text-align:center;font-size:14px;flex-shrink:0}
+.sb-bt{margin-top:auto;border-top:1px solid var(--nbo);padding:8px 0}
+.ua{width:26px;height:26px;border-radius:50%;background:#0a6de6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+.mn{margin-left:220px;flex:1;padding:24px 32px;max-width:1200px}
+.pg-bk{font-size:12px;color:var(--tl);text-decoration:none;display:inline-flex;align-items:center;gap:4px;margin-bottom:12px}.pg-bk:hover{text-decoration:underline}
+.pg-t{font-size:20px;font-weight:600;line-height:26px;margin-bottom:4px;display:flex;align-items:center;gap:12px}
+.pg-s{font-size:12px;color:var(--ts);margin-bottom:24px}
+.bdg{display:inline-flex;padding:2px 9px;border-radius:999px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;text-transform:uppercase}
+.bdg-d{background:rgba(181,172,255,.12);color:var(--gi)}.bdg-p{background:rgba(102,229,197,.12);color:var(--gs)}
+.stp{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;position:relative;padding:0 16px}
+.stp::before{content:'';position:absolute;top:18px;left:56px;right:56px;height:2px;background:var(--sk);z-index:0}
+.st{display:flex;flex-direction:column;align-items:center;gap:6px;z-index:1;cursor:pointer;min-width:80px}
+.st-n{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;border:2px solid #0a6de6;background:var(--sf);color:#0a6de6;transition:all .2s}
+.st.on .st-n{background:#0a6de6;border-color:#0a6de6;color:#fff}
+.st.ok .st-n{background:#00855d;border-color:#00855d;color:#fff}
+.st-l{font-size:11px;color:var(--td);text-align:center;font-weight:500}.st.on .st-l{color:var(--tp);font-weight:600}.st.ok .st-l{color:var(--gs)}
+.pn{display:none}.pn.on{display:block}
+.cd{background:var(--sfc);border:1px solid var(--sk);border-radius:8px;padding:20px;margin-bottom:16px}
+.cd-t{font-size:14px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}.cd-t i{color:var(--tl)}
+.fr{display:flex;gap:16px;margin-bottom:12px}.fg{flex:1;display:flex;flex-direction:column;gap:4px}
+.fl{font-size:12px;font-weight:600;color:var(--ts)}.fl .rq{color:var(--gd)}
+.fi,.fs,.ft{background:var(--sfr);border:1px solid var(--sk);border-radius:6px;color:var(--tp);font-family:inherit;font-size:14px;padding:8px 12px;outline:none;transition:border-color .12s;width:100%}
+.fi:focus,.fs:focus,.ft:focus{border-color:var(--skf)}.ft{resize:vertical;min-height:60px}.fs{cursor:pointer}
+.tcs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.tc{background:var(--sfc);border:2px solid var(--sk);border-radius:8px;padding:20px;cursor:pointer;transition:all .15s;text-align:center}
+.tc:hover{border-color:var(--tl);background:var(--sfr)}.tc.sel{border-color:#0a6de6;background:var(--sfh)}
+.tc-i{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 12px}
+.tc-t{font-size:14px;font-weight:600;margin-bottom:4px}.tc-d{font-size:12px;color:var(--ts);line-height:16px}
+.lbr{display:none;margin-top:12px;gap:8px;justify-content:center;flex-wrap:wrap}.lbr.sh{display:flex}
+.lb{padding:4px 12px;border-radius:999px;border:1px solid var(--sk);background:transparent;color:var(--ts);font-size:12px;cursor:pointer;font-family:'JetBrains Mono',monospace;transition:all .12s}
+.lb:hover{border-color:var(--skf)}.lb.on{background:var(--sfh);border-color:var(--skf);color:var(--tp)}
+.tg{display:inline-flex;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;font-family:'JetBrains Mono',monospace}
+.tg-b{background:rgba(10,109,230,.12);color:var(--tl)}.tg-g{background:rgba(102,229,197,.12);color:var(--gs)}
+.tg-r{background:rgba(255,165,169,.12);color:var(--gd)}.tg-p{background:rgba(181,172,255,.12);color:var(--gi)}
+.tg-y{background:rgba(255,222,51,.12);color:var(--gc)}.tg-n{background:rgba(94,112,122,.12);color:var(--td)}
+.dt{width:100%;border-collapse:collapse}.dt thead tr{border-bottom:1px solid var(--sk)}
+.dt th{padding:8px 12px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--td);text-align:left}
+.dt tbody tr{border-bottom:1px solid var(--sk);transition:background .1s}.dt tbody tr:hover{background:var(--rh)}
+.dt td{padding:10px 12px;font-size:14px;vertical-align:middle}.dt .mn2{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ts)}
+.cb{width:18px;height:18px;accent-color:#0a6de6;cursor:pointer}
+.uz{border:2px dashed var(--sk);border-radius:8px;padding:32px;text-align:center;cursor:pointer;transition:border-color .15s}
+.uz:hover{border-color:var(--tl)}.uz i{font-size:32px;color:var(--td);display:block;margin-bottom:8px}
+.mr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(94,112,122,.2)}
+.mr-f{flex:1;font-size:14px;font-weight:500}.mr-a{color:var(--td);font-size:16px}
+.sl{display:flex;align-items:center;gap:12px;padding:8px 0}
+.sl-l{width:120px;font-size:13px;font-weight:500}
+.sl-t{flex:1;height:6px;background:var(--sfr);border-radius:3px;overflow:hidden}
+.sl-f{height:100%;background:#0a6de6;border-radius:3px}
+.sl-v{width:50px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--tl)}
+.tb{height:24px;border-radius:12px;display:flex;overflow:hidden;margin:12px 0}
+.tb-g{background:linear-gradient(90deg,#00855d,#33ddb1);flex:4}
+.tb-y{background:linear-gradient(90deg,#ccab00,#ffde33);flex:4}
+.tb-r{background:linear-gradient(90deg,#c94a51,#ff6970);flex:2}
+.tb-lb{display:flex;justify-content:space-between;font-size:11px;color:var(--td);font-family:'JetBrains Mono',monospace}
+.tw{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(94,112,122,.2)}
+.tw-i{display:flex;flex-direction:column;gap:2px}.tw-t{font-size:14px;font-weight:500}.tw-d{font-size:12px;color:var(--td)}
+.tgl{width:40px;height:22px;background:var(--sfd);border-radius:11px;position:relative;cursor:pointer;transition:background .15s;border:none;flex-shrink:0}
+.tgl.on{background:#0a6de6}.tgl::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .15s}.tgl.on::after{transform:translateX(18px)}
+.rs{display:flex;align-items:center;gap:16px;padding:16px;background:var(--sfr);border-radius:8px;margin-bottom:16px}
+.sc{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;font-family:'JetBrains Mono',monospace}
+.sc-a{background:rgba(201,74,81,.15);color:var(--gd);border:2px solid var(--gd)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:6px;border:none;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .12s}
+.btn-p{background:#0a6de6;color:#fff}.btn-p:hover{background:#6395f8}
+.btn-g{background:transparent;color:var(--ts);border:1px solid var(--sk)}.btn-g:hover{background:var(--sfr);color:var(--tp)}
+.btn-s{background:#00855d;color:#fff}.btn-s:hover{background:#33ddb1;color:#003b2c}
+.br{display:flex;justify-content:space-between;margin-top:24px;padding-top:16px;border-top:1px solid var(--sk)}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sc2{background:var(--sfr);border-radius:8px;padding:16px}
+.sc2-h{font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.sc2-r{display:flex;justify-content:space-between;padding:4px 0;font-size:13px}.sc2-l{color:var(--ts)}.sc2-v{color:var(--tp);font-weight:500}
+.pt{display:flex;gap:4px;margin-bottom:16px}.ptb{padding:6px 14px;border-radius:999px;border:1px solid var(--sk);background:transparent;color:var(--ts);font-size:13px;font-weight:500;cursor:pointer;transition:all .12s;font-family:inherit}
+.ptb:hover{border-color:var(--skf)}.ptb.on{background:#0a6de6;border-color:#0a6de6;color:#fff}
+.ni-exp{position:relative}
+.ni-exp .ni-sub{display:none;position:absolute;left:100%;top:0;background:var(--sfc);border:1px solid var(--sk);border-radius:8px;min-width:180px;padding:6px 0;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.ni-exp:hover .ni-sub{display:block}
+.ni-si{display:block;padding:8px 16px;font-size:13px;color:var(--ts);cursor:pointer;transition:background .1s}
+.ni-si:hover{background:var(--sfr);color:var(--tp)}
+.ni .ni-ext{margin-left:auto;font-size:10px;color:var(--td)}
+.col-btn{background:none;border:none;color:var(--td);cursor:pointer;font-size:14px;padding:8px 16px;width:100%;text-align:left;transition:color .1s}
+.col-btn:hover{color:var(--tp)}
+.thm-btn{display:flex;align-items:center;gap:10px;padding:0 16px;height:34px;font-size:14px;color:var(--ts);cursor:pointer;border:none;background:none;width:100%;font-family:inherit;transition:background .1s}
+.thm-btn:hover{background:var(--sfr);color:var(--tp)}
+.sb.collapsed .sb-logo,.sb.collapsed .ng-l,.sb.collapsed .ni span:not(.ua),.sb.collapsed .ni-ext,.sb.collapsed #thLabel{display:none}
+.sb.collapsed .ni{justify-content:center;padding:0;height:38px}
+.sb.collapsed .sb-hd{justify-content:center;padding:12px 8px}
+.sb.collapsed .sb-hd i{display:none}
+.sb.collapsed .col-btn{text-align:center;padding:8px}
+.sb.collapsed .thm-btn{justify-content:center;padding:0}
+.sb.collapsed div[style*="padding:0 12px"]{display:none}
+.uc-sel{background:var(--sfr);border:1px solid var(--sk);border-radius:6px;padding:7px 12px;color:var(--tp);font-family:inherit;font-size:13px;min-width:220px;cursor:pointer;outline:none;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235e707a'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.uc-sel:focus{border-color:var(--skf)}.uc-sel option{background:var(--sfc);color:var(--tp)}
+.chip{display:inline-flex;padding:4px 10px;border-radius:6px;border:1px solid var(--sk);color:var(--td);font-size:11px;cursor:pointer;transition:all .12s;background:transparent}
+.chip:hover{border-color:var(--td);color:var(--ts)}
+.chip.sel{background:var(--sfh);border-color:var(--skf);color:var(--tl);font-weight:500}
+.fd-arrow{display:inline-block;font-size:10px;color:var(--td);transition:transform .15s ease;vertical-align:middle;margin-right:2px}
+.btn-ai{background:linear-gradient(135deg,rgba(181,172,255,.15),rgba(121,167,255,.15));border:1px solid var(--gi);color:var(--gi);display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:6px;font-family:inherit;font-size:12px;font-weight:500;cursor:pointer}
+.btn-ai:hover{background:linear-gradient(135deg,rgba(181,172,255,.25),rgba(121,167,255,.25))}
+.btn-add{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:6px;border:1px dashed var(--sk);background:transparent;color:var(--ts);font-family:inherit;font-size:12px;font-weight:500;cursor:pointer}
+.btn-add:hover{background:var(--sfr);border-color:var(--td)}
+.btn-rm{border:none;background:none;color:var(--td);padding:4px;cursor:pointer;font-size:14px;border-radius:4px;width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+.btn-rm:hover{background:rgba(255,165,169,.1);color:var(--gd)}
+.detail{background:var(--sf);border-top:1px solid var(--sk);padding:14px 16px}
+.detail-label{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--td);margin-bottom:6px}
+.sl2-wrap{display:flex;align-items:center;gap:10px}
+.sl2-track{flex:1;height:4px;background:var(--sfr);border-radius:2px;position:relative}
+.sl2-fill{height:100%;border-radius:2px;position:absolute;left:0;top:0}
+.sl2-fill-s{background:linear-gradient(90deg,var(--gs),var(--gc))}
+.sl2-fill-w{background:var(--tl)}
+.sl2-thumb{position:absolute;top:-6px;width:16px;height:16px;background:var(--sfc);border-radius:50%;border:2px solid var(--tl);cursor:grab;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sl2-val{background:var(--sfr);border:1px solid var(--sk);border-radius:4px;padding:2px 6px;width:38px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500}
+.sl2-range{display:flex;justify-content:space-between;margin-top:2px;font-size:9px;color:var(--td);font-family:'JetBrains Mono',monospace}
+.wbar{display:flex;align-items:center;gap:6px}
+.wbar-t{width:64px;height:3px;background:var(--sfr);border-radius:2px}
+.wbar-f{height:100%;background:var(--tl);border-radius:2px}
+.wbar-v{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tl)}
+select[multiple]{scrollbar-color:var(--sfd) var(--sfr);scrollbar-width:thin}
+select[multiple]::-webkit-scrollbar{width:6px}
+select[multiple]::-webkit-scrollbar-track{background:var(--sfr)}
+select[multiple]::-webkit-scrollbar-thumb{background:var(--sfd);border-radius:3px}
+.range-input{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:var(--sfr);border-radius:2px;outline:none}
+.range-input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;background:var(--sfc);border-radius:50%;border:2px solid var(--tl);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.range-score::-webkit-slider-thumb{border-color:var(--gc)}
+.logic-bracket{border-left:3px solid #0a6de6;padding-left:12px;margin-left:8px}
+.tg-muted{background:var(--sfr);color:var(--ts);border:1px solid var(--sk)}
+.tg-muted .tg-del{display:none;background:none;border:none;color:var(--td);cursor:pointer;font-size:12px;margin-left:4px;padding:0 2px}
+.tg-muted:hover .tg-del{display:inline}
+.tz-slider{-webkit-appearance:none;appearance:none;background:transparent}
+.tz-slider::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:32px;background:var(--tp);border-radius:2px;cursor:ew-resize;pointer-events:auto;box-shadow:0 0 6px rgba(0,0,0,.5)}
+.cond-group{margin-bottom:8px}
+.cond-group-hdr{display:flex;align-items:center;gap:6px;padding:6px 0;cursor:pointer;font-size:12px;font-weight:600;color:var(--ts)}
+.cond-group-hdr:hover{color:var(--tp)}
+.cond-group-body{display:none;padding-left:4px}
+.cond-group.open .cond-group-body{display:block}
+.cond-group .cond-arrow{transition:transform .15s;font-size:10px;color:var(--td)}
+.cond-group.open .cond-arrow{transform:rotate(90deg)}
+@media(max-width:768px){.sb{display:none}.mn{margin-left:0!important;padding:16px}.tcs{grid-template-columns:1fr}.sg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="sb">
+<div class="sb-hd"><a href="iris-tables-summary-v10.html" class="sb-logo" style="text-decoration:none;color:inherit">FICO Platform</a><i class="fi-notifications" style="color:var(--td);cursor:pointer"></i></div>
+<div style="padding:0 12px 12px"><div style="position:relative"><i class="fi-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--td);font-size:13px;pointer-events:none"></i><input type="text" placeholder="Search" autocomplete="off" style="width:100%;background:var(--sfr);border:1px solid var(--sk);border-radius:6px;color:var(--tp);font-family:inherit;font-size:13px;padding:7px 10px 7px 30px;outline:none"></div></div>
+<div style="padding:0 12px 16px"><button style="width:100%;background:#0a6de6;color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:13px;font-weight:600;padding:9px 0;cursor:pointer">+ Create</button></div>
+<div class="ng"><div class="ng-l">Your Work</div>
+<a class="ni" href="iris-tables-summary-v10.html"><i class="fi-home"></i>My Work</a>
+<a class="ni"><i class="fi-task"></i>Assigned Tasks</a></div>
+<div class="ng"><div class="ng-l">List Management</div>
+<a class="ni" href="iris-tables-summary-v10.html"><i class="fi-list_alt"></i>List Management</a></div>
+<div class="ng"><div class="ng-l">Compositions</div>
+<a class="ni"><i class="fi-intelligent_decisions"></i>Transactional</a>
+<a class="ni"><i class="fi-approval"></i>Approvals</a>
+<a class="ni"><i class="fi-deployed_code"></i>Deployments</a></div>
+<div class="ng"><div class="ng-l">Data and Composition Asset</div>
+<a class="ni"><i class="fi-grid_view"></i>Explore All Assets</a>
+<div class="ni-exp"><a class="ni"><i class="fi-database"></i>Data Asset, Schemas <span class="ni-ext">&#9656;</span></a>
+<div class="ni-sub"><a class="ni-si">Schemas</a><a class="ni-si">Data Transformations</a><a class="ni-si">Endpoints</a><a class="ni-si">API Connectors</a><a class="ni-si">Task Definitions</a></div></div>
+<div class="ni-exp"><a class="ni"><i class="fi-dataset"></i>Logic Assets <span class="ni-ext">&#9656;</span></a>
+<div class="ni-sub"><a class="ni-si">Rulesets</a><a class="ni-si">Expressions</a><a class="ni-si">Aggregations</a></div></div>
+<a class="ni act"><i class="fi-shield"></i>Fraud Watchlist</a>
+<div class="ni-exp"><a class="ni"><i class="fi-pie_chart"></i>Feature Management <span class="ni-ext">&#9656;</span></a>
+<div class="ni-sub"><a class="ni-si">Business Term Sets</a><a class="ni-si">Primitives</a><a class="ni-si">Hotlists</a></div></div></div>
+<div class="ng"><div class="ng-l">Monitor, Improve and Learn</div>
+<a class="ni"><i class="fi-description"></i>Test Cases</a>
+<a class="ni"><i class="fi-rocket_launch"></i>Test Executions</a></div>
+<div class="ng"><div class="ng-l">Solutions</div>
+<a class="ni"><i class="fi-shield"></i>Fraud Solution <span class="ni-ext">&#8599;</span></a></div>
+<div class="sb-bt">
+<button class="col-btn" onclick="toggleSidebar()" id="colBtn"><i class="fi-arrow_menu_close"></i> Collapse</button>
+<a class="ni"><i class="fi-settings"></i>Settings</a>
+<button class="thm-btn" onclick="toggleTheme()"><i class="fi-dark_mode" id="thIcon" style="width:18px;text-align:center;font-size:14px"></i><span id="thLabel">Light Mode</span></button>
+<a class="ni"><span class="ua">AK</span>Ali Khan</a>
+</div>
+</nav>
+<div class="mn">
+<a class="pg-bk" href="iris-tables-summary-v10.html"><i class="fi-arrow_back"></i> Back to List Management</a>
+<div class="pg-t">Authoring Matching Strategy <span class="bdg bdg-d">Draft</span></div>
+<div class="pg-s">Define screening rules for incoming applications against the Fraud Watchlist</div>
+
+<div class="stp" id="stepper">
+<div class="st on" onclick="go(1)"><div class="st-n">1</div><div class="st-l">Overview & Watchlist</div></div>
+<div class="st" onclick="go(2)"><div class="st-n">2</div><div class="st-l">Field Mapping</div></div>
+<div class="st" onclick="go(3)"><div class="st-n">3</div><div class="st-l">Matching Rules</div></div>
+<div class="st" onclick="go(4)"><div class="st-n">4</div><div class="st-l">Review</div></div>
+</div>
+
+<!-- STEP 1: Overview & Watchlist -->
+<div class="pn on" id="p1">
+<div class="cd">
+<!-- Use Case (moved to Step 1) -->
+<div class="cd-t"><i class="fi-dataset"></i> Use Case <span class="rq">*</span></div>
+<div style="margin-bottom:12px">
+<select class="uc-sel" id="ucSelect" onchange="applyUseCase(this.value)"><option>Fraud File</option><option>Reference File</option><option>FICO Market Place</option><option disabled>3rd Party Data — Coming Soon</option><option disabled>Customer Data Store — Coming Soon</option><option disabled>──────────</option><option>KYC List</option><option disabled>Database Connector — Coming Soon</option></select>
+</div>
+
+<div class="cd-t"><i class="fi-edit"></i> Strategy Details</div>
+<div class="fr" style="margin-bottom:8px"><div class="fg"><div class="fl">Strategy Name <span class="rq">*</span></div><input class="fi" id="stratName" value="Fraud Watchlist Screening"></div>
+<div class="fg"><div class="fl">Owner</div><input class="fi" value="Ali Khan"></div></div>
+<div class="fg" style="margin-bottom:10px"><div class="fl">Description</div><textarea class="ft" id="stratDesc" style="min-height:40px">Screen incoming applications against known fraud entities in the Fraud Watchlist using fuzzy matching, transposition rules, and configurable thresholds.</textarea></div>
+
+<div style="margin-bottom:10px">
+<div class="fl" style="margin-bottom:6px">Tags</div>
+<div id="tagsContainer" style="display:flex;flex-wrap:wrap;gap:4px">
+<span class="tg tg-muted" style="display:inline-flex;align-items:center;gap:2px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;font-family:'JetBrains Mono',monospace">fraud-screening<button class="tg-del" onclick="this.parentElement.remove()">&times;</button></span><span class="tg tg-muted" style="display:inline-flex;align-items:center;gap:2px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;font-family:'JetBrains Mono',monospace">compliance<button class="tg-del" onclick="this.parentElement.remove()">&times;</button></span>
+<span style="display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;border:1px dashed var(--sk);font-size:10px;color:var(--td);cursor:pointer"><i class="fi-add" style="font-size:9px"></i> Add</span>
+</div>
+</div>
+
+<div style="border-top:1px solid var(--sk);padding-top:10px;margin-top:4px">
+<div class="fl" style="margin-bottom:6px">Configurations <span class="rq">*</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px">
+<label style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:4px;cursor:pointer;background:var(--sfh);border:1px solid var(--skf);font-size:12px"><input type="checkbox" class="cb" checked style="width:14px;height:14px"> <span style="font-weight:500">Real-time</span></label>
+<label id="retroLabel" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:4px;cursor:pointer;border:1px solid var(--sk);font-size:12px"><input type="checkbox" class="cb" style="width:14px;height:14px"> <span style="font-weight:500">Retrospective</span></label>
+<label style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:4px;cursor:pointer;border:1px solid var(--sk);font-size:12px"><input type="checkbox" class="cb" style="width:14px;height:14px"> <span style="font-weight:500">Batch</span></label>
+</div>
+<div class="fl" style="margin-bottom:6px" id="sharingLabel">Consortium Sharing</div>
+<select class="fs" multiple style="font-size:12px;padding:0;height:auto;min-height:unset" id="sharingSelect">
+<option selected style="padding:4px 10px">Local Sharing — Read and Write</option>
+<option style="padding:4px 10px">Local Sharing — Read Only</option>
+<option selected style="padding:4px 10px" class="global-opt">Global Sharing — Read Only</option>
+<option style="padding:4px 10px" class="global-opt">Global Sharing — Read and Write</option>
+</select>
+<div style="background:var(--sfh);border:1px solid rgba(121,167,255,.15);border-radius:4px;padding:6px 10px;margin-top:6px;display:flex;align-items:flex-start;gap:6px">
+<i class="fi-info" style="color:var(--tl);margin-top:1px;flex-shrink:0;font-size:12px"></i>
+<span id="sharingInfo" style="font-size:10px;color:var(--ts);line-height:14px"><strong style="color:var(--tl)">Local</strong> = data exchange within SU of the same Org Unit. <strong style="color:var(--tl)">Global</strong> = data exchange outside the community.</span>
+</div>
+</div>
+
+</div>
+
+<div style="height:1px;background:var(--sk);margin:24px 0;opacity:.4"></div>
+
+<div class="cd" id="uploadCard"><div class="cd-t"><i class="fi-upload"></i> Upload External Fraud Data File <span class="tg tg-y" style="margin-left:8px">To be confirmed</span></div>
+<div style="font-size:12px;color:var(--ts);margin-bottom:12px">Upload fraud data from external sources. Records will be staged for review before merging into the watchlist.</div>
+<div class="uz" style="margin-bottom:12px">
+<i class="fi-upload"></i>
+<div style="font-size:14px;color:var(--ts)">Drag CSV or Excel file here to upload</div>
+<div style="font-size:12px;color:var(--td);margin-top:4px">or <span style="color:var(--tl);cursor:pointer">browse files</span></div>
+</div>
+</div>
+
+<div class="cd" id="syncCard"><div class="cd-t"><i class="fi-database"></i> Sync Fraud Files from Case Manager <span class="tg tg-g" style="margin-left:8px">Confirmed</span></div>
+<div style="font-size:12px;color:var(--ts);margin-bottom:16px">Pull known and confirmed fraud records directly from Case Manager. These are verified fraud entities that have been investigated and confirmed through the case workflow.</div>
+<div style="display:flex;gap:8px;margin-bottom:16px">
+<button class="btn btn-p ptb on" id="cmFico" onclick="setCM('fico')" style="border-radius:999px;padding:6px 16px;font-size:13px">FICO Case Manager</button>
+<button class="btn btn-g ptb" id="cmExt" onclick="setCM('ext')" style="border-radius:999px;padding:6px 16px;font-size:13px">External Case Manager</button>
+</div>
+<div id="cmFicoFields">
+<div style="background:var(--sfr);border-radius:8px;padding:16px;margin-bottom:12px">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><i class="fi-check_circle" style="color:var(--gs)"></i><span style="font-size:13px;font-weight:600">Auto-configured</span></div>
+<div style="font-size:12px;color:var(--ts);line-height:18px">Connection details have been automatically populated from the FICO Case Manager environment.</div>
+</div>
+<div class="fr"><div class="fg"><div class="fl">Host</div><input class="fi" value="casemanager.fico.internal" readonly style="opacity:.7"></div>
+<div class="fg"><div class="fl">Port</div><input class="fi" value="5432" readonly style="opacity:.7"></div>
+<div class="fg"><div class="fl">Database</div><input class="fi" value="fraud_watchlist_db" readonly style="opacity:.7"></div></div>
+<div class="fr"><div class="fg"><div class="fl">Schema</div><input class="fi" value="public" readonly style="opacity:.7"></div>
+<div class="fg"><div class="fl">Table / View</div><input class="fi" value="watchlist_entries" readonly style="opacity:.7"></div>
+<div class="fg"><div class="fl">Sync Frequency</div><select class="fs"><option>Real-time</option><option selected>Every 15 min</option><option>Hourly</option><option>Daily</option></select></div></div>
+</div>
+<div id="cmExtFields" style="display:none">
+<div style="background:rgba(255,222,51,.08);border-radius:8px;padding:16px;margin-bottom:12px;border:1px solid rgba(255,222,51,.2)">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><i class="fi-warning" style="color:var(--gc)"></i><span style="font-size:13px;font-weight:600">Manual Configuration Required</span></div>
+<div style="font-size:12px;color:var(--ts);line-height:18px">Enter your external Case Manager connection details below. Contact your system administrator for credentials.</div>
+</div>
+<div class="fr"><div class="fg"><div class="fl">Host / Endpoint <span class="rq">*</span></div><input class="fi" placeholder="cm.client.example.com"></div>
+<div class="fg"><div class="fl">Port <span class="rq">*</span></div><input class="fi" placeholder="5432"></div>
+<div class="fg"><div class="fl">Database Name <span class="rq">*</span></div><input class="fi" placeholder="fraud_db"></div></div>
+<div class="fr"><div class="fg"><div class="fl">Schema</div><input class="fi" placeholder="public"></div>
+<div class="fg"><div class="fl">Table / View <span class="rq">*</span></div><input class="fi" placeholder="watchlist_entries"></div>
+<div class="fg"><div class="fl">Auth Method</div><select class="fs"><option>Service Account</option><option>OAuth 2.0</option><option>API Key</option></select></div></div>
+<div class="fr"><div class="fg"><div class="fl">Username <span class="rq">*</span></div><input class="fi" placeholder="svc_user"></div>
+<div class="fg"><div class="fl">Password <span class="rq">*</span></div><input class="fi" type="password" placeholder="••••••••"></div>
+<div class="fg"><div class="fl">Sync Frequency</div><select class="fs"><option>Real-time</option><option selected>Every 15 min</option><option>Hourly</option><option>Daily</option></select></div></div>
+</div>
+<button class="btn btn-p" style="margin-top:8px"><i class="fi-refresh"></i> Test Connection</button>
+<div style="margin-top:8px;font-size:12px;color:var(--gs);display:flex;align-items:center;gap:4px"><i class="fi-check_circle"></i> Connected — 15,600 records available</div>
+</div>
+
+<div class="cd" id="previewCard" style="padding:14px 16px">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+<span class="cd-t" style="margin-bottom:0"><i class="fi-list_alt"></i> Preview (Recent Records)</span>
+<button class="btn btn-g" onclick="var t=document.getElementById('previewTbl');var o=document.getElementById('previewOverlay');if(t.style.filter){t.style.filter='';t.style.userSelect='auto';o.style.display='none';this.innerHTML='<i class=\'fi-lock\'></i> Hide Data'}else{t.style.filter='blur(5px)';t.style.userSelect='none';o.style.display='flex'}" style="padding:4px 10px;font-size:11px"><i class="fi-visibility"></i> Reveal Data</button>
+</div>
+<div style="position:relative">
+<div id="previewOverlay" style="display:flex;position:absolute;inset:0;z-index:2;align-items:center;justify-content:center;background:rgba(16,27,34,.4);border-radius:6px;backdrop-filter:blur(2px)">
+<span style="font-size:12px;color:var(--ts);background:var(--sfc);padding:6px 14px;border-radius:6px;border:1px solid var(--sk)"><i class="fi-lock" style="margin-right:4px"></i> Click "Reveal Data" to view records</span>
+</div>
+<table class="dt" id="previewTbl" style="filter:blur(5px);user-select:none"><thead><tr><th>Name</th><th>DOB</th><th>Country</th><th>ID</th><th>Risk</th><th>Added</th></tr></thead>
+<tbody>
+<tr><td><strong>James Morrison</strong></td><td class="mn2">1985-03-22</td><td>US</td><td class="mn2">B98765432</td><td><span class="tg tg-r">High</span></td><td class="mn2">Today</td></tr>
+<tr><td><strong>Maria Garcia</strong></td><td class="mn2">1992-11-08</td><td>MX</td><td class="mn2">CURP78921</td><td><span class="tg tg-r">High</span></td><td class="mn2">Yesterday</td></tr>
+<tr><td><strong>Viktor Petrov</strong></td><td class="mn2">1978-06-15</td><td>RU</td><td class="mn2">RU4412890</td><td><span class="tg tg-y">Medium</span></td><td class="mn2">Mar 27</td></tr>
+<tr><td><strong>Chen Wei</strong></td><td class="mn2">1990-01-30</td><td>CN</td><td class="mn2">CN33098712</td><td><span class="tg tg-r">High</span></td><td class="mn2">Mar 25</td></tr>
+<tr><td><strong>Abdul Rahman</strong></td><td class="mn2">1988-09-14</td><td>AE</td><td class="mn2">AE7845123</td><td><span class="tg tg-y">Medium</span></td><td class="mn2">Mar 22</td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="br"><div></div><button class="btn btn-p" onclick="go(2)">Next: Field Mapping <i class="fi-arrow_forward"></i></button></div>
+</div>
+
+<!-- STEP 2: Field Mapping -->
+<div class="pn" id="p2">
+<div class="cd"><div class="cd-t"><i class="fi-dataset"></i> BTS Field Mapping</div>
+<div style="font-size:12px;color:var(--ts);margin-bottom:16px">Map incoming application fields (Business Term Set) to Fraud Watchlist columns</div>
+<div style="display:flex;padding:8px 0;border-bottom:2px solid var(--sk);margin-bottom:4px">
+<div style="flex:1;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;letter-spacing:.06em">BTS Term (Incoming)</div>
+<div style="width:40px"></div>
+<div style="flex:1;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;letter-spacing:.06em">Watchlist Field</div>
+<div style="width:80px;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;text-align:center;letter-spacing:.06em">Required</div>
+<div style="width:60px;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;text-align:center;letter-spacing:.06em">Type</div>
+</div>
+<div class="mr"><div class="mr-f">First Name</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>given_name</option><option>full_name</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb" checked></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Last Name</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>surname</option><option>full_name</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb" checked></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Date of Birth</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>date_of_birth</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-p">Date</span></div></div>
+<div class="mr"><div class="mr-f">Address Line 1</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>address</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Country</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>country</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-g">Enum</span></div></div>
+<div class="mr"><div class="mr-f">ID Card</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>id_number</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Phone</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>phone</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Email</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>email</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr" style="border:none"><div class="mr-f">Nationality</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>nationality</option><option>country</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-g">Enum</span></div></div>
+</div>
+<div class="br"><button class="btn btn-g" onclick="go(1)"><i class="fi-arrow_back"></i> Back</button><button class="btn btn-p" onclick="go(3)">Next: Matching Rules <i class="fi-arrow_forward"></i></button></div>
+</div>
+
+<!-- STEP 3: Matching Rules -->
+<div class="pn" id="p3">
+
+<!-- Expressions (collapsed MFE) -->
+<div class="cd" style="padding:12px 16px;cursor:pointer" onclick="var b=this.nextElementSibling;b.style.display=b.style.display==='none'?'block':'none'">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<span style="font-size:13px;font-weight:600;color:var(--ts);display:flex;align-items:center;gap:6px"><i class="fi-mode_heat" style="color:var(--tl)"></i> Expressions <span class="tg tg-b" style="margin-left:4px">MFE</span></span>
+<div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--td)">Filter operations</span><span style="color:var(--td);font-size:10px">&#9660;</span></div>
+</div>
+</div>
+<div style="display:none">
+<div class="cd" style="border-top:none;margin-top:-16px;padding-top:0;text-align:center;padding:24px">
+<i class="fi-warning" style="font-size:32px;color:var(--td);display:block;margin-bottom:8px"></i>
+<div style="font-size:14px;font-weight:600;color:var(--ts);margin-bottom:4px">Component Not Available</div>
+<div style="font-size:12px;color:var(--td)">Expression Service MFE is not loaded. Error 404.</div>
+<div style="font-size:10px;color:var(--td);margin-top:8px;font-family:'JetBrains Mono',monospace">https://iris.fico.com/components/expressions-mfe</div>
+</div>
+</div>
+
+<!-- Algorithm & Weights -->
+<div class="cd">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+<span class="cd-t" style="margin-bottom:0"><i class="fi-tune"></i> Algorithm &amp; Weights</span>
+<button class="btn-ai" onclick="showToast403()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg> AI Optimize</button>
+</div>
+<div style="background:var(--sf);border:1px solid var(--sk);border-radius:6px;padding:8px 12px;margin-bottom:12px;display:flex;align-items:center;gap:8px">
+<i class="fi-info" style="color:var(--tl);flex-shrink:0"></i>
+<span style="font-size:11px;color:var(--td)">Fields are matched <strong style="color:var(--ts)">in sequence</strong> — order matters. Each field's score contributes to a running average. Drag rows to reorder.</span>
+</div>
+<table class="dt"><thead><tr><th style="width:20px">#</th><th style="width:20px"></th><th>Field</th><th>Algorithm</th><th>Score</th><th>Running Avg</th><th style="width:28px"></th></tr></thead>
+<tbody>
+<tr style="cursor:pointer" onclick="toggleFieldDetail('id')"><td class="mn2">1</td><td style="color:var(--td);cursor:grab">&#10495;</td><td><span class="fd-arrow" id="fda-id">&#9656;</span> <strong>ID Number</strong> <span class="tg tg-b">text</span></td><td>Exact</td><td class="mn2" style="color:var(--gc)">100%</td><td class="mn2"><span style="color:var(--gs)">100%</span> <span style="color:var(--td);font-size:10px">100/1</span></td><td><button class="btn-rm">×</button></td></tr>
+<tr id="fd-id" style="display:none;border-bottom:2px solid var(--sk)"><td colspan="7" style="padding:0"><div class="detail">
+<div style="margin-bottom:12px"><div class="detail-label">Algorithm</div>
+<div style="display:flex;gap:5px;flex-wrap:wrap"><span class="chip sel">Exact</span><span class="chip">Jaro-Winkler</span><span class="chip">Soundex</span><span class="chip">Double Metaphone</span><span class="chip">Levenshtein</span><span class="chip">N-Gram</span></div>
+<div style="font-size:11px;color:var(--td);font-style:italic;margin-top:5px">Requires character-for-character match &mdash; best for structured identifiers</div></div>
+<div style="display:flex;gap:24px">
+<div style="flex:1"><div class="detail-label">Minimum Score</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="90" class="range-input range-score" oninput="this.nextElementSibling.textContent=this.value" style="flex:1;accent-color:var(--gc);height:4px"><span class="sl2-val" style="color:var(--gc)">90</span></div>
+<div class="sl2-range"><span>0</span><span>100</span></div></div>
+<div style="flex:1"><div class="detail-label">Weight</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="20" class="range-input range-weight" oninput="this.nextElementSibling.textContent=this.value+'%'" style="flex:1;accent-color:var(--tl);height:4px"><span class="sl2-val" style="color:var(--tl)">20%</span></div>
+<div class="sl2-range"><span>0%</span><span>100%</span></div></div>
+</div></div></td></tr>
+<tr style="cursor:pointer" onclick="toggleFieldDetail('sur')"><td class="mn2">2</td><td style="color:var(--td);cursor:grab">&#10495;</td><td><span class="fd-arrow" id="fda-sur">&#9656;</span> <strong>Surname</strong> <span class="tg tg-b">text</span></td><td>Jaro-Winkler</td><td class="mn2" style="color:var(--gc)">100%</td><td class="mn2"><span style="color:var(--gs)">100%</span> <span style="color:var(--td);font-size:10px">200/2</span></td><td><button class="btn-rm">×</button></td></tr>
+<tr id="fd-sur" style="display:none;border-bottom:2px solid var(--sk)"><td colspan="7" style="padding:0"><div class="detail">
+<div style="margin-bottom:12px"><div class="detail-label">Algorithm</div>
+<div style="display:flex;gap:5px;flex-wrap:wrap"><span class="chip">Exact</span><span class="chip sel">Jaro-Winkler</span><span class="chip">Soundex</span><span class="chip">Double Metaphone</span><span class="chip">Levenshtein</span><span class="chip">N-Gram</span></div>
+<div style="font-size:11px;color:var(--td);font-style:italic;margin-top:5px">Tolerates minor spelling variations &mdash; "Johnsn" &asymp; "Johnson"</div></div>
+<div style="display:flex;gap:24px">
+<div style="flex:1"><div class="detail-label">Minimum Score</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="70" class="range-input range-score" oninput="this.nextElementSibling.textContent=this.value" style="flex:1;accent-color:var(--gc);height:4px"><span class="sl2-val" style="color:var(--gc)">70</span></div>
+<div class="sl2-range"><span>0</span><span>100</span></div></div>
+<div style="flex:1"><div class="detail-label">Weight</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="20" class="range-input range-weight" oninput="this.nextElementSibling.textContent=this.value+'%'" style="flex:1;accent-color:var(--tl);height:4px"><span class="sl2-val" style="color:var(--tl)">20%</span></div>
+<div class="sl2-range"><span>0%</span><span>100%</span></div></div>
+</div></div></td></tr>
+<tr style="background:var(--sfr);cursor:pointer" onclick="toggleFieldDetail('fore')"><td class="mn2">3</td><td style="color:var(--td);cursor:grab">&#10495;</td><td><span class="fd-arrow" id="fda-fore">&#9656;</span> <strong>Forename</strong> <span class="tg tg-b">text</span></td><td style="color:var(--tl);font-weight:500">Soundex</td><td class="mn2" style="color:var(--gd)">0%</td><td class="mn2"><span style="color:var(--gc)">66.7%</span> <span style="color:var(--td);font-size:10px">200/3</span></td><td><button class="btn-rm">×</button></td></tr>
+<tr id="fd-fore" style="display:none;border-bottom:2px solid var(--sk)"><td colspan="7" style="padding:0"><div class="detail">
+<div style="margin-bottom:12px"><div class="detail-label">Algorithm</div>
+<div style="display:flex;gap:5px;flex-wrap:wrap"><span class="chip">Exact</span><span class="chip">Jaro-Winkler</span><span class="chip sel">Soundex</span><span class="chip">Double Metaphone</span><span class="chip">Levenshtein</span><span class="chip">N-Gram</span></div>
+<div style="font-size:11px;color:var(--td);font-style:italic;margin-top:5px">Catches phonetic variations &mdash; "Schmidt" &asymp; "Smith", "Ahamad" &asymp; "Ahmed"</div></div>
+<div style="display:flex;gap:24px">
+<div style="flex:1"><div class="detail-label">Minimum Score</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="50" class="range-input range-score" oninput="this.nextElementSibling.textContent=this.value" style="flex:1;accent-color:var(--gc);height:4px"><span class="sl2-val" style="color:var(--gc)">50</span></div>
+<div class="sl2-range"><span>0</span><span>100</span></div></div>
+<div style="flex:1"><div class="detail-label">Weight</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="15" class="range-input range-weight" oninput="this.nextElementSibling.textContent=this.value+'%'" style="flex:1;accent-color:var(--tl);height:4px"><span class="sl2-val" style="color:var(--tl)">15%</span></div>
+<div class="sl2-range"><span>0%</span><span>100%</span></div></div>
+</div></div></td></tr>
+<tr style="cursor:pointer" onclick="toggleFieldDetail('dob')"><td class="mn2">4</td><td style="color:var(--td);cursor:grab">&#10495;</td><td><span class="fd-arrow" id="fda-dob">&#9656;</span> <strong>Birth Date</strong> <span class="tg tg-p">date</span></td><td>Exact</td><td class="mn2" style="color:var(--gc)">100%</td><td class="mn2"><span style="color:var(--gc)">75%</span> <span style="color:var(--td);font-size:10px">300/4</span></td><td><button class="btn-rm">×</button></td></tr>
+<tr id="fd-dob" style="display:none;border-bottom:2px solid var(--sk)"><td colspan="7" style="padding:0"><div class="detail">
+<div style="margin-bottom:12px"><div class="detail-label">Algorithm</div>
+<div style="display:flex;gap:5px;flex-wrap:wrap"><span class="chip sel">Exact</span><span class="chip">Jaro-Winkler</span><span class="chip">Soundex</span><span class="chip">Double Metaphone</span><span class="chip">Levenshtein</span><span class="chip">N-Gram</span></div>
+<div style="font-size:11px;color:var(--td);font-style:italic;margin-top:5px">Requires exact date match &mdash; no tolerance for transpositions</div></div>
+<div style="display:flex;gap:24px">
+<div style="flex:1"><div class="detail-label">Minimum Score</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="95" class="range-input range-score" oninput="this.nextElementSibling.textContent=this.value" style="flex:1;accent-color:var(--gc);height:4px"><span class="sl2-val" style="color:var(--gc)">95</span></div>
+<div class="sl2-range"><span>0</span><span>100</span></div></div>
+<div style="flex:1"><div class="detail-label">Weight</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="15" class="range-input range-weight" oninput="this.nextElementSibling.textContent=this.value+'%'" style="flex:1;accent-color:var(--tl);height:4px"><span class="sl2-val" style="color:var(--tl)">15%</span></div>
+<div class="sl2-range"><span>0%</span><span>100%</span></div></div>
+</div></div></td></tr>
+<tr style="cursor:pointer" onclick="toggleFieldDetail('nat')"><td class="mn2">5</td><td style="color:var(--td);cursor:grab">&#10495;</td><td><span class="fd-arrow" id="fda-nat">&#9656;</span> <strong>Nationality</strong> <span class="tg tg-g">enum</span></td><td>Exact</td><td class="mn2" style="color:var(--gc)">100%</td><td class="mn2"><span style="color:var(--gs)">80%</span> <span style="color:var(--td);font-size:10px">400/5</span></td><td><button class="btn-rm">×</button></td></tr>
+<tr id="fd-nat" style="display:none;border-bottom:2px solid var(--sk)"><td colspan="7" style="padding:0"><div class="detail">
+<div style="margin-bottom:12px"><div class="detail-label">Algorithm</div>
+<div style="display:flex;gap:5px;flex-wrap:wrap"><span class="chip sel">Exact</span><span class="chip">Jaro-Winkler</span><span class="chip">Soundex</span><span class="chip">Double Metaphone</span><span class="chip">Levenshtein</span><span class="chip">N-Gram</span></div>
+<div style="font-size:11px;color:var(--td);font-style:italic;margin-top:5px">Requires exact enumeration match &mdash; ISO code comparison</div></div>
+<div style="display:flex;gap:24px">
+<div style="flex:1"><div class="detail-label">Minimum Score</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="100" class="range-input range-score" oninput="this.nextElementSibling.textContent=this.value" style="flex:1;accent-color:var(--gc);height:4px"><span class="sl2-val" style="color:var(--gc)">100</span></div>
+<div class="sl2-range"><span>0</span><span>100</span></div></div>
+<div style="flex:1"><div class="detail-label">Weight</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="10" class="range-input range-weight" oninput="this.nextElementSibling.textContent=this.value+'%'" style="flex:1;accent-color:var(--tl);height:4px"><span class="sl2-val" style="color:var(--tl)">10%</span></div>
+<div class="sl2-range"><span>0%</span><span>100%</span></div></div>
+</div></div></td></tr>
+<tr style="cursor:pointer" onclick="toggleFieldDetail('city')"><td class="mn2">6</td><td style="color:var(--td);cursor:grab">&#10495;</td><td><span class="fd-arrow" id="fda-city">&#9656;</span> <strong>City + Country</strong> <span class="tg tg-b">text</span> <span style="font-size:10px;color:var(--td)">(grouped)</span></td><td>Exact</td><td class="mn2" style="color:var(--gc)">100%</td><td class="mn2"><span style="color:var(--gs)">83.3%</span> <span style="color:var(--td);font-size:10px">500/6</span></td><td><button class="btn-rm">×</button></td></tr>
+<tr id="fd-city" style="display:none;border-bottom:2px solid var(--sk)"><td colspan="7" style="padding:0"><div class="detail">
+<div style="margin-bottom:12px"><div class="detail-label">Algorithm</div>
+<div style="display:flex;gap:5px;flex-wrap:wrap"><span class="chip sel">Exact</span><span class="chip">Jaro-Winkler</span><span class="chip">Soundex</span><span class="chip">Double Metaphone</span><span class="chip">Levenshtein</span><span class="chip">N-Gram</span></div>
+<div style="font-size:11px;color:var(--td);font-style:italic;margin-top:5px">Requires exact match on concatenated location fields</div></div>
+<div style="display:flex;gap:24px">
+<div style="flex:1"><div class="detail-label">Minimum Score</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="80" class="range-input range-score" oninput="this.nextElementSibling.textContent=this.value" style="flex:1;accent-color:var(--gc);height:4px"><span class="sl2-val" style="color:var(--gc)">80</span></div>
+<div class="sl2-range"><span>0</span><span>100</span></div></div>
+<div style="flex:1"><div class="detail-label">Weight</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="10" class="range-input range-weight" oninput="this.nextElementSibling.textContent=this.value+'%'" style="flex:1;accent-color:var(--tl);height:4px"><span class="sl2-val" style="color:var(--tl)">10%</span></div>
+<div class="sl2-range"><span>0%</span><span>100%</span></div></div>
+</div></div></td></tr>
+<tr style="cursor:pointer;border-bottom:none" onclick="toggleFieldDetail('zip')"><td class="mn2">7</td><td style="color:var(--td);cursor:grab">&#10495;</td><td><span class="fd-arrow" id="fda-zip">&#9656;</span> <strong>ZIP + Street</strong> <span class="tg tg-b">text</span> <span style="font-size:10px;color:var(--td)">(grouped)</span></td><td>Levenshtein</td><td class="mn2" style="color:var(--gc)">100%</td><td class="mn2"><span style="color:var(--gs)">85.7%</span> <span style="color:var(--td);font-size:10px">600/7</span></td><td><button class="btn-rm">×</button></td></tr>
+<tr id="fd-zip" style="display:none;border-bottom:2px solid var(--sk)"><td colspan="7" style="padding:0"><div class="detail">
+<div style="margin-bottom:12px"><div class="detail-label">Algorithm</div>
+<div style="display:flex;gap:5px;flex-wrap:wrap"><span class="chip">Exact</span><span class="chip">Jaro-Winkler</span><span class="chip">Soundex</span><span class="chip">Double Metaphone</span><span class="chip sel">Levenshtein</span><span class="chip">N-Gram</span></div>
+<div style="font-size:11px;color:var(--td);font-style:italic;margin-top:5px">Counts character edits needed &mdash; "123 Main St" &asymp; "123 Main Street"</div></div>
+<div style="display:flex;gap:24px">
+<div style="flex:1"><div class="detail-label">Minimum Score</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="60" class="range-input range-score" oninput="this.nextElementSibling.textContent=this.value" style="flex:1;accent-color:var(--gc);height:4px"><span class="sl2-val" style="color:var(--gc)">60</span></div>
+<div class="sl2-range"><span>0</span><span>100</span></div></div>
+<div style="flex:1"><div class="detail-label">Weight</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="10" class="range-input range-weight" oninput="this.nextElementSibling.textContent=this.value+'%'" style="flex:1;accent-color:var(--tl);height:4px"><span class="sl2-val" style="color:var(--tl)">10%</span></div>
+<div class="sl2-range"><span>0%</span><span>100%</span></div></div>
+</div></div></td></tr>
+</tbody></table>
+<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--sk);display:flex;gap:8px">
+<button class="btn-add">+ Add Field</button><button class="btn-add">+ Add Group</button>
+<div style="flex:1"></div><span style="font-size:10px;color:var(--td);display:flex;align-items:center;gap:4px"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--gi)" stroke-width="2.5"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg><span style="color:var(--gi)">AI Optimize</span> suggests algorithms for your use case</span>
+</div>
+</div>
+
+<!-- Threshold Sequence -->
+<div class="cd" style="padding:16px">
+<div class="detail-label" style="margin-bottom:8px">Threshold Sequence</div>
+<div style="display:flex;align-items:center;gap:0;overflow-x:auto;padding:8px 0">
+<div style="background:var(--sfr);border:1px solid var(--sk);border-radius:6px;padding:6px 10px;white-space:nowrap;font-size:11px"><div style="font-weight:600;color:var(--ts)">Transaction In</div></div>
+<div style="color:var(--td);padding:0 4px;font-size:10px">&rarr;</div>
+<div style="background:var(--sfr);border:1px solid var(--sk);border-radius:6px;padding:6px 10px;white-space:nowrap;font-size:11px;min-width:72px;text-align:center"><div style="color:var(--td);font-size:9px">ID Number</div><div style="font-weight:600;color:var(--gs)">100%</div><div style="font-size:9px;color:var(--td)">avg: 100%</div></div>
+<div style="color:var(--td);padding:0 4px;font-size:10px">&rarr;</div>
+<div style="background:var(--sfr);border:1px solid var(--sk);border-radius:6px;padding:6px 10px;white-space:nowrap;font-size:11px;min-width:72px;text-align:center"><div style="color:var(--td);font-size:9px">Surname</div><div style="font-weight:600;color:var(--gs)">100%</div><div style="font-size:9px;color:var(--td)">avg: 100%</div></div>
+<div style="color:var(--td);padding:0 4px;font-size:10px">&rarr;</div>
+<div style="background:rgba(255,165,169,.06);border:1px solid rgba(255,165,169,.3);border-radius:6px;padding:6px 10px;white-space:nowrap;font-size:11px;min-width:72px;text-align:center"><div style="color:var(--td);font-size:9px">Forename</div><div style="font-weight:600;color:var(--gd)">0%</div><div style="font-size:9px;color:var(--td)">avg: 66.7%</div></div>
+<div style="color:var(--td);padding:0 4px;font-size:10px">&rarr;</div>
+<div style="background:var(--sfr);border:1px solid var(--sk);border-radius:6px;padding:6px 10px;white-space:nowrap;font-size:11px;min-width:72px;text-align:center"><div style="color:var(--td);font-size:9px">Birth Date</div><div style="font-weight:600;color:var(--gc)">100%</div><div style="font-size:9px;color:var(--td)">avg: 75%</div></div>
+<div style="color:var(--td);padding:0 4px;font-size:10px">&rarr;</div>
+<div style="background:var(--sfr);border:1px solid var(--sk);border-radius:6px;padding:6px 10px;white-space:nowrap;font-size:11px;min-width:72px;text-align:center"><div style="color:var(--td);font-size:9px">Nationality</div><div style="font-weight:600;color:var(--gs)">100%</div><div style="font-size:9px;color:var(--td)">avg: 80%</div></div>
+<div style="color:var(--td);padding:0 4px;font-size:10px">&rarr;</div>
+<div style="background:var(--sfr);border:1px solid var(--sk);border-radius:6px;padding:6px 10px;white-space:nowrap;font-size:11px;min-width:72px;text-align:center"><div style="color:var(--td);font-size:9px">City+Country</div><div style="font-weight:600;color:var(--gs)">100%</div><div style="font-size:9px;color:var(--td)">avg: 83.3%</div></div>
+<div style="color:var(--td);padding:0 4px;font-size:10px">&rarr;</div>
+<div style="background:var(--sfr);border:1px solid var(--sk);border-radius:6px;padding:6px 10px;white-space:nowrap;font-size:11px;min-width:72px;text-align:center"><div style="color:var(--td);font-size:9px">ZIP+Street</div><div style="font-weight:600;color:var(--gs)">100%</div><div style="font-size:9px;color:var(--td)">avg: 85.7%</div></div>
+<div style="color:var(--td);padding:0 4px;font-size:10px">&rarr;</div>
+<div style="background:rgba(255,165,169,.1);border:2px solid var(--gd);border-radius:6px;padding:6px 10px;white-space:nowrap;font-size:11px;text-align:center"><div style="color:var(--gd);font-size:9px">RESULT</div><div style="font-weight:600;color:var(--gd)">85.7%</div><div style="font-size:9px;color:var(--gd)">Alert Zone</div></div>
+</div>
+</div>
+
+<!-- Stop Words -->
+<div class="cd">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;cursor:pointer" onclick="var b=document.getElementById('swBody');b.style.display=b.style.display==='none'?'block':'none'">
+<span class="cd-t" style="margin-bottom:0"><i class="fi-close"></i> Stop Words</span>
+<div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--td)">2 of 3 active</span><span style="color:var(--td);font-size:10px">&#9660;</span></div>
+</div>
+<div id="swBody" style="display:none">
+<div class="tw"><div class="tw-i"><div class="tw-t">Titles</div><div class="tw-d">Mr, Mrs, Ms, Dr, Prof, Sir, Lord</div></div><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+<div class="tw"><div class="tw-i"><div class="tw-t">Legal Suffixes</div><div class="tw-d">Ltd, Inc, LLC, GmbH, Corp, PLC, SA</div></div><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+<div class="tw" style="border:none"><div class="tw-i"><div class="tw-t">Common Words</div><div class="tw-d">The, Of, And, For, In, At, To</div></div><button class="tgl" onclick="this.classList.toggle('on')"></button></div>
+<div style="margin-top:10px"><div class="fl">Custom Stop Words</div><textarea class="ft" style="margin-top:4px;min-height:40px" placeholder="Enter comma-separated words..."></textarea></div>
+</div></div>
+
+<!-- Threshold Zones (LAST) -->
+<div class="cd">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+<span class="cd-t" style="margin-bottom:0"><i class="fi-flag"></i> Threshold Zones</span>
+<button class="btn btn-g" onclick="document.getElementById('tzInfo').style.display=document.getElementById('tzInfo').style.display==='none'?'block':'none'" style="padding:4px 10px;font-size:11px"><i class="fi-info" style="font-size:11px"></i> How scoring works</button>
+</div>
+<div id="tzInfo" style="display:none;background:var(--sf);border:1px solid var(--sk);border-radius:6px;padding:12px;margin-bottom:12px;font-size:11px;color:var(--td);line-height:1.7">
+<div style="margin-bottom:6px;color:var(--ts);font-weight:500">How the Composite Score Works</div>
+<div style="margin-bottom:6px">Each field is scored (0&ndash;100) using its algorithm. Scores are combined via sequential running average:</div>
+<div style="background:var(--sfr);border-radius:6px;padding:8px 10px;margin-bottom:6px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ts)">Composite = Sum of field scores / Number of fields checked</div>
+<div>Adjust the zone boundaries below to tune alert sensitivity.</div>
+</div>
+<div style="position:relative;margin-bottom:8px;padding:0 4px">
+<div class="tb" id="threshBar" style="position:relative">
+  <div class="tb-g" id="tzGreen" style="flex:40"></div>
+  <div class="tb-y" id="tzYellow" style="flex:40"></div>
+  <div class="tb-r" id="tzRed" style="flex:20"></div>
+</div>
+<input type="range" min="0" max="100" value="40" id="tzSlider1" class="tz-slider" oninput="updateThresholds()" style="position:absolute;top:-2px;left:0;width:100%;pointer-events:none;opacity:0;height:28px">
+<input type="range" min="0" max="100" value="80" id="tzSlider2" class="tz-slider" oninput="updateThresholds()" style="position:absolute;top:-2px;left:0;width:100%;pointer-events:none;opacity:0;height:28px">
+<div id="tzHandle1" class="tz-handle" style="position:absolute;top:-4px;left:40%;transform:translateX(-50%);cursor:ew-resize"><div style="width:4px;height:32px;background:var(--tp);border-radius:2px;box-shadow:0 0 6px rgba(0,0,0,.5)"></div></div>
+<div id="tzHandle2" class="tz-handle" style="position:absolute;top:-4px;left:80%;transform:translateX(-50%);cursor:ew-resize"><div style="width:4px;height:32px;background:var(--tp);border-radius:2px;box-shadow:0 0 6px rgba(0,0,0,.5)"></div></div>
+</div>
+<div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--td);font-family:'JetBrains Mono',monospace;margin-bottom:12px">
+<span>0%</span><div style="flex:4;text-align:center"><span style="color:var(--gs)">Dismiss</span></div>
+<input class="fi" id="tzInput1" style="width:42px;padding:2px 6px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gc);font-weight:600" value="40" onchange="document.getElementById('tzSlider1').value=this.value;updateThresholds()">
+<div style="flex:4;text-align:center"><span style="color:var(--gc)">Review</span></div>
+<input class="fi" id="tzInput2" style="width:42px;padding:2px 6px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gd);font-weight:600" value="80" onchange="document.getElementById('tzSlider2').value=this.value;updateThresholds()">
+<div style="flex:2;text-align:center"><span style="color:var(--gd)">Alert</span></div><span>100%</span>
+</div>
+<div style="display:flex;gap:8px;font-size:11px" id="tzDescCards">
+<div style="flex:1;background:var(--sf);border-radius:6px;padding:8px 10px"><span style="color:var(--gs);font-weight:500" id="tzDesc1">Dismiss (&lt;40%)</span><br><span style="color:var(--td);font-size:10px">Auto-clear, no human review</span></div>
+<div style="flex:1;background:var(--sf);border-radius:6px;padding:8px 10px"><span style="color:var(--gc);font-weight:500" id="tzDesc2">Review (40&ndash;80%)</span><br><span style="color:var(--td);font-size:10px">Routed to analyst queue</span></div>
+<div style="flex:1;background:var(--sf);border-radius:6px;padding:8px 10px"><span style="color:var(--gd);font-weight:500" id="tzDesc3">Alert (&gt;80%)</span><br><span style="color:var(--td);font-size:10px">Auto-flagged match</span></div>
+</div></div>
+
+<div class="cd" style="margin-top:16px;opacity:0.5;pointer-events:none" id="transRulesCard"><div class="cd-t"><i class="fi-info"></i> Transposition Rules <span style='font-size:10px;color:var(--td);font-weight:400;margin-left:6px;text-transform:uppercase;letter-spacing:.04em'>Coming Soon</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<span class="tg tg-n">DOB DD/MM Swap</span>
+<span class="tg tg-n">DOB &plusmn;2 Days</span>
+<span class="tg tg-n">Name First/Last Swap</span>
+<span class="tg tg-n">Initial Matching</span>
+<span class="tg tg-n">Address Abbreviations</span>
+<span class="tg tg-n">Year Transposition OFF</span>
+<span class="tg tg-n">Common Stop Words OFF</span>
+</div>
+</div>
+
+<div class="br"><button class="btn btn-g" onclick="go(2)"><i class="fi-arrow_back"></i> Back</button><button class="btn btn-p" onclick="go(4)">Next: Review <i class="fi-arrow_forward"></i></button></div>
+</div>
+<!-- STEP 4: Review & Deploy -->
+<div class="pn" id="p4">
+<div class="sg">
+<div class="sc2"><div class="sc2-h"><i class="fi-tune" style="margin-right:4px"></i> Strategy</div>
+<div class="sc2-r"><span class="sc2-l">Name</span><span class="sc2-v">Fraud Watchlist Screening</span></div>
+<div class="sc2-r"><span class="sc2-l">Type</span><span class="sc2-v">Real-time Screening</span></div>
+<div class="sc2-r"><span class="sc2-l">Owner</span><span class="sc2-v">Ali Khan</span></div>
+<div class="sc2-r"><span class="sc2-l">Status</span><span class="bdg bdg-d">Draft</span></div>
+</div>
+<div class="sc2"><div class="sc2-h"><i class="fi-shield" style="margin-right:4px"></i> Watchlist</div>
+<div class="sc2-r"><span class="sc2-l">Name</span><span class="sc2-v">Fraud Watchlist</span></div>
+<div class="sc2-r"><span class="sc2-l">Records</span><span class="sc2-v" style="font-family:'JetBrains Mono',monospace">15,600</span></div>
+<div class="sc2-r"><span class="sc2-l">Last Updated</span><span class="sc2-v">Today, 09:41</span></div>
+</div>
+<div class="sc2"><div class="sc2-h"><i class="fi-dataset" style="margin-right:4px"></i> Field Mapping</div>
+<div class="sc2-r"><span class="sc2-l">Mapped Fields</span><span class="sc2-v">9 of 9</span></div>
+<div class="sc2-r"><span class="sc2-l">Required</span><span class="sc2-v">First Name, Last Name</span></div>
+<div class="sc2-r"><span class="sc2-l">BTS Source</span><span class="sc2-v">Application BTS</span></div>
+</div>
+<div class="sc2"><div class="sc2-h"><i class="fi-visibility" style="margin-right:4px"></i> Matching Rules</div>
+<div class="sc2-r"><span class="sc2-l">Algorithms</span><span class="sc2-v">Jaro-Winkler, Soundex, Exact, Levenshtein</span></div>
+<div class="sc2-r"><span class="sc2-l">Min Fields</span><span class="sc2-v">2</span></div>
+<div class="sc2-r"><span class="sc2-l">Thresholds</span><span class="sc2-v">Dismiss &lt;40% | Review 40-80% | Alert &gt;80%</span></div>
+<div class="sc2-r"><span class="sc2-l">Stop Words</span><span class="sc2-v">Titles ON, Legal ON, Common OFF</span></div>
+</div>
+</div>
+
+<div class="br">
+<button class="btn btn-g" onclick="go(3)"><i class="fi-arrow_back"></i> Back</button>
+<div style="display:flex;gap:8px">
+<button class="btn btn-g"><i class="fi-download"></i> Export JSON</button>
+<button class="btn btn-g"><i class="fi-edit"></i> Draft</button>
+<button class="btn btn-s" onclick="showToast()"><i class="fi-lock"></i> Publish</button>
+</div>
+</div>
+</div>
+
+</div><!-- end .mn -->
+
+<script>
+function toggleFieldDetail(id){
+  var det=document.getElementById('fd-'+id);
+  var arrow=document.getElementById('fda-'+id);
+  if(det){
+    var show=det.style.display==='none';
+    det.style.display=show?'table-row':'none';
+    if(arrow)arrow.style.transform=show?'rotate(90deg)':'rotate(0deg)';
+  }
+}
+let cur=1;
+function go(n){
+  const steps=document.querySelectorAll('.st');
+  const panels=document.querySelectorAll('.pn');
+  // Mark completed
+  steps.forEach((s,i)=>{
+    s.classList.remove('on','ok');
+    if(i+1<n) s.classList.add('ok');
+    if(i+1===n) s.classList.add('on');
+  });
+  panels.forEach((p,i)=>{
+    p.classList.remove('on');
+    if(i+1===n) p.classList.add('on');
+  });
+  // Update done icons
+  steps.forEach((s,i)=>{
+    if(s.classList.contains('ok')){
+      s.querySelector('.st-n').innerHTML='<i class="fi-check"></i>';
+    } else {
+      s.querySelector('.st-n').textContent=i+1;
+    }
+  });
+  cur=n;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+// Checkbox highlight
+document.querySelectorAll('.cb').forEach(cb=>{
+  cb.addEventListener('change',function(){
+    const lbl=this.closest('label');
+    if(this.checked){lbl.style.background='var(--sfh)';lbl.style.borderColor='var(--skf)';}
+    else{lbl.style.background='transparent';lbl.style.borderColor='var(--sk)';}
+  });
+});
+function toggleTheme(){
+  const h=document.documentElement;
+  const d=h.getAttribute('data-theme')==='dark';
+  h.setAttribute('data-theme',d?'light':'dark');
+  document.getElementById('thIcon').className=d?'fi-light_mode fico-icon':'fi-dark_mode fico-icon';
+  document.getElementById('thLabel').textContent=d?'Dark Mode':'Light Mode';
+}
+function toggleSidebar(){
+  const sb=document.querySelector('.sb');
+  const mn=document.querySelector('.mn');
+  sb.classList.toggle('collapsed');
+  const c=sb.classList.contains('collapsed');
+  sb.style.width=c?'52px':'220px';
+  mn.style.marginLeft=c?'52px':'220px';
+  document.getElementById('colBtn').innerHTML=c?'<i class="fi-arrow_menu_open"></i>':'<i class="fi-arrow_menu_close"></i> Collapse';
+}
+function setCM(type){
+  document.getElementById('cmFico').className=type==='fico'?'btn btn-p ptb on':'btn btn-g ptb';
+  document.getElementById('cmExt').className=type==='ext'?'btn btn-p ptb on':'btn btn-g ptb';
+  document.getElementById('cmFicoFields').style.display=type==='fico'?'block':'none';
+  document.getElementById('cmExtFields').style.display=type==='ext'?'block':'none';
+}
+function applyUseCase(uc){
+  var configs={
+    'Fraud File':{stratName:'Fraud Watchlist Screening',stratDesc:'Screen incoming applications against known fraud entities using fuzzy matching, transposition rules, and configurable thresholds.',showRetro:true,sharingLabel:'Consortium Sharing',showGlobal:true,sharingInfo:'<strong style="color:var(--tl)">Local</strong> = data exchange within SU of the same Org Unit. <strong style="color:var(--tl)">Global</strong> = data exchange outside the community.',sourceTitle:'Fraud Watchlist',sourceIcon:'fi-shield',sourceDesc:'Consolidated fraud entity records sourced from external uploads and Case Manager sync.',syncTitle:'Sync Fraud Files from Case Manager',syncDesc:'Pull known and confirmed fraud records directly from Case Manager.',cmFicoLabel:'FICO Case Manager',cmExtLabel:'External Case Manager',step3Label:'Matching Rules',step3Template:'fraudStep3',step2Template:'fraudStep2',previewHeaders:['Name','DOB','Country','ID','Risk','Added'],previewRows:[['<strong>James Morrison</strong>','1985-03-22','US','B98765432','<span class="tg tg-r">High</span>','Today'],['<strong>Maria Garcia</strong>','1992-11-08','MX','CURP78921','<span class="tg tg-r">High</span>','Yesterday'],['<strong>Viktor Petrov</strong>','1978-06-15','RU','RU4412890','<span class="tg tg-y">Medium</span>','Mar 27']]},
+    'Reference File':{stratName:'Pricing Table',stratDesc:'Define pricing rules based on reference data from external sources. Map input conditions to output pricing decisions.',showRetro:false,sharingLabel:'Data Exchange',showGlobal:false,sharingInfo:'<strong style="color:var(--tl)">Local</strong> = data exchange within Subscriber Units (SU) of the same Organization Unit.',sourceTitle:'Reference File',sourceIcon:'fi-database',sourceDesc:'Pricing reference data synced from external data sources for rate lookup and decision rules.',syncTitle:'Sync Data from Data Sources',syncDesc:'Pull reference data from external data sources. Pricing tables, rate schedules, and decision parameters.',cmFicoLabel:'FICO Data Source',cmExtLabel:'External Data Connection',step3Label:'Conditions & Output',step3Template:'refStep3',step2Template:'refStep2',previewHeaders:['Credit Score','Segment','Account Type','Rate','Terms','Updated'],previewRows:[['750+','Prime','Mortgage','5.25%','30yr','Today'],['700-749','Near-Prime','Mortgage','5.75%','30yr','Today'],['650-699','Standard','Auto Loan','7.50%','60mo','Yesterday']]},
+    'FICO Market Place':{stratName:'Market Place Strategy',stratDesc:'Screen transactions against FICO Market Place data for fraud patterns and risk indicators.',showRetro:true,sharingLabel:'Data Exchange',showGlobal:false,sharingInfo:'<strong style="color:var(--tl)">Local</strong> = data exchange within SU of the same Org Unit.',sourceTitle:'FICO Market Place',sourceIcon:'fi-intelligent_decisions',sourceDesc:'Shared intelligence data from the FICO Market Place consortium.',syncTitle:'Sync from FICO Market Place',syncDesc:'Pull shared fraud intelligence and risk signals from the FICO Market Place.',cmFicoLabel:'FICO Case Manager',cmExtLabel:'External Case Manager',step3Label:'Matching Rules',step3Template:'fraudStep3',step2Template:'fraudStep2',previewHeaders:['Name','DOB','Country','ID','Risk','Added'],previewRows:[['<strong>Alex Turner</strong>','1991-07-14','UK','UK8834521','<span class="tg tg-r">High</span>','Today'],['<strong>Sophie Chen</strong>','1988-03-02','SG','SG2245678','<span class="tg tg-y">Medium</span>','Yesterday']]},
+    '3rd Party Data':{stratName:'3rd Party Data Strategy',stratDesc:'Screen applications against third-party data sources for identity verification and risk assessment.',showRetro:true,sharingLabel:'Consortium Sharing',showGlobal:true,sharingInfo:'<strong style="color:var(--tl)">Local</strong> = data exchange within SU of the same Org Unit. <strong style="color:var(--tl)">Global</strong> = data exchange outside the community.',sourceTitle:'3rd Party Data Source',sourceIcon:'fi-open_in_new',sourceDesc:'External third-party data feeds for identity and risk verification.',syncTitle:'Sync from External Source',syncDesc:'Pull data from configured third-party providers and external APIs.',cmFicoLabel:'FICO Case Manager',cmExtLabel:'External Case Manager',step3Label:'Matching Rules',step3Template:'fraudStep3',step2Template:'fraudStep2',previewHeaders:['Name','DOB','Country','ID','Risk','Added'],previewRows:[['<strong>John Doe</strong>','1985-06-20','US','A1234567','<span class="tg tg-y">Medium</span>','Today']]},
+    'Customer Data Store':{stratName:'Customer Data Store',stratDesc:'Centralized customer data repository for golden record management, identity resolution, and cross-system data synchronization.',showRetro:false,sharingLabel:'Data Exchange',showGlobal:true,sharingInfo:'<strong style="color:var(--tl)">Local</strong> = data exchange within SU of the same Org Unit. <strong style="color:var(--tl)">Global</strong> = data exchange outside the community.',sourceTitle:'Customer Data Store',sourceIcon:'fi-database',sourceDesc:'Unified customer master data aggregated from multiple source systems for golden record management.',syncTitle:'Sync from Source Systems',syncDesc:'Pull customer data from CRM, core banking, and third-party sources for identity resolution and deduplication.',cmFicoLabel:'FICO Case Manager',cmExtLabel:'External Case Manager',step3Label:'Conditions & Output',step3Template:'refStep3',step2Template:'refStep2',previewHeaders:['Customer ID','Name','Email','Phone','Source','Updated'],previewRows:[['CUS-001','<strong>John Smith</strong>','john@email.com','555-0101','CRM','Today'],['CUS-002','<strong>Sarah Jones</strong>','sarah@email.com','555-0202','Core Banking','Today'],['CUS-003','<strong>Mike Chen</strong>','mike@email.com','555-0303','API','Yesterday']]},
+    'KYC List':{stratName:'KYC Screening Strategy',stratDesc:'Screen customers against KYC watchlists using fuzzy matching, weighted fields, and configurable thresholds for AML/CFT compliance.',showRetro:true,sharingLabel:'Consortium Sharing',showGlobal:true,sharingInfo:'<strong style="color:var(--tl)">Local</strong> = data exchange within SU of the same Org Unit. <strong style="color:var(--tl)">Global</strong> = data exchange outside the community.',sourceTitle:'KYC Watchlist',sourceIcon:'fi-policy',sourceDesc:'Consolidated KYC watchlist records sourced from regulatory bodies, sanctions lists, and PEP databases.',syncTitle:'Sync KYC Data from Case Manager',syncDesc:'Pull confirmed KYC screening records from Case Manager for ongoing due diligence.',cmFicoLabel:'FICO Case Manager',cmExtLabel:'External Case Manager',step3Label:'Matching Rules',step3Template:'kycStep3',step2Template:'kycStep2',previewHeaders:['Name','DOB','Country','ID Type','Risk Level','Added'],previewRows:[['<strong>Moustafa Al-Rashid</strong>','1982-04-11','AE','Passport','<span class="tg tg-r">High</span>','Today'],['<strong>Karl Meyer</strong>','1975-09-23','DE','National ID','<span class="tg tg-r">High</span>','Yesterday'],['<strong>Li Wei Chen</strong>','1990-01-30','CN','Passport','<span class="tg tg-y">Medium</span>','Mar 27']]}
+  };
+  var c=configs[uc];if(!c)return;
+  window.currentUseCase=uc;
+  document.getElementById('stratName').value=c.stratName;
+  document.getElementById('stratDesc').value=c.stratDesc;
+  // Tags per use case
+  var tagsMap={'Fraud File':['fraud-screening','compliance'],'Reference File':['mortgage-pricing','dynamic-pricing'],'FICO Market Place':['marketplace','fraud-screening'],'3rd Party Data':['third-party','verification'],'Customer Data Store':['customer-data','golden-record'],'KYC List':['kyc-screening','aml-compliance']};
+  var tags=tagsMap[uc]||[];
+  var tc=document.getElementById('tagsContainer');
+  if(tc){tc.innerHTML=tags.map(function(t){return '<span class="tg tg-muted" style="display:inline-flex;align-items:center;gap:2px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;font-family:\'JetBrains Mono\',monospace">'+t+'<button class="tg-del" onclick="this.parentElement.remove()">&times;</button></span>'}).join('')+'<span style="display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;border:1px dashed var(--sk);font-size:10px;color:var(--td);cursor:pointer"><i class="fi-add" style="font-size:9px"></i> Add</span>';}
+  // Hide transposition rules for Reference File (now in Step 3 template)
+  // Re-init threshold handles after template swap
+  setTimeout(function(){initThresholdHandles()},50);
+  document.getElementById('retroLabel').style.display=c.showRetro?'':'none';
+  document.getElementById('sharingLabel').textContent=c.sharingLabel;
+  document.querySelectorAll('.global-opt').forEach(function(o){o.style.display=c.showGlobal?'':'none';o.selected=false;});
+  document.getElementById('sharingInfo').innerHTML=c.sharingInfo;
+  var sy=document.getElementById('syncCard');
+  sy.querySelector('.cd-t').innerHTML='<i class="fi-database"></i> '+c.syncTitle+' <span class="tg tg-g" style="margin-left:8px">Confirmed</span>';
+  sy.querySelector('.cd-t+div').textContent=c.syncDesc;
+  document.getElementById('cmFico').textContent=c.cmFicoLabel||'FICO Case Manager';
+  document.getElementById('cmExt').textContent=c.cmExtLabel||'External Case Manager';
+  var autoDesc=document.querySelector('#cmFicoFields .fi-check_circle').parentElement.nextElementSibling;
+  if(autoDesc&&uc==='Reference File'){autoDesc.textContent='Connection details have been automatically populated from the FICO Data Source environment.';}
+  else if(autoDesc){autoDesc.textContent='Connection details have been automatically populated from the FICO Case Manager environment.';}
+  var pt=document.getElementById('previewTbl');
+  var hdr=pt.querySelector('thead tr');
+  hdr.innerHTML=c.previewHeaders.map(function(h){return '<th>'+h+'</th>'}).join('');
+  var tb=pt.querySelector('tbody');
+  tb.innerHTML=c.previewRows.map(function(r){return '<tr>'+r.map(function(d){return '<td class="mn2">'+d+'</td>'}).join('')+'</tr>'}).join('');
+  document.getElementById('uploadCard').style.display=(uc==='Reference File')?'none':'block';
+  document.querySelectorAll('.st-l')[2].textContent=c.step3Label;
+  var p3=document.getElementById('p3');
+  var tpl=document.getElementById(c.step3Template);
+  if(tpl)p3.innerHTML=tpl.innerHTML;
+  var p2=document.getElementById('p2');
+  var tpl2=document.getElementById(c.step2Template);
+  if(tpl2)p2.innerHTML=tpl2.innerHTML;
+}
+function updateThresholds(){
+  var s1=document.getElementById('tzSlider1'),s2=document.getElementById('tzSlider2');
+  if(!s1||!s2)return;
+  var v1=parseInt(s1.value),v2=parseInt(s2.value);
+  if(v1>=v2)v1=v2-1;
+  s1.value=v1;
+  document.getElementById('tzGreen').style.flex=v1;
+  document.getElementById('tzYellow').style.flex=v2-v1;
+  document.getElementById('tzRed').style.flex=100-v2;
+  document.getElementById('tzHandle1').style.left=v1+'%';
+  document.getElementById('tzHandle2').style.left=v2+'%';
+  var i1=document.getElementById('tzInput1'),i2=document.getElementById('tzInput2');
+  if(i1)i1.value=v1;if(i2)i2.value=v2;
+  var d1=document.getElementById('tzDesc1'),d2=document.getElementById('tzDesc2'),d3=document.getElementById('tzDesc3');
+  if(d1)d1.textContent='Dismiss (<'+v1+'%)';
+  if(d2)d2.textContent='Review ('+v1+'\u2013'+v2+'%)';
+  if(d3)d3.textContent='Alert (>'+v2+'%)';
+}
+function updateThresholdsT(){
+  var s1=document.getElementById('tzSlider1T'),s2=document.getElementById('tzSlider2T');
+  if(!s1||!s2)return;
+  var v1=parseInt(s1.value),v2=parseInt(s2.value);
+  if(v1>=v2)v1=v2-1;
+  s1.value=v1;
+  var g=document.getElementById('tzGreenT'),y=document.getElementById('tzYellowT'),r=document.getElementById('tzRedT');
+  if(g)g.style.flex=v1;if(y)y.style.flex=v2-v1;if(r)r.style.flex=100-v2;
+  var h1=document.getElementById('tzHandle1T'),h2=document.getElementById('tzHandle2T');
+  if(h1)h1.style.left=v1+'%';if(h2)h2.style.left=v2+'%';
+  var i1=document.getElementById('tzInput1T'),i2=document.getElementById('tzInput2T');
+  if(i1)i1.value=v1;if(i2)i2.value=v2;
+  var d1=document.getElementById('tzDesc1T'),d2=document.getElementById('tzDesc2T'),d3=document.getElementById('tzDesc3T');
+  if(d1)d1.textContent='Dismiss (<'+v1+'%)';
+  if(d2)d2.textContent='Review ('+v1+'\u2013'+v2+'%)';
+  if(d3)d3.textContent='Alert (>'+v2+'%)';
+}
+function initThresholdHandles(){
+  function makeDraggable(handleId,sliderId,updateFn){
+    var handle=document.getElementById(handleId);
+    var slider=document.getElementById(sliderId);
+    if(!handle||!slider)return;
+    var bar=handle.parentElement;
+    handle.addEventListener('mousedown',function(e){
+      e.preventDefault();
+      var rect=bar.getBoundingClientRect();
+      function onMove(ev){
+        var pct=Math.max(0,Math.min(100,(ev.clientX-rect.left)/rect.width*100));
+        slider.value=Math.round(pct);
+        updateFn();
+      }
+      function onUp(){document.removeEventListener('mousemove',onMove);document.removeEventListener('mouseup',onUp);}
+      document.addEventListener('mousemove',onMove);
+      document.addEventListener('mouseup',onUp);
+    });
+  }
+  makeDraggable('tzHandle1','tzSlider1',updateThresholds);
+  makeDraggable('tzHandle2','tzSlider2',updateThresholds);
+  makeDraggable('tzHandle1T','tzSlider1T',updateThresholdsT);
+  makeDraggable('tzHandle2T','tzSlider2T',updateThresholdsT);
+}
+initThresholdHandles();
+function showToast(){
+  var t=document.createElement('div');
+  t.style.cssText='position:fixed;top:24px;right:24px;background:#fff;color:#111;padding:12px 24px;border-radius:8px;font-size:14px;font-weight:600;z-index:9999;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.3);border-left:4px solid #ffde33;animation:fadeIn .3s ease';
+  t.innerHTML='<i class="fi-warning" style="color:#ffde33"></i> Testing and validation required before publishing. Run simulation first.';
+  document.body.appendChild(t);
+  setTimeout(function(){t.remove()},4000);
+}
+function showToast403(){
+  var t=document.createElement('div');
+  t.style.cssText='position:fixed;top:24px;right:24px;background:#fff;color:#111;padding:12px 24px;border-radius:8px;font-size:14px;font-weight:500;z-index:9999;display:flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(0,0,0,.15);border-left:4px solid #c94a51;animation:fadeIn .3s ease';
+  t.innerHTML='<i class="fi-warning" style="color:#c94a51"></i> <span><strong>Error 403</strong> — AI Optimization service is not available. Contact your administrator.</span>';
+  document.body.appendChild(t);
+  setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(function(){t.remove()},300)},4000);
+}
+function filterRefBts(q){
+  q=q.toLowerCase();
+  document.querySelectorAll('#p2 .mr[data-bts-name]').forEach(function(r){
+    r.style.display=r.getAttribute('data-bts-name').indexOf(q)!==-1?'':'none';
+  });
+}
+function filterRefBtsType(btn,type){
+  document.querySelectorAll('.refBtsFilter').forEach(function(b){b.classList.remove('on')});
+  btn.classList.add('on');
+  document.querySelectorAll('#p2 .mr[data-bts-type]').forEach(function(r){
+    if(type==='all'){r.style.display='';return;}
+    r.style.display=r.getAttribute('data-bts-type')===type?'':'none';
+  });
+}
+</script>
+
+<template id="fraudStep3">
+<div class="cd" style="padding:12px 16px;cursor:pointer" onclick="var b=this.nextElementSibling;b.style.display=b.style.display==='none'?'block':'none'">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<span style="font-size:13px;font-weight:600;color:var(--ts);display:flex;align-items:center;gap:6px"><i class="fi-mode_heat" style="color:var(--tl)"></i> Expressions <span class="tg tg-b" style="margin-left:4px">MFE</span></span>
+<div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--td)">Filter operations</span><span style="color:var(--td);font-size:10px">&#9660;</span></div>
+</div>
+</div>
+<div style="display:none">
+<div class="cd" style="border-top:none;margin-top:-16px;padding-top:0;text-align:center;padding:24px">
+<i class="fi-warning" style="font-size:32px;color:var(--td);display:block;margin-bottom:8px"></i>
+<div style="font-size:14px;font-weight:600;color:var(--ts);margin-bottom:4px">Component Not Available</div>
+<div style="font-size:12px;color:var(--td)">Expression Service MFE is not loaded. Error 404.</div>
+<div style="font-size:10px;color:var(--td);margin-top:8px;font-family:'JetBrains Mono',monospace">https://iris.fico.com/components/expressions-mfe</div>
+</div>
+</div>
+<div class="cd">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+<span class="cd-t" style="margin-bottom:0"><i class="fi-tune"></i> Algorithm &amp; Weights</span>
+<button class="btn-ai" onclick="showToast403()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg> AI Optimize</button>
+</div>
+<div style="background:var(--sf);border:1px solid var(--sk);border-radius:6px;padding:8px 12px;margin-bottom:12px;display:flex;align-items:center;gap:8px">
+<i class="fi-info" style="color:var(--tl);flex-shrink:0"></i>
+<span style="font-size:11px;color:var(--td)">Fields are matched <strong style="color:var(--ts)">in sequence</strong> — order matters. Each field's score contributes to a running average. Drag rows to reorder.</span>
+</div>
+<table class="dt"><thead><tr><th style="width:20px">#</th><th style="width:20px"></th><th>Field</th><th>Algorithm</th><th>Score</th><th>Running Avg</th><th style="width:28px"></th></tr></thead>
+<tbody>
+<tr style="cursor:pointer" onclick="toggleFieldDetail('t-id')"><td class="mn2">1</td><td style="color:var(--td);cursor:grab">&#10495;</td><td><span class="fd-arrow" id="fda-t-id">&#9656;</span> <strong>ID Number</strong> <span class="tg tg-b">text</span></td><td>Exact</td><td class="mn2" style="color:var(--gc)">100%</td><td class="mn2"><span style="color:var(--gs)">100%</span> <span style="color:var(--td);font-size:10px">100/1</span></td><td><button class="btn-rm">&#215;</button></td></tr>
+<tr id="fd-t-id" style="display:none;border-bottom:2px solid var(--sk)"><td colspan="7" style="padding:0"><div class="detail">
+<div style="margin-bottom:12px"><div class="detail-label">Algorithm</div>
+<div style="display:flex;gap:5px;flex-wrap:wrap"><span class="chip sel">Exact</span><span class="chip">Jaro-Winkler</span><span class="chip">Soundex</span><span class="chip">Double Metaphone</span><span class="chip">Levenshtein</span><span class="chip">N-Gram</span></div>
+<div style="font-size:11px;color:var(--td);font-style:italic;margin-top:5px">Requires character-for-character match &mdash; best for structured identifiers</div></div>
+<div style="display:flex;gap:24px">
+<div style="flex:1"><div class="detail-label">Minimum Score</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="90" class="range-input range-score" oninput="this.nextElementSibling.textContent=this.value" style="flex:1;accent-color:var(--gc);height:4px"><span class="sl2-val" style="color:var(--gc)">90</span></div>
+<div class="sl2-range"><span>0</span><span>100</span></div></div>
+<div style="flex:1"><div class="detail-label">Weight</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="20" class="range-input range-weight" oninput="this.nextElementSibling.textContent=this.value+'%'" style="flex:1;accent-color:var(--tl);height:4px"><span class="sl2-val" style="color:var(--tl)">20%</span></div>
+<div class="sl2-range"><span>0%</span><span>100%</span></div></div>
+</div></div></td></tr>
+<tr style="cursor:pointer" onclick="toggleFieldDetail('t-sur')"><td class="mn2">2</td><td style="color:var(--td);cursor:grab">&#10495;</td><td><span class="fd-arrow" id="fda-t-sur">&#9656;</span> <strong>Surname</strong> <span class="tg tg-b">text</span></td><td>Jaro-Winkler</td><td class="mn2" style="color:var(--gc)">100%</td><td class="mn2"><span style="color:var(--gs)">100%</span> <span style="color:var(--td);font-size:10px">200/2</span></td><td><button class="btn-rm">&#215;</button></td></tr>
+<tr id="fd-t-sur" style="display:none;border-bottom:2px solid var(--sk)"><td colspan="7" style="padding:0"><div class="detail">
+<div style="margin-bottom:12px"><div class="detail-label">Algorithm</div>
+<div style="display:flex;gap:5px;flex-wrap:wrap"><span class="chip">Exact</span><span class="chip sel">Jaro-Winkler</span><span class="chip">Soundex</span><span class="chip">Double Metaphone</span><span class="chip">Levenshtein</span><span class="chip">N-Gram</span></div>
+<div style="font-size:11px;color:var(--td);font-style:italic;margin-top:5px">Tolerates minor spelling variations &mdash; "Johnsn" &asymp; "Johnson"</div></div>
+<div style="display:flex;gap:24px">
+<div style="flex:1"><div class="detail-label">Minimum Score</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="70" class="range-input range-score" oninput="this.nextElementSibling.textContent=this.value" style="flex:1;accent-color:var(--gc);height:4px"><span class="sl2-val" style="color:var(--gc)">70</span></div>
+<div class="sl2-range"><span>0</span><span>100</span></div></div>
+<div style="flex:1"><div class="detail-label">Weight</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="20" class="range-input range-weight" oninput="this.nextElementSibling.textContent=this.value+'%'" style="flex:1;accent-color:var(--tl);height:4px"><span class="sl2-val" style="color:var(--tl)">20%</span></div>
+<div class="sl2-range"><span>0%</span><span>100%</span></div></div>
+</div></div></td></tr>
+<tr style="background:var(--sfr);cursor:pointer" onclick="toggleFieldDetail('t-fore')"><td class="mn2">3</td><td style="color:var(--td);cursor:grab">&#10495;</td><td><span class="fd-arrow" id="fda-t-fore">&#9656;</span> <strong>Forename</strong> <span class="tg tg-b">text</span></td><td style="color:var(--tl);font-weight:500">Soundex</td><td class="mn2" style="color:var(--gd)">0%</td><td class="mn2"><span style="color:var(--gc)">66.7%</span> <span style="color:var(--td);font-size:10px">200/3</span></td><td><button class="btn-rm">&#215;</button></td></tr>
+<tr id="fd-t-fore" style="display:none;border-bottom:2px solid var(--sk)"><td colspan="7" style="padding:0"><div class="detail">
+<div style="margin-bottom:12px"><div class="detail-label">Algorithm</div>
+<div style="display:flex;gap:5px;flex-wrap:wrap"><span class="chip">Exact</span><span class="chip">Jaro-Winkler</span><span class="chip sel">Soundex</span><span class="chip">Double Metaphone</span><span class="chip">Levenshtein</span><span class="chip">N-Gram</span></div>
+<div style="font-size:11px;color:var(--td);font-style:italic;margin-top:5px">Catches phonetic variations &mdash; "Schmidt" &asymp; "Smith", "Ahamad" &asymp; "Ahmed"</div></div>
+<div style="display:flex;gap:24px">
+<div style="flex:1"><div class="detail-label">Minimum Score</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="50" class="range-input range-score" oninput="this.nextElementSibling.textContent=this.value" style="flex:1;accent-color:var(--gc);height:4px"><span class="sl2-val" style="color:var(--gc)">50</span></div>
+<div class="sl2-range"><span>0</span><span>100</span></div></div>
+<div style="flex:1"><div class="detail-label">Weight</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="15" class="range-input range-weight" oninput="this.nextElementSibling.textContent=this.value+'%'" style="flex:1;accent-color:var(--tl);height:4px"><span class="sl2-val" style="color:var(--tl)">15%</span></div>
+<div class="sl2-range"><span>0%</span><span>100%</span></div></div>
+</div></div></td></tr>
+<tr style="cursor:pointer" onclick="toggleFieldDetail('t-dob')"><td class="mn2">4</td><td style="color:var(--td);cursor:grab">&#10495;</td><td><span class="fd-arrow" id="fda-t-dob">&#9656;</span> <strong>Birth Date</strong> <span class="tg tg-p">date</span></td><td>Exact</td><td class="mn2" style="color:var(--gc)">100%</td><td class="mn2"><span style="color:var(--gc)">75%</span> <span style="color:var(--td);font-size:10px">300/4</span></td><td><button class="btn-rm">&#215;</button></td></tr>
+<tr id="fd-t-dob" style="display:none;border-bottom:2px solid var(--sk)"><td colspan="7" style="padding:0"><div class="detail">
+<div style="margin-bottom:12px"><div class="detail-label">Algorithm</div>
+<div style="display:flex;gap:5px;flex-wrap:wrap"><span class="chip sel">Exact</span><span class="chip">Jaro-Winkler</span><span class="chip">Soundex</span><span class="chip">Double Metaphone</span><span class="chip">Levenshtein</span><span class="chip">N-Gram</span></div>
+<div style="font-size:11px;color:var(--td);font-style:italic;margin-top:5px">Requires exact date match &mdash; no tolerance for transpositions</div></div>
+<div style="display:flex;gap:24px">
+<div style="flex:1"><div class="detail-label">Minimum Score</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="95" class="range-input range-score" oninput="this.nextElementSibling.textContent=this.value" style="flex:1;accent-color:var(--gc);height:4px"><span class="sl2-val" style="color:var(--gc)">95</span></div>
+<div class="sl2-range"><span>0</span><span>100</span></div></div>
+<div style="flex:1"><div class="detail-label">Weight</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="15" class="range-input range-weight" oninput="this.nextElementSibling.textContent=this.value+'%'" style="flex:1;accent-color:var(--tl);height:4px"><span class="sl2-val" style="color:var(--tl)">15%</span></div>
+<div class="sl2-range"><span>0%</span><span>100%</span></div></div>
+</div></div></td></tr>
+<tr style="cursor:pointer" onclick="toggleFieldDetail('t-nat')"><td class="mn2">5</td><td style="color:var(--td);cursor:grab">&#10495;</td><td><span class="fd-arrow" id="fda-t-nat">&#9656;</span> <strong>Nationality</strong> <span class="tg tg-g">enum</span></td><td>Exact</td><td class="mn2" style="color:var(--gc)">100%</td><td class="mn2"><span style="color:var(--gs)">80%</span> <span style="color:var(--td);font-size:10px">400/5</span></td><td><button class="btn-rm">&#215;</button></td></tr>
+<tr id="fd-t-nat" style="display:none;border-bottom:2px solid var(--sk)"><td colspan="7" style="padding:0"><div class="detail">
+<div style="margin-bottom:12px"><div class="detail-label">Algorithm</div>
+<div style="display:flex;gap:5px;flex-wrap:wrap"><span class="chip sel">Exact</span><span class="chip">Jaro-Winkler</span><span class="chip">Soundex</span><span class="chip">Double Metaphone</span><span class="chip">Levenshtein</span><span class="chip">N-Gram</span></div>
+<div style="font-size:11px;color:var(--td);font-style:italic;margin-top:5px">Requires exact enumeration match &mdash; ISO code comparison</div></div>
+<div style="display:flex;gap:24px">
+<div style="flex:1"><div class="detail-label">Minimum Score</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="100" class="range-input range-score" oninput="this.nextElementSibling.textContent=this.value" style="flex:1;accent-color:var(--gc);height:4px"><span class="sl2-val" style="color:var(--gc)">100</span></div>
+<div class="sl2-range"><span>0</span><span>100</span></div></div>
+<div style="flex:1"><div class="detail-label">Weight</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="10" class="range-input range-weight" oninput="this.nextElementSibling.textContent=this.value+'%'" style="flex:1;accent-color:var(--tl);height:4px"><span class="sl2-val" style="color:var(--tl)">10%</span></div>
+<div class="sl2-range"><span>0%</span><span>100%</span></div></div>
+</div></div></td></tr>
+<tr style="cursor:pointer" onclick="toggleFieldDetail('t-city')"><td class="mn2">6</td><td style="color:var(--td);cursor:grab">&#10495;</td><td><span class="fd-arrow" id="fda-t-city">&#9656;</span> <strong>City + Country</strong> <span class="tg tg-b">text</span> <span style="font-size:10px;color:var(--td)">(grouped)</span></td><td>Exact</td><td class="mn2" style="color:var(--gc)">100%</td><td class="mn2"><span style="color:var(--gs)">83.3%</span> <span style="color:var(--td);font-size:10px">500/6</span></td><td><button class="btn-rm">&#215;</button></td></tr>
+<tr id="fd-t-city" style="display:none;border-bottom:2px solid var(--sk)"><td colspan="7" style="padding:0"><div class="detail">
+<div style="margin-bottom:12px"><div class="detail-label">Algorithm</div>
+<div style="display:flex;gap:5px;flex-wrap:wrap"><span class="chip sel">Exact</span><span class="chip">Jaro-Winkler</span><span class="chip">Soundex</span><span class="chip">Double Metaphone</span><span class="chip">Levenshtein</span><span class="chip">N-Gram</span></div>
+<div style="font-size:11px;color:var(--td);font-style:italic;margin-top:5px">Requires exact match on concatenated location fields</div></div>
+<div style="display:flex;gap:24px">
+<div style="flex:1"><div class="detail-label">Minimum Score</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="80" class="range-input range-score" oninput="this.nextElementSibling.textContent=this.value" style="flex:1;accent-color:var(--gc);height:4px"><span class="sl2-val" style="color:var(--gc)">80</span></div>
+<div class="sl2-range"><span>0</span><span>100</span></div></div>
+<div style="flex:1"><div class="detail-label">Weight</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="10" class="range-input range-weight" oninput="this.nextElementSibling.textContent=this.value+'%'" style="flex:1;accent-color:var(--tl);height:4px"><span class="sl2-val" style="color:var(--tl)">10%</span></div>
+<div class="sl2-range"><span>0%</span><span>100%</span></div></div>
+</div></div></td></tr>
+<tr style="cursor:pointer;border-bottom:none" onclick="toggleFieldDetail('t-zip')"><td class="mn2">7</td><td style="color:var(--td);cursor:grab">&#10495;</td><td><span class="fd-arrow" id="fda-t-zip">&#9656;</span> <strong>ZIP + Street</strong> <span class="tg tg-b">text</span> <span style="font-size:10px;color:var(--td)">(grouped)</span></td><td>Levenshtein</td><td class="mn2" style="color:var(--gc)">100%</td><td class="mn2"><span style="color:var(--gs)">85.7%</span> <span style="color:var(--td);font-size:10px">600/7</span></td><td><button class="btn-rm">&#215;</button></td></tr>
+<tr id="fd-t-zip" style="display:none;border-bottom:2px solid var(--sk)"><td colspan="7" style="padding:0"><div class="detail">
+<div style="margin-bottom:12px"><div class="detail-label">Algorithm</div>
+<div style="display:flex;gap:5px;flex-wrap:wrap"><span class="chip">Exact</span><span class="chip">Jaro-Winkler</span><span class="chip">Soundex</span><span class="chip">Double Metaphone</span><span class="chip sel">Levenshtein</span><span class="chip">N-Gram</span></div>
+<div style="font-size:11px;color:var(--td);font-style:italic;margin-top:5px">Counts character edits needed &mdash; "123 Main St" &asymp; "123 Main Street"</div></div>
+<div style="display:flex;gap:24px">
+<div style="flex:1"><div class="detail-label">Minimum Score</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="60" class="range-input range-score" oninput="this.nextElementSibling.textContent=this.value" style="flex:1;accent-color:var(--gc);height:4px"><span class="sl2-val" style="color:var(--gc)">60</span></div>
+<div class="sl2-range"><span>0</span><span>100</span></div></div>
+<div style="flex:1"><div class="detail-label">Weight</div>
+<div class="sl2-wrap"><input type="range" min="0" max="100" value="10" class="range-input range-weight" oninput="this.nextElementSibling.textContent=this.value+'%'" style="flex:1;accent-color:var(--tl);height:4px"><span class="sl2-val" style="color:var(--tl)">10%</span></div>
+<div class="sl2-range"><span>0%</span><span>100%</span></div></div>
+</div></div></td></tr>
+</tbody></table>
+<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--sk);display:flex;gap:8px">
+<button class="btn-add">+ Add Field</button><button class="btn-add">+ Add Group</button>
+</div>
+</div>
+
+<!-- Threshold Sequence (template) -->
+<div class="cd" style="padding:16px">
+<div class="detail-label" style="margin-bottom:8px">Threshold Sequence</div>
+<div style="display:flex;align-items:center;gap:0;overflow-x:auto;padding:8px 0">
+<div style="background:var(--sfr);border:1px solid var(--sk);border-radius:6px;padding:6px 10px;white-space:nowrap;font-size:11px"><div style="font-weight:600;color:var(--ts)">Transaction In</div></div>
+<div style="color:var(--td);padding:0 4px;font-size:10px">&rarr;</div>
+<div style="background:var(--sfr);border:1px solid var(--sk);border-radius:6px;padding:6px 10px;white-space:nowrap;font-size:11px;min-width:72px;text-align:center"><div style="color:var(--td);font-size:9px">ID Number</div><div style="font-weight:600;color:var(--gs)">100%</div><div style="font-size:9px;color:var(--td)">avg: 100%</div></div>
+<div style="color:var(--td);padding:0 4px;font-size:10px">&rarr;</div>
+<div style="background:var(--sfr);border:1px solid var(--sk);border-radius:6px;padding:6px 10px;white-space:nowrap;font-size:11px;min-width:72px;text-align:center"><div style="color:var(--td);font-size:9px">Surname</div><div style="font-weight:600;color:var(--gs)">100%</div><div style="font-size:9px;color:var(--td)">avg: 100%</div></div>
+<div style="color:var(--td);padding:0 4px;font-size:10px">&rarr;</div>
+<div style="background:rgba(255,165,169,.06);border:1px solid rgba(255,165,169,.3);border-radius:6px;padding:6px 10px;white-space:nowrap;font-size:11px;min-width:72px;text-align:center"><div style="color:var(--td);font-size:9px">Forename</div><div style="font-weight:600;color:var(--gd)">0%</div><div style="font-size:9px;color:var(--td)">avg: 66.7%</div></div>
+<div style="color:var(--td);padding:0 4px;font-size:10px">&rarr;</div>
+<div style="background:var(--sfr);border:1px solid var(--sk);border-radius:6px;padding:6px 10px;white-space:nowrap;font-size:11px;min-width:72px;text-align:center"><div style="color:var(--td);font-size:9px">Birth Date</div><div style="font-weight:600;color:var(--gc)">100%</div><div style="font-size:9px;color:var(--td)">avg: 75%</div></div>
+<div style="color:var(--td);padding:0 4px;font-size:10px">&rarr;</div>
+<div style="background:var(--sfr);border:1px solid var(--sk);border-radius:6px;padding:6px 10px;white-space:nowrap;font-size:11px;min-width:72px;text-align:center"><div style="color:var(--td);font-size:9px">Nationality</div><div style="font-weight:600;color:var(--gs)">100%</div><div style="font-size:9px;color:var(--td)">avg: 80%</div></div>
+<div style="color:var(--td);padding:0 4px;font-size:10px">&rarr;</div>
+<div style="background:var(--sfr);border:1px solid var(--sk);border-radius:6px;padding:6px 10px;white-space:nowrap;font-size:11px;min-width:72px;text-align:center"><div style="color:var(--td);font-size:9px">City+Country</div><div style="font-weight:600;color:var(--gs)">100%</div><div style="font-size:9px;color:var(--td)">avg: 83.3%</div></div>
+<div style="color:var(--td);padding:0 4px;font-size:10px">&rarr;</div>
+<div style="background:var(--sfr);border:1px solid var(--sk);border-radius:6px;padding:6px 10px;white-space:nowrap;font-size:11px;min-width:72px;text-align:center"><div style="color:var(--td);font-size:9px">ZIP+Street</div><div style="font-weight:600;color:var(--gs)">100%</div><div style="font-size:9px;color:var(--td)">avg: 85.7%</div></div>
+<div style="color:var(--td);padding:0 4px;font-size:10px">&rarr;</div>
+<div style="background:rgba(255,165,169,.1);border:2px solid var(--gd);border-radius:6px;padding:6px 10px;white-space:nowrap;font-size:11px;text-align:center"><div style="color:var(--gd);font-size:9px">RESULT</div><div style="font-weight:600;color:var(--gd)">85.7%</div><div style="font-size:9px;color:var(--gd)">Alert Zone</div></div>
+</div>
+</div>
+
+<div class="cd">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;cursor:pointer" onclick="var b=this.nextElementSibling;b.style.display=b.style.display==='none'?'block':'none'">
+<span class="cd-t" style="margin-bottom:0"><i class="fi-close"></i> Stop Words</span>
+<div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--td)">2 of 3 active</span><span style="color:var(--td);font-size:10px">&#9660;</span></div>
+</div>
+<div style="display:none">
+<div class="tw"><div class="tw-i"><div class="tw-t">Titles</div><div class="tw-d">Mr, Mrs, Ms, Dr, Prof, Sir, Lord</div></div><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+<div class="tw"><div class="tw-i"><div class="tw-t">Legal Suffixes</div><div class="tw-d">Ltd, Inc, LLC, GmbH, Corp, PLC, SA</div></div><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+<div class="tw" style="border:none"><div class="tw-i"><div class="tw-t">Common Words</div><div class="tw-d">The, Of, And, For, In, At, To</div></div><button class="tgl" onclick="this.classList.toggle('on')"></button></div>
+<div style="margin-top:10px"><div class="fl">Custom Stop Words</div><textarea class="ft" style="margin-top:4px;min-height:40px" placeholder="Enter comma-separated words..."></textarea></div>
+</div></div>
+<div class="cd">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+<span class="cd-t" style="margin-bottom:0"><i class="fi-flag"></i> Threshold Zones</span>
+</div>
+<div style="position:relative;margin-bottom:8px;padding:0 4px">
+<div class="tb" style="position:relative">
+  <div class="tb-g" id="tzGreenT" style="flex:40"></div>
+  <div class="tb-y" id="tzYellowT" style="flex:40"></div>
+  <div class="tb-r" id="tzRedT" style="flex:20"></div>
+</div>
+<input type="range" min="0" max="100" value="40" id="tzSlider1T" class="tz-slider" oninput="updateThresholdsT()" style="position:absolute;top:-2px;left:0;width:100%;pointer-events:none;opacity:0;height:28px">
+<input type="range" min="0" max="100" value="80" id="tzSlider2T" class="tz-slider" oninput="updateThresholdsT()" style="position:absolute;top:-2px;left:0;width:100%;pointer-events:none;opacity:0;height:28px">
+<div id="tzHandle1T" class="tz-handle" style="position:absolute;top:-4px;left:40%;transform:translateX(-50%);cursor:ew-resize"><div style="width:4px;height:32px;background:var(--tp);border-radius:2px;box-shadow:0 0 6px rgba(0,0,0,.5)"></div></div>
+<div id="tzHandle2T" class="tz-handle" style="position:absolute;top:-4px;left:80%;transform:translateX(-50%);cursor:ew-resize"><div style="width:4px;height:32px;background:var(--tp);border-radius:2px;box-shadow:0 0 6px rgba(0,0,0,.5)"></div></div>
+</div>
+<div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--td);font-family:'JetBrains Mono',monospace;margin-bottom:12px">
+<span>0%</span><div style="flex:4;text-align:center"><span style="color:var(--gs)">Dismiss</span></div>
+<input class="fi" id="tzInput1T" style="width:42px;padding:2px 6px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gc);font-weight:600" value="40" onchange="var s=document.getElementById('tzSlider1T');if(s){s.value=this.value;updateThresholdsT()}">
+<div style="flex:4;text-align:center"><span style="color:var(--gc)">Review</span></div>
+<input class="fi" id="tzInput2T" style="width:42px;padding:2px 6px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gd);font-weight:600" value="80" onchange="var s=document.getElementById('tzSlider2T');if(s){s.value=this.value;updateThresholdsT()}">
+<div style="flex:2;text-align:center"><span style="color:var(--gd)">Alert</span></div><span>100%</span>
+</div>
+<div style="display:flex;gap:8px;font-size:11px">
+<div style="flex:1;background:var(--sf);border-radius:6px;padding:8px 10px"><span style="color:var(--gs);font-weight:500" id="tzDesc1T">Dismiss (&lt;40%)</span><br><span style="color:var(--td);font-size:10px">Auto-clear, no human review</span></div>
+<div style="flex:1;background:var(--sf);border-radius:6px;padding:8px 10px"><span style="color:var(--gc);font-weight:500" id="tzDesc2T">Review (40&ndash;80%)</span><br><span style="color:var(--td);font-size:10px">Routed to analyst queue</span></div>
+<div style="flex:1;background:var(--sf);border-radius:6px;padding:8px 10px"><span style="color:var(--gd);font-weight:500" id="tzDesc3T">Alert (&gt;80%)</span><br><span style="color:var(--td);font-size:10px">Auto-flagged match</span></div>
+</div></div>
+<div class="cd" style="margin-top:16px;opacity:0.5;pointer-events:none"><div class="cd-t"><i class="fi-info"></i> Transposition Rules <span style='font-size:10px;color:var(--td);font-weight:400;margin-left:6px;text-transform:uppercase;letter-spacing:.04em'>Coming Soon</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<span class="tg tg-n">DOB DD/MM Swap</span>
+<span class="tg tg-n">DOB &plusmn;2 Days</span>
+<span class="tg tg-n">Name First/Last Swap</span>
+<span class="tg tg-n">Initial Matching</span>
+<span class="tg tg-n">Address Abbreviations</span>
+<span class="tg tg-n">Year Transposition OFF</span>
+<span class="tg tg-n">Common Stop Words OFF</span>
+</div>
+</div>
+<div class="br"><button class="btn btn-g" onclick="go(2)"><i class="fi-arrow_back"></i> Back</button><button class="btn btn-p" onclick="go(4)">Next: Review <i class="fi-arrow_forward"></i></button></div>
+</template>
+
+<template id="refStep3">
+<div class="cd" style="padding:12px 16px;cursor:pointer" onclick="var b=this.nextElementSibling;b.style.display=b.style.display==='none'?'block':'none'">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<span style="font-size:13px;font-weight:600;color:var(--ts);display:flex;align-items:center;gap:6px"><i class="fi-mode_heat" style="color:var(--tl)"></i> Expressions <span class="tg tg-b" style="margin-left:4px">MFE</span></span>
+<div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--td)">Filter operations</span><span style="color:var(--td);font-size:10px">&#9660;</span></div>
+</div>
+</div>
+<div style="display:none">
+<div class="cd" style="border-top:none;margin-top:-16px;padding-top:0;text-align:center;padding:24px">
+<i class="fi-warning" style="font-size:32px;color:var(--td);display:block;margin-bottom:8px"></i>
+<div style="font-size:14px;font-weight:600;color:var(--ts);margin-bottom:4px">Component Not Available</div>
+<div style="font-size:12px;color:var(--td)">Expression Service MFE is not loaded. Error 404.</div>
+<div style="font-size:10px;color:var(--td);margin-top:8px;font-family:'JetBrains Mono',monospace">https://iris.fico.com/components/expressions-mfe</div>
+</div>
+</div>
+<div class="cd">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+<span class="cd-t" style="margin-bottom:0"><i class="fi-tune"></i> Logic</span>
+<button class="btn-add" onclick="alert('Add condition')">+ Add Condition</button>
+</div>
+<div style="background:var(--sf);border:1px solid var(--sk);border-radius:6px;padding:8px 12px;margin-bottom:12px;display:flex;align-items:center;gap:8px">
+<i class="fi-info" style="color:var(--tl);flex-shrink:0"></i>
+<span style="font-size:11px;color:var(--td)">Conditions use <strong style="color:var(--tl)">AND</strong>, <strong style="color:var(--tl)">OR</strong>, <strong style="color:var(--tl)">IN</strong>, and <strong style="color:var(--tl)">NOT IN</strong> operators. Check "Ignore if missing" to skip when field has no value.</span>
+</div>
+<div style="margin-bottom:12px"><input class="fi" placeholder="Search fields..." style="max-width:260px;font-size:12px;padding:6px 10px"></div>
+<div class="logic-bracket">
+<div class="cond-group open">
+<div class="cond-group-hdr" onclick="this.parentElement.classList.toggle('open')"><span class="cond-arrow">&#9656;</span> Customer Profile <span style="font-weight:400;color:var(--td);font-size:11px;margin-left:4px">(3 fields)</span></div>
+<div class="cond-group-body">
+<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(94,112,122,.15)">
+<select class="fs" style="flex:2"><option selected>Credit Score</option></select>
+<select class="fs" style="flex:1"><option selected>AND</option><option>OR</option><option>IN</option><option>NOT IN</option></select>
+<label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--ts);white-space:nowrap"><input type="checkbox" class="cb" style="width:14px;height:14px"> Ignore if missing</label>
+<button class="btn-rm">&#215;</button>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(94,112,122,.15)">
+<select class="fs" style="flex:2"><option>Credit Score</option><option selected>Customer Segment</option><option>Branch Code</option></select>
+<select class="fs" style="flex:1"><option>AND</option><option>OR</option><option selected>IN</option><option>NOT IN</option></select>
+<label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--ts);white-space:nowrap"><input type="checkbox" class="cb" style="width:14px;height:14px"> Ignore if missing</label>
+<button class="btn-rm">&#215;</button>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(94,112,122,.15)">
+<select class="fs" style="flex:2"><option>Credit Score</option><option>Customer Segment</option><option selected>Branch Code</option></select>
+<select class="fs" style="flex:1"><option selected>AND</option><option>OR</option><option>IN</option><option>NOT IN</option></select>
+<label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--ts);white-space:nowrap"><input type="checkbox" class="cb" style="width:14px;height:14px" checked> Ignore if missing</label>
+<button class="btn-rm">&#215;</button>
+</div>
+</div>
+</div>
+<div class="cond-group open">
+<div class="cond-group-hdr" onclick="this.parentElement.classList.toggle('open')"><span class="cond-arrow">&#9656;</span> Account Details <span style="font-weight:400;color:var(--td);font-size:11px;margin-left:4px">(4 fields)</span></div>
+<div class="cond-group-body">
+<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(94,112,122,.15)">
+<select class="fs" style="flex:2"><option selected>Account Type</option><option>Terms</option><option>NSF Frequency</option><option>Avg Daily Balance</option></select>
+<select class="fs" style="flex:1"><option selected>AND</option><option>OR</option><option>IN</option><option>NOT IN</option></select>
+<label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--ts);white-space:nowrap"><input type="checkbox" class="cb" style="width:14px;height:14px" checked> Ignore if missing</label>
+<button class="btn-rm">&#215;</button>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(94,112,122,.15)">
+<select class="fs" style="flex:2"><option>Account Type</option><option selected>Terms</option><option>NSF Frequency</option><option>Avg Daily Balance</option></select>
+<select class="fs" style="flex:1"><option selected>AND</option><option>OR</option><option>IN</option><option>NOT IN</option></select>
+<label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--ts);white-space:nowrap"><input type="checkbox" class="cb" style="width:14px;height:14px"> Ignore if missing</label>
+<button class="btn-rm">&#215;</button>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(94,112,122,.15)">
+<select class="fs" style="flex:2"><option>Account Type</option><option>Terms</option><option selected>NSF Frequency</option><option>Avg Daily Balance</option></select>
+<select class="fs" style="flex:1"><option selected>AND</option><option>OR</option><option>IN</option><option>NOT IN</option></select>
+<label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--ts);white-space:nowrap"><input type="checkbox" class="cb" style="width:14px;height:14px" checked> Ignore if missing</label>
+<button class="btn-rm">&#215;</button>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:6px 0">
+<select class="fs" style="flex:2"><option>Account Type</option><option>Terms</option><option>NSF Frequency</option><option selected>Avg Daily Balance</option></select>
+<select class="fs" style="flex:1"><option selected>AND</option><option>OR</option><option>IN</option><option>NOT IN</option></select>
+<label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--ts);white-space:nowrap"><input type="checkbox" class="cb" style="width:14px;height:14px"> Ignore if missing</label>
+<button class="btn-rm">&#215;</button>
+</div>
+</div>
+</div>
+</div>
+<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--sk)"><button class="btn-add">+ Add Condition</button></div>
+</div>
+<div class="cd">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+<span class="cd-t" style="margin-bottom:0"><i class="fi-dataset"></i> Output Mapping</span>
+<button class="btn-add">+ Add Output</button>
+</div>
+<div style="background:var(--sf);border:1px solid var(--sk);border-radius:6px;padding:8px 12px;margin-bottom:12px;display:flex;align-items:center;gap:8px">
+<i class="fi-info" style="color:var(--tl);flex-shrink:0"></i>
+<span style="font-size:11px;color:var(--td)">When input conditions are met, these output values are returned.</span>
+</div>
+<table class="dt"><thead><tr><th>Output Field</th><th>Source Column</th><th>Default Value</th><th>Type</th><th style="width:28px"></th></tr></thead>
+<tbody>
+<tr style="background:var(--sfh)"><td><strong style="color:var(--tl)">Interest Rate</strong> <span class="tg tg-b" style="font-size:9px;margin-left:4px">Primary</span></td><td><select class="fs" style="width:160px"><option selected>base_rate</option><option>adjusted_rate</option></select></td><td><input class="fi" style="width:80px" value="5.25"></td><td><span class="tg tg-p">Number</span></td><td><button class="btn-rm">&#215;</button></td></tr>
+<tr><td><strong>Rate Adjustment</strong></td><td><select class="fs" style="width:160px"><option selected>rate_adjustment</option></select></td><td><input class="fi" style="width:80px" value="0.00"></td><td><span class="tg tg-p">Number</span></td><td><button class="btn-rm">&#215;</button></td></tr>
+<tr><td><strong>Max LTV</strong></td><td><select class="fs" style="width:160px"><option selected>max_ltv</option></select></td><td><input class="fi" style="width:80px" value="80"></td><td><span class="tg tg-p">Number</span></td><td><button class="btn-rm">&#215;</button></td></tr>
+<tr><td><strong>Pricing Tier</strong></td><td><select class="fs" style="width:160px"><option selected>pricing_tier</option></select></td><td><input class="fi" style="width:80px" value="Standard"></td><td><span class="tg tg-g">Enum</span></td><td><button class="btn-rm">&#215;</button></td></tr>
+<tr style="border-bottom:none"><td><strong>Approval Flag</strong></td><td><select class="fs" style="width:160px"><option selected>auto_approve</option></select></td><td><input class="fi" style="width:80px" value="true"></td><td><span class="tg tg-b">Boolean</span></td><td><button class="btn-rm">&#215;</button></td></tr>
+</tbody></table>
+</div>
+<div class="br"><button class="btn btn-g" onclick="go(2)"><i class="fi-arrow_back"></i> Back</button><button class="btn btn-p" onclick="go(4)">Next: Review <i class="fi-arrow_forward"></i></button></div>
+</template>
+
+<template id="fraudStep2">
+<div class="cd"><div class="cd-t"><i class="fi-dataset"></i> BTS Field Mapping</div>
+<div style="font-size:12px;color:var(--ts);margin-bottom:16px">Map incoming application fields (Business Term Set) to Fraud Watchlist columns</div>
+<div style="display:flex;padding:8px 0;border-bottom:2px solid var(--sk);margin-bottom:4px">
+<div style="flex:1;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;letter-spacing:.06em">BTS Term (Incoming)</div>
+<div style="width:40px"></div>
+<div style="flex:1;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;letter-spacing:.06em">Watchlist Field</div>
+<div style="width:80px;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;text-align:center;letter-spacing:.06em">Required</div>
+<div style="width:60px;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;text-align:center;letter-spacing:.06em">Type</div>
+</div>
+<div class="mr"><div class="mr-f">First Name</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>given_name</option><option>full_name</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb" checked></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Last Name</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>surname</option><option>full_name</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb" checked></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Date of Birth</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>date_of_birth</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-p">Date</span></div></div>
+<div class="mr"><div class="mr-f">Address Line 1</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>address</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Country</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>country</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-g">Enum</span></div></div>
+<div class="mr"><div class="mr-f">ID Card</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>id_number</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Phone</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>phone</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Email</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>email</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr" style="border:none"><div class="mr-f">Nationality</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>nationality</option><option>country</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-g">Enum</span></div></div>
+</div>
+<div class="br"><button class="btn btn-g" onclick="go(1)"><i class="fi-arrow_back"></i> Back</button><button class="btn btn-p" onclick="go(3)">Next: Matching Rules <i class="fi-arrow_forward"></i></button></div>
+</template>
+
+<template id="refStep2">
+<div class="cd"><div class="cd-t"><i class="fi-dataset"></i> BTS Field Mapping</div>
+<div style="font-size:12px;color:var(--ts);margin-bottom:16px">Map incoming application fields (Business Term Set) to Reference File columns</div>
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+<div style="position:relative;flex:1;max-width:320px">
+<i class="fi-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--td)"></i>
+<input class="fi" id="refBtsSearch" placeholder="Search BTS terms..." oninput="filterRefBts(this.value)" style="padding-left:32px;font-size:12px">
+</div>
+<div style="display:flex;gap:4px">
+<button class="btn btn-g refBtsFilter on" onclick="filterRefBtsType(this,'all')" style="padding:4px 10px;font-size:11px;border-radius:999px">All</button>
+<button class="btn btn-g refBtsFilter" onclick="filterRefBtsType(this,'text')" style="padding:4px 10px;font-size:11px;border-radius:999px">Text</button>
+<button class="btn btn-g refBtsFilter" onclick="filterRefBtsType(this,'number')" style="padding:4px 10px;font-size:11px;border-radius:999px">Number</button>
+<button class="btn btn-g refBtsFilter" onclick="filterRefBtsType(this,'enum')" style="padding:4px 10px;font-size:11px;border-radius:999px">Enum</button>
+</div>
+</div>
+<div style="display:flex;padding:8px 0;border-bottom:2px solid var(--sk);margin-bottom:4px">
+<div style="flex:1;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;letter-spacing:.06em">BTS Term (Incoming)</div>
+<div style="width:40px"></div>
+<div style="flex:1;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;letter-spacing:.06em">Reference Field</div>
+<div style="width:80px;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;text-align:center;letter-spacing:.06em">Required</div>
+<div style="width:60px;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;text-align:center;letter-spacing:.06em">Type</div>
+</div>
+<div class="mr" data-bts-name="credit score" data-bts-type="number"><div class="mr-f">Credit Score</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>credit_score</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb" checked></div><div style="width:60px;text-align:center"><span class="tg tg-p">Number</span></div></div>
+<div class="mr" data-bts-name="bankruptcy score" data-bts-type="number"><div class="mr-f">Bankruptcy Score</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>bankruptcy_score</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-p">Number</span></div></div>
+<div class="mr" data-bts-name="customer segment" data-bts-type="enum"><div class="mr-f">Customer Segment</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>customer_segment</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb" checked></div><div style="width:60px;text-align:center"><span class="tg tg-g">Enum</span></div></div>
+<div class="mr" data-bts-name="branch code" data-bts-type="text"><div class="mr-f">Branch Code</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>branch_code</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr" data-bts-name="terms" data-bts-type="text"><div class="mr-f">Terms</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>loan_terms</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr" data-bts-name="account type" data-bts-type="enum"><div class="mr-f">Account Type</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>account_type</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb" checked></div><div style="width:60px;text-align:center"><span class="tg tg-g">Enum</span></div></div>
+<div class="mr" data-bts-name="nsf frequency" data-bts-type="number"><div class="mr-f">NSF Frequency</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>nsf_frequency</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-p">Number</span></div></div>
+<div class="mr" data-bts-name="average daily balance" data-bts-type="number" style="border:none"><div class="mr-f">Average Daily Balance</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>avg_daily_balance</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-p">Number</span></div></div>
+</div>
+<div class="br"><button class="btn btn-g" onclick="go(1)"><i class="fi-arrow_back"></i> Back</button><button class="btn btn-p" onclick="go(3)">Next: Conditions & Output <i class="fi-arrow_forward"></i></button></div>
+</template>
+
+<template id="kycStep2">
+<div class="cd"><div class="cd-t"><i class="fi-dataset"></i> BTS Field Mapping</div>
+<div style="font-size:12px;color:var(--ts);margin-bottom:16px">Map incoming customer fields (Business Term Set) to KYC Watchlist columns</div>
+<div style="display:flex;padding:8px 0;border-bottom:2px solid var(--sk);margin-bottom:4px">
+<div style="flex:1;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;letter-spacing:.06em">BTS Term (Incoming)</div>
+<div style="width:40px"></div>
+<div style="flex:1;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;letter-spacing:.06em">Watchlist Field</div>
+<div style="width:80px;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;text-align:center;letter-spacing:.06em">Required</div>
+<div style="width:60px;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;text-align:center;letter-spacing:.06em">Type</div>
+</div>
+<div class="mr"><div class="mr-f">Passport / ID</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>passport_number</option><option>id_number</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb" checked></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Surname</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>surname</option><option>full_name</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb" checked></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">First Name</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>given_name</option><option>full_name</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb" checked></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Birthdate</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>date_of_birth</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-p">Date</span></div></div>
+<div class="mr"><div class="mr-f">Birthplace</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>place_of_birth</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Nationality</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>nationality</option><option>country</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-g">Enum</span></div></div>
+<div class="mr"><div class="mr-f">City</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>city</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr" style="border:none"><div class="mr-f">Street</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>street_address</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+</div>
+<div class="br"><button class="btn btn-g" onclick="go(1)"><i class="fi-arrow_back"></i> Back</button><button class="btn btn-p" onclick="go(3)">Next: Matching Rules <i class="fi-arrow_forward"></i></button></div>
+</template>
+
+<template id="kycStep3">
+PLACEHOLDER_KYC_STEP3
+</template>
+
+</body>
+</html>

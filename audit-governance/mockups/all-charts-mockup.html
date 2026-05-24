@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chart Mockups — All 4 Options</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0b1520; color: #e2e8f0; font-family: Inter, sans-serif; padding: 20px; }
+  h1 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .sub { font-size: 12px; color: #64748b; margin-bottom: 20px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .card { background: #151f2e; border: 1px solid #1e2d40; border-radius: 10px; padding: 18px; }
+  .card-label { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #64748b; margin-bottom: 4px; }
+  .card-title { font-size: 13px; font-weight: 600; color: #e2e8f0; margin-bottom: 4px; }
+  .card-desc  { font-size: 11px; color: #64748b; margin-bottom: 14px; line-height: 1.5; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .leg { display: flex; align-items: center; gap: 4px; font-size: 10px; color: #94a3b8; }
+  .leg-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<h1>Insights Chart — 4 Mockup Options</h1>
+<p class="sub">All using real 639-event audit data · Click to drill down where applicable</p>
+
+<div class="grid">
+
+  <!-- A: Event Type first -->
+  <div class="card">
+    <div class="card-label">Option A</div>
+    <div class="card-title">Event Type → Actor</div>
+    <div class="card-desc">37 event-type blocks sized by frequency. Color = dominant channel. Click any block to see which actors triggered it.</div>
+    <div class="legend">
+      <div class="leg"><div class="leg-dot" style="background:#2EC4BB"></div>UI</div>
+      <div class="leg"><div class="leg-dot" style="background:#F4956A"></div>System</div>
+      <div class="leg"><div class="leg-dot" style="background:#3b82f6"></div>API</div>
+    </div>
+    <div id="chartA" style="height:360px"></div>
+  </div>
+
+  <!-- B: Operation buckets -->
+  <div class="card">
+    <div class="card-label">Option B</div>
+    <div class="card-title">Operation → Event Type → Actor</div>
+    <div class="card-desc">8 operation buckets (Read, Create, Publish…). Risk-first view — auditor sees Delete/Archive exposure immediately. Drill down to event type then actor.</div>
+    <div class="legend">
+      <div class="leg"><div class="leg-dot" style="background:#2EC4BB"></div>Read</div>
+      <div class="leg"><div class="leg-dot" style="background:#3b82f6"></div>Create</div>
+      <div class="leg"><div class="leg-dot" style="background:#a78bfa"></div>Publish</div>
+      <div class="leg"><div class="leg-dot" style="background:#f87171"></div>Delete</div>
+      <div class="leg"><div class="leg-dot" style="background:#F4956A"></div>Archive</div>
+      <div class="leg"><div class="leg-dot" style="background:#475569"></div>Failed</div>
+    </div>
+    <div id="chartB" style="height:360px"></div>
+  </div>
+
+  <!-- C: Sunburst -->
+  <div class="card">
+    <div class="card-label">Option C</div>
+    <div class="card-title">Sunburst — Channel › Event Type › Actor</div>
+    <div class="card-desc">All 3 levels visible at once. No drilling needed. Inner ring = Channel, middle = Event Type, outer = Actor. Hover for details.</div>
+    <div class="legend">
+      <div class="leg"><div class="leg-dot" style="background:#F4956A"></div>System</div>
+      <div class="leg"><div class="leg-dot" style="background:#2EC4BB"></div>UI</div>
+      <div class="leg"><div class="leg-dot" style="background:#3b82f6"></div>API</div>
+      <div class="leg"><div class="leg-dot" style="background:#a78bfa"></div>Load Test</div>
+    </div>
+    <div id="chartC" style="height:360px"></div>
+  </div>
+
+  <!-- D: Actor first -->
+  <div class="card">
+    <div class="card-label">Option D</div>
+    <div class="card-title">Actor → Event Type → Operation</div>
+    <div class="card-desc">Top 12 actors sized by total events. Auditor immediately sees who the power users are. Drill in to see what they did and which operations.</div>
+    <div class="legend">
+      <div class="leg"><div class="leg-dot" style="background:#2EC4BB"></div>Read</div>
+      <div class="leg"><div class="leg-dot" style="background:#3b82f6"></div>Create</div>
+      <div class="leg"><div class="leg-dot" style="background:#f87171"></div>Delete</div>
+      <div class="leg"><div class="leg-dot" style="background:#475569"></div>Failed</div>
+    </div>
+    <div id="chartD" style="height:360px"></div>
+  </div>
+
+</div>
+
+<script>
+fetch('chart_data.json').then(r=>r.json()).then(function(ALL) {
+
+  const SPLIT = '#1a2a3a';
+  const BORDER = '#0b1520';
+
+  const tmBase = {
+    width:'100%', height:'100%',
+    roam: false,
+    leafDepth: 1,
+    drillDownIcon: '▶',
+    breadcrumb: {
+      show: true, bottom: 2,
+      itemStyle: { color:'#1e2d40', borderColor:'#2a3f55',
+                   textStyle:{ color:'#94a3b8', fontSize:10 } }
+    },
+    label: { show:true, formatter:'{b}\n{c}', fontSize:10, color:'#fff', overflow:'truncate' },
+    upperLabel: { show:true, height:22, fontSize:10, color:'#fff', backgroundColor:'rgba(0,0,0,0.4)' },
+    itemStyle: { borderColor: BORDER, borderWidth:2, gapWidth:2 },
+    levels: [
+      { itemStyle:{ borderWidth:3, borderColor: BORDER, gapWidth:3 } },
+      { colorSaturation:[0.4,0.8], itemStyle:{ borderWidth:2, gapWidth:2 } },
+      { colorSaturation:[0.3,0.6], itemStyle:{ borderWidth:1, gapWidth:1 } }
+    ]
+  };
+
+  function tooltip(p) {
+    const chain = p.treePathInfo ? p.treePathInfo.map(n=>n.name).slice(1).join(' › ') : p.name;
+    return '<b>' + (chain||p.name) + '</b><br>' + p.value + ' events';
+  }
+
+  // ── A ────────────────────────────────────────────────────
+  echarts.init(document.getElementById('chartA')).setOption({
+    backgroundColor:'transparent',
+    tooltip:{ formatter: tooltip },
+    series:[{ ...tmBase, type:'treemap', data: ALL.A }]
+  });
+
+  // ── B ────────────────────────────────────────────────────
+  echarts.init(document.getElementById('chartB')).setOption({
+    backgroundColor:'transparent',
+    tooltip:{ formatter: tooltip },
+    series:[{ ...tmBase, type:'treemap', data: ALL.B }]
+  });
+
+  // ── C — Sunburst ─────────────────────────────────────────
+  echarts.init(document.getElementById('chartC')).setOption({
+    backgroundColor:'transparent',
+    tooltip:{
+      trigger:'item',
+      formatter: p => {
+        const chain = p.treePathInfo ? p.treePathInfo.map(n=>n.name).slice(1).join(' › ') : p.name;
+        return '<b>'+(chain||p.name)+'</b><br>'+p.value+' events';
+      }
+    },
+    series:[{
+      type:'sunburst',
+      data: ALL.C,
+      radius:['15%','92%'],
+      sort: undefined,
+      emphasis:{ focus:'ancestor' },
+      label:{ show:true, fontSize:9, color:'#fff', overflow:'truncate', rotate:'radial' },
+      itemStyle:{ borderColor: BORDER, borderWidth:1 },
+      levels:[
+        {},
+        { r0:'15%', r:'40%', label:{ align:'right', fontSize:11, fontWeight:600 },
+          itemStyle:{ borderWidth:2 } },
+        { r0:'40%', r:'70%', label:{ align:'right', fontSize:9 } },
+        { r0:'70%', r:'92%', label:{ position:'outside', fontSize:8, silent:true },
+          itemStyle:{ opacity:.75 } }
+      ]
+    }]
+  });
+
+  // ── D ────────────────────────────────────────────────────
+  echarts.init(document.getElementById('chartD')).setOption({
+    backgroundColor:'transparent',
+    tooltip:{ formatter: tooltip },
+    series:[{ ...tmBase, type:'treemap', data: ALL.D }]
+  });
+
+  window.addEventListener('resize', () => {
+    ['chartA','chartB','chartC','chartD'].forEach(id => {
+      const i = echarts.getInstanceByDom(document.getElementById(id));
+      if(i) i.resize();
+    });
+  });
+});
+</script>
+</body>
+</html>

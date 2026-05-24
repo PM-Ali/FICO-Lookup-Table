@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SLA Tab — Options</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--sf-primary:#101b22;--sf-container:#16252f;--sf-raised:#1c2e3d;--tx-primary:#fbfbfb;--tx-secondary:#d0d6da;--tx-disabled:#5e707a;--tx-link:#79a7ff;--sk-primary:#5e707a;--fl-success:#66e5c5;--fl-info:#b5acff;--fl-danger:#ffa5a9;--fl-caution:#ffde33}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf-primary);color:var(--tx-primary);font-family:'Inter',sans-serif;padding:40px}
+h1{font-size:18px;font-weight:600;margin-bottom:6px}
+.sub{font-size:12px;color:var(--tx-secondary);margin-bottom:32px}
+.options{display:flex;flex-direction:column;gap:36px}
+.card{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:12px;padding:24px;position:relative}
+.tag{position:absolute;top:12px;right:16px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--fl-info);background:rgba(181,172,255,.1);padding:3px 8px;border-radius:4px}
+.card-title{font-size:15px;font-weight:600;margin-bottom:4px}
+.card-desc{font-size:12px;color:var(--tx-secondary);margin-bottom:16px;line-height:1.5}
+.mock{background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:8px;padding:20px;overflow:hidden}
+
+/* Shared */
+.comp-label{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--tx-secondary);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.comp-dot{width:6px;height:6px;border-radius:2px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+
+/* Option A: Latency cards */
+.lat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.lat-card{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;padding:14px;text-align:center}
+.lat-val{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700}
+.lat-label{font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-secondary);margin-top:3px}
+
+/* Option B: Gauge */
+.gauge-row{display:flex;align-items:center;gap:20px;margin-bottom:16px}
+.gauge-wrap{width:120px;height:70px;position:relative;overflow:hidden}
+.gauge-bg{width:120px;height:60px;border-radius:60px 60px 0 0;background:var(--sk-primary);position:absolute;bottom:0}
+.gauge-fill{width:120px;height:60px;border-radius:60px 60px 0 0;position:absolute;bottom:0;transform-origin:bottom center;clip-path:polygon(0 100%,0 0,100% 0,100% 100%)}
+.gauge-mask{width:90px;height:45px;border-radius:45px 45px 0 0;background:var(--sf-raised);position:absolute;bottom:0;left:15px}
+.gauge-val{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700}
+.gauge-target{font-size:10px;color:var(--tx-disabled);margin-top:4px}
+.gauge-info{display:flex;flex-direction:column;gap:4px}
+.gauge-info-item{font-size:12px;color:var(--tx-secondary)}
+.gauge-info-item strong{color:var(--tx-primary)}
+
+/* Option C: Scorecard */
+.scorecard{width:100%}
+.scorecard table{width:100%;border-collapse:collapse;font-size:12px}
+.scorecard th{text-align:left;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-secondary);padding:8px 12px;border-bottom:1px solid var(--sk-primary)}
+.scorecard td{padding:10px 12px;border-bottom:1px solid var(--sk-primary);font-family:'JetBrains Mono',monospace;font-size:12px}
+.scorecard .metric-name{font-family:'Inter',sans-serif;font-weight:500;color:var(--tx-primary)}
+.pass{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.pass-yes{background:rgba(102,229,197,.12);color:var(--fl-success)}
+.pass-no{background:rgba(255,165,169,.12);color:var(--fl-danger)}
+.pass-warn{background:rgba(255,222,51,.12);color:var(--fl-caution)}
+</style>
+</head>
+<body>
+<h1>SLA Tab — Display Options</h1>
+<div class="sub">Each option shows data per composition (matching your "two documents" preference)</div>
+
+<div class="options">
+
+  <!-- Option A -->
+  <div class="card">
+    <span class="tag">Option A</span>
+    <div class="card-title">Latency Cards Only</div>
+    <div class="card-desc">p50, p95, p99 per composition as simple stat cards. Quick to scan, minimal. Success rate shown as a card too.</div>
+    <div class="mock">
+      <div class="two-col">
+        <div>
+          <div class="comp-label"><span class="comp-dot" style="background:#0a6de6"></span>FeaturePerfEP (Dev 0002)</div>
+          <div class="lat-grid">
+            <div class="lat-card"><div class="lat-val" style="color:var(--fl-success)">99.7%</div><div class="lat-label">Success</div></div>
+            <div class="lat-card"><div class="lat-val" style="color:var(--tx-link)">42ms</div><div class="lat-label">p50</div></div>
+            <div class="lat-card"><div class="lat-val" style="color:var(--fl-caution)">128ms</div><div class="lat-label">p95</div></div>
+          </div>
+          <div class="lat-grid" style="grid-template-columns:repeat(2,1fr)">
+            <div class="lat-card"><div class="lat-val" style="color:var(--fl-danger)">187ms</div><div class="lat-label">p99</div></div>
+            <div class="lat-card"><div class="lat-val" style="color:var(--fl-info)">16.4</div><div class="lat-label">Peak TPS</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="comp-label"><span class="comp-dot" style="background:var(--fl-success)"></span>BankH (Perf 0003)</div>
+          <div class="lat-grid">
+            <div class="lat-card"><div class="lat-val" style="color:var(--fl-success)">99.9%</div><div class="lat-label">Success</div></div>
+            <div class="lat-card"><div class="lat-val" style="color:var(--tx-link)">35ms</div><div class="lat-label">p50</div></div>
+            <div class="lat-card"><div class="lat-val" style="color:var(--fl-caution)">95ms</div><div class="lat-label">p95</div></div>
+          </div>
+          <div class="lat-grid" style="grid-template-columns:repeat(2,1fr)">
+            <div class="lat-card"><div class="lat-val" style="color:var(--fl-danger)">142ms</div><div class="lat-label">p99</div></div>
+            <div class="lat-card"><div class="lat-val" style="color:var(--fl-info)">22.1</div><div class="lat-label">Peak TPS</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Option B -->
+  <div class="card">
+    <span class="tag">Option B</span>
+    <div class="card-title">Latency Cards + Success Gauge</div>
+    <div class="card-desc">Same latency cards but with a visual semicircle gauge showing success rate vs the 99.5% SLA target. Red/green makes pass/fail obvious.</div>
+    <div class="mock">
+      <div class="two-col">
+        <div>
+          <div class="comp-label"><span class="comp-dot" style="background:#0a6de6"></span>FeaturePerfEP (Dev 0002)</div>
+          <div class="gauge-row">
+            <div class="gauge-wrap">
+              <div class="gauge-bg"></div>
+              <div class="gauge-fill" style="background:var(--fl-success);clip-path:polygon(0 100%,0 2%,99% 2%,99% 100%)"></div>
+              <div class="gauge-mask"></div>
+              <div class="gauge-val" style="color:var(--fl-success)">99.7%</div>
+            </div>
+            <div class="gauge-info">
+              <div class="gauge-info-item"><strong>Target:</strong> ≥ 99.5%</div>
+              <div class="gauge-info-item" style="color:var(--fl-success)">✓ Passing</div>
+              <div class="gauge-info-item"><strong>p50:</strong> 42ms · <strong>p99:</strong> 187ms</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="comp-label"><span class="comp-dot" style="background:var(--fl-success)"></span>BankH (Perf 0003)</div>
+          <div class="gauge-row">
+            <div class="gauge-wrap">
+              <div class="gauge-bg"></div>
+              <div class="gauge-fill" style="background:var(--fl-success);clip-path:polygon(0 100%,0 1%,100% 1%,100% 100%)"></div>
+              <div class="gauge-mask"></div>
+              <div class="gauge-val" style="color:var(--fl-success)">99.9%</div>
+            </div>
+            <div class="gauge-info">
+              <div class="gauge-info-item"><strong>Target:</strong> ≥ 99.5%</div>
+              <div class="gauge-info-item" style="color:var(--fl-success)">✓ Passing</div>
+              <div class="gauge-info-item"><strong>p50:</strong> 35ms · <strong>p99:</strong> 142ms</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Option C -->
+  <div class="card">
+    <span class="tag">Option C</span>
+    <div class="card-title">Full SLA Scorecard</div>
+    <div class="card-desc">Table format with metrics as rows, threshold targets, actual values, and pass/fail/warning status. Most informational but denser.</div>
+    <div class="mock">
+      <div class="two-col">
+        <div>
+          <div class="comp-label"><span class="comp-dot" style="background:#0a6de6"></span>FeaturePerfEP (Dev 0002)</div>
+          <div class="scorecard">
+            <table>
+              <thead><tr><th>Metric</th><th>Actual</th><th>Target</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td class="metric-name">Success Rate</td><td>99.7%</td><td>≥ 99.5%</td><td><span class="pass pass-yes">Pass</span></td></tr>
+                <tr><td class="metric-name">p50 Latency</td><td>42ms</td><td>≤ 100ms</td><td><span class="pass pass-yes">Pass</span></td></tr>
+                <tr><td class="metric-name">p95 Latency</td><td>128ms</td><td>≤ 200ms</td><td><span class="pass pass-yes">Pass</span></td></tr>
+                <tr><td class="metric-name">p99 Latency</td><td>187ms</td><td>≤ 500ms</td><td><span class="pass pass-yes">Pass</span></td></tr>
+                <tr><td class="metric-name">Peak TPS</td><td>16.4</td><td>—</td><td><span class="pass pass-warn">Info</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="comp-label"><span class="comp-dot" style="background:var(--fl-success)"></span>BankH (Perf 0003)</div>
+          <div class="scorecard">
+            <table>
+              <thead><tr><th>Metric</th><th>Actual</th><th>Target</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td class="metric-name">Success Rate</td><td>99.9%</td><td>≥ 99.5%</td><td><span class="pass pass-yes">Pass</span></td></tr>
+                <tr><td class="metric-name">p50 Latency</td><td>35ms</td><td>≤ 100ms</td><td><span class="pass pass-yes">Pass</span></td></tr>
+                <tr><td class="metric-name">p95 Latency</td><td>95ms</td><td>≤ 200ms</td><td><span class="pass pass-yes">Pass</span></td></tr>
+                <tr><td class="metric-name">p99 Latency</td><td>142ms</td><td>≤ 500ms</td><td><span class="pass pass-yes">Pass</span></td></tr>
+                <tr><td class="metric-name">Peak TPS</td><td>22.1</td><td>—</td><td><span class="pass pass-warn">Info</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

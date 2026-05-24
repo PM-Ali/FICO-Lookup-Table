@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overview Chart Options</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--sf-primary:#101b22;--sf-container:#16252f;--sf-raised:#1c2e3d;--sf-hover:#1a3a5c;--tx-primary:#fbfbfb;--tx-secondary:#d0d6da;--tx-disabled:#5e707a;--tx-link:#79a7ff;--sk-primary:#5e707a;--fl-success:#66e5c5;--fl-info:#b5acff;--fl-danger:#ffa5a9;--fl-caution:#ffde33}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf-primary);color:var(--tx-primary);font-family:'Inter',sans-serif;padding:40px;min-height:100vh}
+h1{font-size:18px;font-weight:600;margin-bottom:8px}
+.subtitle{font-size:12px;color:var(--tx-secondary);margin-bottom:32px}
+.options{display:flex;flex-direction:column;gap:32px}
+.option-card{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:12px;padding:24px;position:relative}
+.option-label{position:absolute;top:12px;right:16px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--fl-info);background:rgba(181,172,255,.1);padding:3px 8px;border-radius:4px}
+.option-title{font-size:15px;font-weight:600;margin-bottom:4px}
+.option-desc{font-size:12px;color:var(--tx-secondary);margin-bottom:16px}
+.mock-area{background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:8px;padding:20px;overflow:hidden}
+
+/* Bar chart mock */
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:10px}
+.bar{width:100%;border-radius:3px 3px 0 0;background:#0a6de6;transition:height .3s;position:relative}
+.bar.peak{background:var(--fl-success)}
+.bar-label{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx-disabled);white-space:nowrap}
+.bar-val{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx-secondary);white-space:nowrap}
+
+/* Area chart mock */
+.area-chart{height:120px;position:relative;overflow:hidden}
+.area-svg{width:100%;height:100%}
+.area-fill{fill:rgba(10,109,230,.2)}.area-line{fill:none;stroke:#0a6de6;stroke-width:2}
+.area-dot{fill:var(--fl-success);stroke:#fff;stroke-width:1.5}
+
+/* Stat cards mock */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat-card{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;padding:16px;text-align:center}
+.stat-card-val{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;margin-bottom:4px}
+.stat-card-label{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-secondary)}
+.stat-card-sub{font-size:10px;color:var(--tx-disabled);margin-top:3px}
+
+/* Context note */
+.context{margin-top:24px;padding:14px 18px;background:rgba(102,229,197,.06);border:1px solid rgba(102,229,197,.15);border-radius:8px;font-size:12px;color:var(--tx-secondary);line-height:1.6}
+.context strong{color:var(--fl-success)}
+</style>
+</head>
+<body>
+<h1>Overview Tab — Chart Style Options</h1>
+<div class="subtitle">How should we show transaction volume over the selected time range?</div>
+
+<div class="options">
+
+  <!-- Option A: Bar Chart -->
+  <div class="option-card">
+    <span class="option-label">Option A</span>
+    <div class="option-title">Bar Chart (Daily)</div>
+    <div class="option-desc">One bar per day. Easy to spot peaks, gaps, and anomalies. Matches existing detail page style.</div>
+    <div class="mock-area">
+      <div class="bar-chart">
+        <div class="bar" style="height:3%"><span class="bar-label">May 1</span></div>
+        <div class="bar" style="height:85%"><span class="bar-val">1.4M</span></div>
+        <div class="bar" style="height:1%"><span class="bar-label">May 3</span></div>
+        <div class="bar" style="height:5%"></div>
+        <div class="bar peak" style="height:100%"><span class="bar-val">1.6M</span><span class="bar-label">May 5</span></div>
+        <div class="bar" style="height:40%"></div>
+        <div class="bar" style="height:55%"><span class="bar-label">May 7</span></div>
+        <div class="bar" style="height:30%"></div>
+        <div class="bar" style="height:45%"></div>
+        <div class="bar" style="height:60%"></div>
+        <div class="bar" style="height:50%"></div>
+        <div class="bar" style="height:35%"></div>
+        <div class="bar" style="height:70%"><span class="bar-label">Today</span></div>
+        <div class="bar" style="height:20%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Option B: Area Chart -->
+  <div class="option-card">
+    <span class="option-label">Option B</span>
+    <div class="option-title">Area Chart (Continuous)</div>
+    <div class="option-desc">Smooth filled line. Better for showing gradual trends and direction over time. Cleaner look.</div>
+    <div class="mock-area">
+      <div class="area-chart">
+        <svg class="area-svg" viewBox="0 0 400 120" preserveAspectRatio="none">
+          <path class="area-fill" d="M0,110 L30,105 L60,20 L90,108 L120,95 L150,10 L180,50 L210,40 L240,55 L270,35 L300,45 L330,55 L360,25 L400,60 L400,120 L0,120 Z"/>
+          <path class="area-line" d="M0,110 L30,105 L60,20 L90,108 L120,95 L150,10 L180,50 L210,40 L240,55 L270,35 L300,45 L330,55 L360,25 L400,60"/>
+          <circle class="area-dot" cx="150" cy="10" r="4"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Option C: Stat Cards Only -->
+  <div class="option-card">
+    <span class="option-label">Option C</span>
+    <div class="option-title">Stat Cards Only (No Chart)</div>
+    <div class="option-desc">Just the numbers — total, today's count, peak day, average. Clean and scannable. Charts live on detail page only.</div>
+    <div class="mock-area">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-card-val" style="color:var(--fl-success)">2.3M</div>
+          <div class="stat-card-label">Total Tx</div>
+          <div class="stat-card-sub">last 14 days</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-val" style="color:var(--tx-link)">1.2K</div>
+          <div class="stat-card-label">Today</div>
+          <div class="stat-card-sub">since midnight</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-val" style="color:var(--fl-caution)">May 5</div>
+          <div class="stat-card-label">Peak Day</div>
+          <div class="stat-card-sub">1.6M tx</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-val" style="color:var(--fl-info)">164K</div>
+          <div class="stat-card-label">Daily Avg</div>
+          <div class="stat-card-sub">non-zero days</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="context">
+  <strong>Note:</strong> The composition table with sparklines stays regardless of which option you pick. This is about what goes <em>above</em> the table (replacing or supplementing the current stat pills). Charts with full detail (latency, monthly breakdown) live on the <strong>detail page</strong> when you click a composition.
+</div>
+
+</body>
+</html>

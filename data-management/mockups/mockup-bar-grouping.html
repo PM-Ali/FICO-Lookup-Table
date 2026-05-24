@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bar Grouping Options</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--sf-primary:#101b22;--sf-container:#16252f;--sf-raised:#1c2e3d;--tx-primary:#fbfbfb;--tx-secondary:#d0d6da;--tx-disabled:#5e707a;--tx-link:#79a7ff;--sk-primary:#5e707a;--fl-success:#66e5c5;--fl-info:#b5acff;--fl-danger:#ffa5a9;--fl-caution:#ffde33}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf-primary);color:var(--tx-primary);font-family:'Inter',sans-serif;padding:40px}
+h1{font-size:18px;font-weight:600;margin-bottom:6px}
+.sub{font-size:12px;color:var(--tx-secondary);margin-bottom:28px}
+.options{display:flex;flex-direction:column;gap:32px}
+.card{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:12px;padding:24px;position:relative}
+.tag{position:absolute;top:12px;right:16px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--fl-info);background:rgba(181,172,255,.1);padding:3px 8px;border-radius:4px}
+.card-title{font-size:15px;font-weight:600;margin-bottom:4px}
+.card-desc{font-size:12px;color:var(--tx-secondary);margin-bottom:16px;line-height:1.5}
+.mock{background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:8px;padding:20px 20px 36px;position:relative}
+
+/* Legend */
+.legend{display:flex;gap:16px;margin-bottom:14px;font-size:11px;color:var(--tx-secondary)}
+.legend-dot{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:5px;vertical-align:middle}
+
+/* X-axis labels */
+.x-labels{display:flex;justify-content:space-between;position:absolute;bottom:8px;left:20px;right:20px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx-disabled)}
+
+/* Stacked bars */
+.stacked-chart{display:flex;align-items:flex-end;gap:8px;height:140px}
+.stacked-bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;border-radius:3px 3px 0 0;overflow:hidden}
+.stacked-seg{width:100%}
+.seg-a{background:#0a6de6}
+.seg-b{background:var(--fl-success)}
+
+/* Grouped bars */
+.grouped-chart{display:flex;align-items:flex-end;gap:4px;height:140px}
+.bar-group{flex:1;display:flex;align-items:flex-end;gap:2px}
+.g-bar{flex:1;border-radius:2px 2px 0 0}
+.g-bar-a{background:#0a6de6}
+.g-bar-b{background:var(--fl-success)}
+
+/* Separate charts */
+.sep-charts{display:flex;flex-direction:column;gap:16px}
+.sep-chart{position:relative}
+.sep-label{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--tx-secondary);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.sep-label-dot{width:6px;height:6px;border-radius:2px}
+.sep-bars{display:flex;align-items:flex-end;gap:4px;height:60px}
+.sep-bar{flex:1;border-radius:2px 2px 0 0}
+
+/* Stat cards row */
+.stat-row{display:flex;gap:12px;margin-bottom:16px}
+.stat-mini{flex:1;background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;padding:12px 14px;text-align:center}
+.stat-mini-val{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700}
+.stat-mini-label{font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-secondary);margin-top:2px}
+
+/* Range selector preview */
+.range-preview{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.seg-ctrl{display:flex;background:var(--sf-primary);border:1px solid var(--sk-primary);border-radius:5px;overflow:hidden}
+.seg-btn{padding:5px 10px;font-size:10px;font-weight:600;color:var(--tx-disabled);background:transparent;border:none;border-right:1px solid var(--sk-primary);font-family:'Inter',sans-serif}
+.seg-btn:last-child{border-right:none}
+.seg-btn.on{background:#0a6de6;color:#fff}
+</style>
+</head>
+<body>
+<h1>Bar Chart Grouping — Pick a Style</h1>
+<div class="sub">How to show both compositions' daily volume in one chart. Range selector controls all.</div>
+
+<!-- Shared range + stat cards preview -->
+<div style="max-width:700px;margin-bottom:32px">
+  <div class="range-preview">
+    <div class="seg-ctrl">
+      <span class="seg-btn">1d</span><span class="seg-btn">3d</span><span class="seg-btn on">7d</span><span class="seg-btn">14d</span><span class="seg-btn">30d</span>
+    </div>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx-disabled)">← this drives the chart below</span>
+  </div>
+  <div class="stat-row">
+    <div class="stat-mini"><div class="stat-mini-val" style="color:var(--fl-success)">2.3M</div><div class="stat-mini-label">Total Tx</div></div>
+    <div class="stat-mini"><div class="stat-mini-val" style="color:var(--tx-link)">456</div><div class="stat-mini-label">Today</div></div>
+    <div class="stat-mini"><div class="stat-mini-val" style="color:var(--fl-caution)">May 5</div><div class="stat-mini-label">Peak</div></div>
+    <div class="stat-mini"><div class="stat-mini-val" style="color:var(--fl-info)">99.8%</div><div class="stat-mini-label">Success</div></div>
+  </div>
+</div>
+
+<div class="options">
+
+  <!-- A: Stacked -->
+  <div class="card">
+    <span class="tag">Option A</span>
+    <div class="card-title">Stacked (Combined)</div>
+    <div class="card-desc">One bar per day, colored segments show each composition's share. See total AND breakdown at once. Best for "how much total traffic and who contributes what?"</div>
+    <div class="mock">
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#0a6de6"></span>FeaturePerfEP (0002)</span>
+        <span><span class="legend-dot" style="background:var(--fl-success)"></span>BankH (0003)</span>
+      </div>
+      <div class="stacked-chart">
+        <div class="stacked-bar"><div class="stacked-seg seg-b" style="height:10px"></div><div class="stacked-seg seg-a" style="height:5px"></div></div>
+        <div class="stacked-bar"><div class="stacked-seg seg-b" style="height:30px"></div><div class="stacked-seg seg-a" style="height:95px"></div></div>
+        <div class="stacked-bar"><div class="stacked-seg seg-b" style="height:20px"></div><div class="stacked-seg seg-a" style="height:3px"></div></div>
+        <div class="stacked-bar"><div class="stacked-seg seg-b" style="height:45px"></div><div class="stacked-seg seg-a" style="height:8px"></div></div>
+        <div class="stacked-bar"><div class="stacked-seg seg-b" style="height:60px"></div><div class="stacked-seg seg-a" style="height:80px"></div></div>
+        <div class="stacked-bar"><div class="stacked-seg seg-b" style="height:35px"></div><div class="stacked-seg seg-a" style="height:50px"></div></div>
+        <div class="stacked-bar"><div class="stacked-seg seg-b" style="height:25px"></div><div class="stacked-seg seg-a" style="height:40px"></div></div>
+      </div>
+      <div class="x-labels"><span>May 1</span><span>May 2</span><span>May 3</span><span>May 4</span><span>May 5</span><span>May 6</span><span>May 7</span></div>
+    </div>
+  </div>
+
+  <!-- B: Grouped -->
+  <div class="card">
+    <span class="tag">Option B</span>
+    <div class="card-title">Grouped (Side-by-Side)</div>
+    <div class="card-desc">Two bars per day, different colors. Easy to visually compare which composition handles more traffic each day. Best for "how does A compare to B?"</div>
+    <div class="mock">
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#0a6de6"></span>FeaturePerfEP (0002)</span>
+        <span><span class="legend-dot" style="background:var(--fl-success)"></span>BankH (0003)</span>
+      </div>
+      <div class="grouped-chart">
+        <div class="bar-group"><div class="g-bar g-bar-a" style="height:5px"></div><div class="g-bar g-bar-b" style="height:10px"></div></div>
+        <div class="bar-group"><div class="g-bar g-bar-a" style="height:95px"></div><div class="g-bar g-bar-b" style="height:30px"></div></div>
+        <div class="bar-group"><div class="g-bar g-bar-a" style="height:3px"></div><div class="g-bar g-bar-b" style="height:20px"></div></div>
+        <div class="bar-group"><div class="g-bar g-bar-a" style="height:8px"></div><div class="g-bar g-bar-b" style="height:45px"></div></div>
+        <div class="bar-group"><div class="g-bar g-bar-a" style="height:80px"></div><div class="g-bar g-bar-b" style="height:60px"></div></div>
+        <div class="bar-group"><div class="g-bar g-bar-a" style="height:50px"></div><div class="g-bar g-bar-b" style="height:35px"></div></div>
+        <div class="bar-group"><div class="g-bar g-bar-a" style="height:40px"></div><div class="g-bar g-bar-b" style="height:25px"></div></div>
+      </div>
+      <div class="x-labels"><span>May 1</span><span>May 2</span><span>May 3</span><span>May 4</span><span>May 5</span><span>May 6</span><span>May 7</span></div>
+    </div>
+  </div>
+
+  <!-- C: Separate -->
+  <div class="card">
+    <span class="tag">Option C</span>
+    <div class="card-title">Separate Charts (Stacked Vertically)</div>
+    <div class="card-desc">One chart per composition. Cleanest read for each. Takes more vertical space but no visual confusion. Best for "I want to focus on one at a time."</div>
+    <div class="mock">
+      <div class="sep-charts">
+        <div class="sep-chart">
+          <div class="sep-label"><span class="sep-label-dot" style="background:#0a6de6"></span>FeaturePerfEP (Dev 0002)</div>
+          <div class="sep-bars">
+            <div class="sep-bar" style="height:5px;background:#0a6de6"></div>
+            <div class="sep-bar" style="height:55px;background:#0a6de6"></div>
+            <div class="sep-bar" style="height:2px;background:#0a6de6"></div>
+            <div class="sep-bar" style="height:6px;background:#0a6de6"></div>
+            <div class="sep-bar" style="height:50px;background:#0a6de6"></div>
+            <div class="sep-bar" style="height:35px;background:#0a6de6"></div>
+            <div class="sep-bar" style="height:28px;background:#0a6de6"></div>
+          </div>
+        </div>
+        <div class="sep-chart">
+          <div class="sep-label"><span class="sep-label-dot" style="background:var(--fl-success)"></span>BankH (Perf 0003)</div>
+          <div class="sep-bars">
+            <div class="sep-bar" style="height:10px;background:var(--fl-success)"></div>
+            <div class="sep-bar" style="height:30px;background:var(--fl-success)"></div>
+            <div class="sep-bar" style="height:20px;background:var(--fl-success)"></div>
+            <div class="sep-bar" style="height:45px;background:var(--fl-success)"></div>
+            <div class="sep-bar" style="height:60px;background:var(--fl-success)"></div>
+            <div class="sep-bar" style="height:35px;background:var(--fl-success)"></div>
+            <div class="sep-bar" style="height:25px;background:var(--fl-success)"></div>
+          </div>
+        </div>
+      </div>
+      <div class="x-labels"><span>May 1</span><span>May 2</span><span>May 3</span><span>May 4</span><span>May 5</span><span>May 6</span><span>May 7</span></div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

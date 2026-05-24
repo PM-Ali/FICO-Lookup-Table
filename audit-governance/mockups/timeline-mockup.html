@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<title>Life Tracker Timeline — Area Chart, Subtle, No Glow</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#0a0a12;color:#e2e8f0;font-family:'Inter','Segoe UI',sans-serif;padding:24px 32px;line-height:1.5;}
+h1{font-size:20px;font-weight:700;margin-bottom:6px;color:#fff;}
+.subtitle{font-size:13px;color:#6b7a85;margin-bottom:32px;}
+.mockup{background:#141822;border:1px solid #2a3544;border-radius:10px;padding:20px;margin-bottom:24px;position:relative;}
+
+/* Timeline */
+.tl-wrap{position:relative;}
+.tl-track{height:60px;background:#12181f;border-radius:8px;position:relative;overflow:visible;cursor:pointer;border:1px solid rgba(42,53,68,.4);}
+.tl-playhead{position:absolute;top:-4px;bottom:-4px;width:2px;background:rgba(255,255,255,.85);box-shadow:0 0 6px rgba(255,255,255,.3);border-radius:2px;z-index:10;transition:left .05s linear;cursor:grab;}
+.tl-playhead:active{cursor:grabbing;}
+.tl-playhead::before{content:'';position:absolute;top:-5px;left:50%;transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid rgba(74,144,180,.6);box-shadow:0 0 4px rgba(255,255,255,.3);}
+.tl-fill{position:absolute;left:0;top:0;bottom:0;background:rgba(74,144,180,.04);z-index:1;border-radius:8px 0 0 8px;pointer-events:none;}
+.tl-tooltip{position:absolute;top:-30px;transform:translateX(-50%);background:#1a2230;border:1px solid rgba(74,144,180,.25);border-radius:5px;padding:3px 10px;font-size:10px;color:rgba(200,215,225,.85);white-space:nowrap;font-family:'JetBrains Mono',monospace;z-index:20;pointer-events:none;}
+.tl-labels{display:flex;justify-content:space-between;padding:6px 4px 0;font-size:9px;color:rgba(94,112,122,.6);}
+.tl-svg{position:absolute;inset:0;z-index:2;pointer-events:none;}
+
+/* Peak bubbles at top */
+.tl-bubbles{position:absolute;top:-6px;left:0;right:0;height:12px;z-index:8;pointer-events:none;}
+.tl-bubble{position:absolute;border-radius:50%;transform:translateX(-50%);opacity:.75;}
+
+/* Controls */
+.ctrl-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(42,53,68,.4);}
+.ctrl-btn{width:28px;height:28px;border-radius:6px;border:1px solid rgba(42,53,68,.5);background:rgba(18,24,31,.8);color:rgba(148,163,184,.7);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.ctrl-btn:hover{background:rgba(30,41,59,.8);color:rgba(200,215,225,.9);border-color:rgba(74,144,180,.3);}
+.ctrl-btn:active{transform:scale(.92);}
+.ctrl-btn.play{width:34px;height:34px;border-radius:50%;background:rgba(74,144,180,.1);border-color:rgba(74,144,180,.3);color:rgba(74,184,208,.7);font-size:13px;}
+.ctrl-btn.play:hover{background:rgba(74,144,180,.2);color:rgba(74,184,208,.9);}
+.ctrl-now{padding:4px 12px;border-radius:6px;background:rgba(74,144,180,.08);border:1px solid rgba(74,144,180,.25);color:rgba(74,184,208,.7);font-size:10px;font-weight:600;cursor:pointer;transition:all .15s;}
+.ctrl-now:hover{background:rgba(74,144,180,.15);color:rgba(74,184,208,.9);}
+.ctrl-divider{width:1px;height:18px;background:rgba(42,53,68,.5);margin:0 4px;}
+.ctrl-time{font-size:10px;color:rgba(148,163,184,.6);font-family:'JetBrains Mono',monospace;min-width:100px;text-align:center;}
+</style>
+</head>
+<body>
+
+<h1>Area Chart — Subtle, Light Blue/Grey, Bubbles at Peaks</h1>
+<p class="subtitle">Drag the playhead. Soft gradient fill, no glow. Small bubbles above the curve mark peak traffic moments.</p>
+
+<div class="mockup">
+  <div class="tl-wrap" id="tl-main">
+    <div class="tl-tooltip" id="tooltip-main">May 7, 14:30</div>
+    <div class="tl-bubbles" id="bubbles-main"></div>
+    <div class="tl-track" id="track-main">
+      <div class="tl-fill" id="fill-main"></div>
+      <svg class="tl-svg" id="svg-main" viewBox="0 0 400 60" preserveAspectRatio="none"></svg>
+      <div class="tl-playhead" id="head-main"></div>
+    </div>
+    <div class="tl-labels"><span>Mon 5</span><span>Tue 6</span><span>Wed 7</span><span>Thu 8</span></div>
+  </div>
+  <div class="ctrl-row">
+    <button class="ctrl-btn" onclick="resetTL()">⏮</button>
+    <button class="ctrl-btn" onclick="stepTL(-1)">◀</button>
+    <button class="ctrl-btn play" id="play-btn" onclick="playTL()">▶</button>
+    <button class="ctrl-btn" onclick="stepTL(1)">▶</button>
+    <button class="ctrl-btn" onclick="stopTL()">⏹</button>
+    <div class="ctrl-divider"></div>
+    <span class="ctrl-time" id="time-main">May 7, 14:30</span>
+    <div class="ctrl-divider"></div>
+    <button class="ctrl-now" onclick="nowTL()">● Now</button>
+  </div>
+</div>
+
+<script>
+// ── Data: 80 slots across 4 days ──
+const DATA = [];
+for(let i=0;i<80;i++){
+  let v = Math.random()*15+3;
+  if(i>=6&&i<=9) v = 55+Math.random()*35;
+  if(i>=25&&i<=28) v = 45+Math.random()*30;
+  if(i>=45&&i<=50) v = 50+Math.random()*40;
+  if(i>=65&&i<=68) v = 40+Math.random()*25;
+  DATA.push(Math.min(95,v));
+}
+const MAX_VAL = Math.max(...DATA);
+const PEAK_THRESHOLD = MAX_VAL * 0.7;
+
+function timeFromFrac(f){
+  const dayNames=['Mon 5','Tue 6','Wed 7','Thu 8'];
+  const totalHours = f * 4 * 24;
+  const day = Math.floor(totalHours/24);
+  const hour = Math.floor(totalHours%24);
+  const min = Math.floor((totalHours%1)*60);
+  return `${dayNames[Math.min(day,3)]}, ${hour.toString().padStart(2,'0')}:${(min<30?'00':'30')}`;
+}
+
+// ── Render area chart (subtle, light blue/grey) ──
+function renderArea(){
+  const svg = document.getElementById('svg-main');
+  const w=400, h=60;
+  const pts = DATA.map((v,i)=>[i/(DATA.length-1)*w, h - (v/MAX_VAL)*h*.85 - 2]);
+
+  let path = `M${pts[0][0]},${pts[0][1]}`;
+  for(let i=1;i<pts.length;i++){
+    const cp1x = pts[i-1][0]+(pts[i][0]-pts[i-1][0])/3;
+    const cp2x = pts[i][0]-(pts[i][0]-pts[i-1][0])/3;
+    path += ` C${cp1x},${pts[i-1][1]} ${cp2x},${pts[i][1]} ${pts[i][0]},${pts[i][1]}`;
+  }
+  const areaPath = path + ` L${w},${h} L0,${h} Z`;
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgba(120,170,200,.25)"/>
+        <stop offset="40%" stop-color="rgba(100,150,180,.12)"/>
+        <stop offset="100%" stop-color="rgba(80,120,150,.02)"/>
+      </linearGradient>
+    </defs>
+    <path d="${areaPath}" fill="url(#areaGrad)"/>
+    <path d="${path}" fill="none" stroke="rgba(120,170,200,.4)" stroke-width="1.2"/>
+  `;
+}
+
+// ── Render peak bubbles at top ──
+function renderBubbles(){
+  const el = document.getElementById('bubbles-main');
+  el.innerHTML = '';
+  DATA.forEach((v,i)=>{
+    if(v >= PEAK_THRESHOLD){
+      const bubble = document.createElement('div');
+      bubble.className = 'tl-bubble';
+      const size = 4 + (v/MAX_VAL)*6; // 4-10px
+      const intensity = .3 + (v/MAX_VAL)*.4; // .3-.7 opacity
+      const leftPct = (i/(DATA.length-1))*100;
+      bubble.style.cssText = `left:${leftPct}%;width:${size}px;height:${size}px;top:${6-size/2}px;background:rgba(140,180,210,${intensity});`;
+      el.appendChild(bubble);
+    }
+  });
+}
+
+// ── State ──
+let frac = 0.65, playing = false, timer = null;
+
+function updateTL(){
+  const head = document.getElementById('head-main');
+  const fill = document.getElementById('fill-main');
+  const tooltip = document.getElementById('tooltip-main');
+  const timeEl = document.getElementById('time-main');
+  const pct = frac*100;
+  head.style.left = pct+'%';
+  fill.style.width = pct+'%';
+  tooltip.style.left = pct+'%';
+  const label = timeFromFrac(frac);
+  tooltip.textContent = label;
+  timeEl.textContent = label;
+}
+
+// ── Dragging ──
+let dragging = false;
+function startDrag(e){dragging=true;e.preventDefault();moveDrag(e);}
+function moveDrag(e){
+  if(!dragging)return;
+  const track = document.getElementById('track-main');
+  const r = track.getBoundingClientRect();
+  const cx = e.touches?e.touches[0].clientX:e.clientX;
+  frac = Math.max(0,Math.min(1,(cx-r.left)/r.width));
+  updateTL();
+}
+function endDrag(){dragging=false;}
+
+// ── Controls ──
+function playTL(){
+  if(playing){playing=false;clearInterval(timer);document.getElementById('play-btn').textContent='▶';return;}
+  playing=true;
+  document.getElementById('play-btn').textContent='⏸';
+  if(frac>=.99)frac=0;
+  timer=setInterval(()=>{
+    frac+=.002;
+    if(frac>=1){frac=1;clearInterval(timer);playing=false;document.getElementById('play-btn').textContent='▶';}
+    updateTL();
+  },40);
+}
+function stopTL(){playing=false;clearInterval(timer);document.getElementById('play-btn').textContent='▶';}
+function resetTL(){stopTL();frac=0;updateTL();}
+function stepTL(dir){stopTL();frac=Math.max(0,Math.min(1,frac+dir*.04));updateTL();}
+function nowTL(){stopTL();frac=1;updateTL();}
+
+// ── Init ──
+renderArea();
+renderBubbles();
+updateTL();
+
+const head = document.getElementById('head-main');
+const track = document.getElementById('track-main');
+head.addEventListener('mousedown',startDrag);
+head.addEventListener('touchstart',e=>{startDrag(e);},{passive:false});
+track.addEventListener('click',e=>{
+  if(e.target.classList.contains('tl-playhead'))return;
+  const r=track.getBoundingClientRect();
+  frac=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+  updateTL();
+});
+document.addEventListener('mousemove',moveDrag);
+document.addEventListener('touchmove',e=>{if(dragging)moveDrag(e);},{passive:false});
+document.addEventListener('mouseup',endDrag);
+document.addEventListener('touchend',endDrag);
+</script>
+
+</body>
+</html>

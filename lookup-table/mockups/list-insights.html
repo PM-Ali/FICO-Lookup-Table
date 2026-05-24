@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>List Insights</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:fds-icons;src:url("fds-icons.woff2") format("woff2")}
+[class^=fi-],[class*=" fi-"]{font-family:fds-icons,serif!important;font-style:normal;-webkit-font-smoothing:antialiased}
+.fi-notifications:before{content:"\ea81"}.fi-home:before{content:"\ea61"}.fi-task:before{content:"\eaa7"}
+.fi-approval:before{content:"\ea06"}.fi-deployed_code:before{content:"\ea35"}.fi-grid_view:before{content:"\ea5b"}
+.fi-database:before{content:"\ea2d"}.fi-dataset:before{content:"\ea31"}.fi-shield:before{content:"\ea9f"}
+.fi-pie_chart:before{content:"\ea8c"}.fi-description:before{content:"\ea37"}.fi-rocket_launch:before{content:"\ea93"}
+.fi-settings:before{content:"\ea9b"}.fi-list_alt:before{content:"\ea6f"}.fi-light_mode:before{content:"\ea6b"}
+.fi-dark_mode:before{content:"\ea2f"}.fi-intelligent_decisions:before{content:"\ea65"}
+.fi-arrow_menu_close:before{content:"\ea0e"}.fi-arrow_menu_open:before{content:"\ea0f"}
+.fi-trending_up:before{content:"\eaad"}.fi-bar_chart:before{content:"\ea13"}.fi-info:before{content:"\ea63"}
+.fi-keyboard_arrow_right:before{content:"\ea69"}.fi-keyboard_arrow_down:before{content:"\ea67"}
+:root,:root[data-theme="dark"]{--sf:#101b22;--sfc:#16252f;--sfr:#1c2e3d;--sfh:#1a3a5c;--sfd:#304552;--tp:#fbfbfb;--ts:#d0d6da;--td:#5e707a;--tl:#79a7ff;--sk:#5e707a;--skf:#aac5fb;--gs:#66e5c5;--gi:#b5acff;--gd:#ffa5a9;--gc:#ffde33;--nb:#101b22;--nbo:#5e707a}
+:root[data-theme="light"]{--sf:#f8f8f8;--sfc:#ffffff;--sfr:#e7eaec;--sfh:#e9f0fe;--sfd:#e7eaec;--tp:#0c1013;--ts:#5e707a;--td:#8a99a3;--tl:#0a6de6;--sk:#b9c2c8;--skf:#79a7ff;--gs:#00855d;--gi:#695ecc;--gd:#c94a51;--gc:#8a7300;--nb:#ffffff;--nbo:#b9c2c8}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf);color:var(--tp);font-family:'Inter',sans-serif;font-size:14px;line-height:20px;min-height:100vh;display:flex}
+.sb{width:220px;min-height:100vh;background:var(--nb);border-right:1px solid var(--nbo);position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:100;overflow:hidden;transition:width .2s;white-space:nowrap}
+.sb-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 12px}
+.sb-logo{font-size:14px;font-weight:600;color:var(--tp);text-decoration:none}
+.ng{padding:0 0 8px}.ng-l{padding:8px 16px 4px;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--td);white-space:nowrap}
+.ni{display:flex;align-items:center;gap:10px;padding:0 16px;height:34px;font-size:13px;color:var(--ts);cursor:pointer;transition:background .1s;text-decoration:none;border-left:3px solid transparent;white-space:nowrap}
+.ni:hover{background:var(--sfr);color:var(--tp)}.ni.act{background:var(--sfh);color:var(--tl);border-left-color:#0a6de6;font-weight:600}
+.ni i{width:18px;text-align:center;font-size:14px;flex-shrink:0}
+.sb-bt{margin-top:auto;border-top:1px solid var(--nbo);padding:8px 0}
+.ua{width:26px;height:26px;border-radius:50%;background:#0a6de6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+.col-btn{background:none;border:none;color:var(--td);cursor:pointer;font-size:14px;padding:8px 16px;width:100%;text-align:left;transition:color .1s}.col-btn:hover{color:var(--tp)}
+.thm-btn{display:flex;align-items:center;gap:10px;padding:0 16px;height:34px;font-size:13px;color:var(--ts);cursor:pointer;border:none;background:none;width:100%;font-family:inherit;transition:background .1s}.thm-btn:hover{background:var(--sfr);color:var(--tp)}
+.sb.col .sb-logo,.sb.col .ng-l,.sb.col .ni span,.sb.col .ni-ext,.sb.col #thLbl{display:none}
+.sb.col .ni{justify-content:center;padding:0;height:38px}.sb.col .sb-hd{justify-content:center;padding:12px 8px}.sb.col .sb-hd i{display:none}
+.sb.col .col-btn{text-align:center;padding:8px}.sb.col .thm-btn{justify-content:center;padding:0}
+.mn{margin-left:220px;flex:1;padding:24px 32px;transition:margin-left .2s}
+.pg-t{font-size:20px;font-weight:600;margin-bottom:4px}.pg-s{font-size:12px;color:var(--ts);margin-bottom:20px}
+.tabs{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.tab-pills{display:flex;gap:4px}.tab-pill{padding:6px 16px;border-radius:999px;border:1px solid var(--sk);background:transparent;color:var(--ts);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .12s}
+.tab-pill:hover{border-color:var(--skf)}.tab-pill.on{background:#0a6de6;border-color:#0a6de6;color:#fff}
+.date-pick{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ts)}.date-pick span{background:var(--sfr);border:1px solid var(--sk);border-radius:6px;padding:5px 12px;cursor:pointer}
+.kpis{display:flex;gap:24px;margin-bottom:24px}
+.kpi{flex:1;background:var(--sfc);border:1px solid var(--sk);border-radius:12px;padding:20px}
+.kpi-l{font-size:11px;color:var(--td);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:6px}
+.kpi-v{font-size:28px;font-weight:600;font-family:'JetBrains Mono',monospace}
+.insights{margin-bottom:24px}
+.insight{padding:12px 0;border-bottom:1px solid rgba(94,112,122,.2);cursor:pointer}
+.insight:last-child{border:none}
+.insight-h{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}.insight-h i{color:var(--td);font-size:12px;transition:transform .2s}
+.insight-b{font-size:13px;color:var(--ts);line-height:20px;margin-top:8px;display:none}
+.insight.open .insight-b{display:block}.insight.open .insight-h i{transform:rotate(90deg)}
+.card{background:var(--sfc);border:1px solid var(--sk);border-radius:12px;padding:24px;margin-bottom:16px}
+.card-t{font-size:14px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.chart-legend{display:flex;gap:16px;margin-top:12px;font-size:12px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:6px}.legend-dot{width:8px;height:8px;border-radius:50%}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{padding:8px 0;font-size:11px;font-weight:600;color:var(--td);text-transform:uppercase;letter-spacing:.06em;text-align:left;border-bottom:1px solid var(--sk)}
+.tbl td{padding:10px 0;font-size:13px;border-bottom:1px solid rgba(94,112,122,.15);vertical-align:middle}
+.tbl .pct-bar{height:6px;border-radius:3px;background:var(--sfr);overflow:hidden;width:100px;display:inline-block;margin-right:8px;vertical-align:middle}
+.tbl .pct-fill{height:100%;border-radius:3px}
+.tbl .amt{text-align:right;font-family:'JetBrains Mono',monospace;font-size:13px}
+.sub-tabs{display:flex;gap:0;margin-bottom:12px;border-bottom:2px solid var(--sk)}
+.sub-tab{padding:8px 16px;font-size:12px;font-weight:600;color:var(--td);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:color .1s}
+.sub-tab.on{color:var(--tl);border-bottom-color:var(--tl)}
+@media(max-width:768px){.sb{display:none}.mn{margin-left:0!important;padding:16px}.kpis{flex-direction:column}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="sb" id="sb">
+<div class="sb-hd"><a href="iris-tables-summary-v10.html" class="sb-logo">FICO Platform</a><i class="fi-notifications" style="color:var(--td);cursor:pointer"></i></div>
+<div class="ng"><div class="ng-l">Your Work</div><a class="ni" href="iris-tables-summary-v10.html"><i class="fi-home"></i><span>My Work</span></a><a class="ni"><i class="fi-task"></i><span>Assigned Tasks</span></a></div>
+<div class="ng"><div class="ng-l">List Management</div><a class="ni" href="dashboard-landing-page.html"><i class="fi-bar_chart"></i><span>Dashboard</span></a><a class="ni act"><i class="fi-trending_up"></i><span>List Insights</span></a><a class="ni" href="iris-tables-summary-v10.html"><i class="fi-list_alt"></i><span>Reference Tables</span></a></div>
+<div class="ng"><div class="ng-l">Compositions</div><a class="ni"><i class="fi-intelligent_decisions"></i><span>Transactional</span></a><a class="ni"><i class="fi-approval"></i><span>Approvals</span></a><a class="ni"><i class="fi-deployed_code"></i><span>Deployments</span></a></div>
+<div class="ng"><div class="ng-l">Data and Composition Asset</div><a class="ni"><i class="fi-grid_view"></i><span>Explore All Assets</span></a><a class="ni"><i class="fi-database"></i><span>Data Asset, Schemas</span></a><a class="ni"><i class="fi-dataset"></i><span>Logic Assets</span></a><a class="ni"><i class="fi-pie_chart"></i><span>Feature Management</span></a></div>
+<div class="ng"><div class="ng-l">Monitor, Improve and Learn</div><a class="ni"><i class="fi-description"></i><span>Test Cases</span></a><a class="ni"><i class="fi-rocket_launch"></i><span>Test Executions</span></a></div>
+<div class="ng"><div class="ng-l">Solutions</div><a class="ni"><i class="fi-shield"></i><span>Fraud Solution</span></a></div>
+<div class="sb-bt">
+<button class="col-btn" onclick="toggleSB()" id="colBtn"><i class="fi-arrow_menu_close"></i> Collapse</button>
+<a class="ni"><i class="fi-settings"></i><span>Settings</span></a>
+<button class="thm-btn" onclick="toggleTh()"><i class="fi-dark_mode" id="thIco" style="width:18px;text-align:center;font-size:14px"></i><span id="thLbl">Light Mode</span></button>
+<a class="ni"><span class="ua">AK</span><span>Ali Khan</span></a>
+</div>
+</nav>
+
+<div class="mn" id="mn">
+<div class="pg-t">List Insights</div>
+<div class="pg-s">Analyze trends, composition, and activity across all reference lists</div>
+
+<div class="tabs">
+<div style="display:flex;align-items:center;gap:12px">
+<div class="tab-pills"><button class="tab-pill on">Overview</button><button class="tab-pill">Records Added</button><button class="tab-pill">Records Removed</button></div>
+<span style="color:var(--td);font-size:12px">&#8942;</span>
+</div>
+<div class="date-pick"><span>&#128197; Dec 24, 2025 – Today</span><span>Compare to</span></div>
+</div>
+
+<div class="kpis">
+<div class="kpi"><div class="kpi-l">Total Records</div><div class="kpi-v">13,192</div></div>
+<div class="kpi"><div class="kpi-l">Records Added (30d)</div><div class="kpi-v" style="color:var(--gs)">+1,204</div></div>
+<div class="kpi"><div class="kpi-l">Records Removed (30d)</div><div class="kpi-v" style="color:var(--gd)">-42</div></div>
+</div>
+
+<div class="insights">
+<div class="insight open" onclick="this.classList.toggle('open')"><div class="insight-h"><i class="fi-keyboard_arrow_right"></i> List growth trend</div><div class="insight-b">Total records grew 10.2% over the last 30 days, driven primarily by Sanctions list sync (+892 records). Growth rate is consistent with the 90-day average.</div></div>
+<div class="insight" onclick="this.classList.toggle('open')"><div class="insight-h"><i class="fi-keyboard_arrow_right"></i> Data freshness</div><div class="insight-b">4 of 5 lists were updated within the last 7 days. PEP List hasn't been refreshed since Mar 12 — consider scheduling a sync.</div></div>
+<div class="insight" onclick="this.classList.toggle('open')"><div class="insight-h"><i class="fi-keyboard_arrow_right"></i> Record composition</div><div class="insight-b">Sanctions represents 41.7% of all records. The top 2 lists (Sanctions + Data Enrichment) account for 67.6% of total volume.</div></div>
+</div>
+
+<div class="card">
+<div class="card-t">Record Volume by List</div>
+<svg viewBox="0 0 700 280" style="width:100%;max-width:700px;height:auto">
+<defs><clipPath id="cp"><rect x="50" y="10" width="630" height="230"/></clipPath></defs>
+<!-- Grid -->
+<g stroke="var(--sk)" stroke-width="0.5" opacity=".2">
+<line x1="50" y1="48" x2="680" y2="48"/><line x1="50" y1="86" x2="680" y2="86"/>
+<line x1="50" y1="124" x2="680" y2="124"/><line x1="50" y1="162" x2="680" y2="162"/>
+<line x1="50" y1="200" x2="680" y2="200"/><line x1="50" y1="238" x2="680" y2="238"/>
+</g>
+<!-- Y axis labels -->
+<g fill="var(--td)" font-size="10" font-family="JetBrains Mono" text-anchor="end">
+<text x="44" y="14">6K</text><text x="44" y="52">5K</text><text x="44" y="90">4K</text>
+<text x="44" y="128">3K</text><text x="44" y="166">2K</text><text x="44" y="204">1K</text><text x="44" y="242">0</text>
+</g>
+<!-- X axis labels -->
+<g fill="var(--td)" font-size="10" font-family="JetBrains Mono" text-anchor="middle">
+<text x="50" y="260">Dec</text><text x="208" y="260">Jan</text><text x="365" y="260">Feb</text><text x="523" y="260">Mar</text><text x="680" y="260">Apr</text>
+</g>
+<!-- Lines -->
+<g clip-path="url(#cp)" fill="none" stroke-width="2">
+<!-- Sanctions (yellow) 4800→4900→5000→5100→5500 -->
+<polyline stroke="#ffde33" points="50,48 208,44 365,40 523,36 680,10"/>
+<!-- Data Enrichment (green) 3100→3150→3200→3300→3412 -->
+<polyline stroke="#66e5c5" points="50,112 208,110 365,105 523,98 680,86"/>
+<!-- PEP List (purple) 2200→2190→2184→2184→2184 -->
+<polyline stroke="#b5acff" points="50,162 208,163 365,164 523,164 680,164"/>
+<!-- Reference List (blue) 1000→1050→1100→1150→1204 -->
+<polyline stroke="#79a7ff" points="50,200 208,196 365,192 523,188 680,182"/>
+<!-- Fraud File (red) 700→740→780→830→892 -->
+<polyline stroke="#ffa5a9" points="50,212 208,210 365,206 523,200 680,194"/>
+</g>
+<!-- Dots on last point -->
+<circle cx="680" cy="10" r="4" fill="#ffde33"/><circle cx="680" cy="86" r="4" fill="#66e5c5"/>
+<circle cx="680" cy="164" r="4" fill="#b5acff"/><circle cx="680" cy="182" r="4" fill="#79a7ff"/>
+<circle cx="680" cy="194" r="4" fill="#ffa5a9"/>
+</svg>
+<div class="chart-legend">
+<div class="legend-item"><div class="legend-dot" style="background:#ffde33"></div>Sanctions (5,500)</div>
+<div class="legend-item"><div class="legend-dot" style="background:#66e5c5"></div>Data Enrichment (3,412)</div>
+<div class="legend-item"><div class="legend-dot" style="background:#b5acff"></div>PEP List (2,184)</div>
+<div class="legend-item"><div class="legend-dot" style="background:#79a7ff"></div>Reference List (1,204)</div>
+<div class="legend-item"><div class="legend-dot" style="background:#ffa5a9"></div>Fraud File (892)</div>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card">
+<div class="card-t">Records Added <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--gs)">+1,204</span></div>
+<div class="sub-tabs"><div class="sub-tab on">Source</div><div class="sub-tab">List</div><div class="sub-tab">Status</div></div>
+<table class="tbl"><thead><tr><th>Source</th><th>% of total</th><th class="amt">Records</th></tr></thead>
+<tbody>
+<tr><td style="color:var(--tl)">Case Manager Sync</td><td><span class="pct-bar"><span class="pct-fill" style="width:52.3%;background:#0a6de6"></span></span>52.3%</td><td class="amt" style="color:var(--gs)">+630</td></tr>
+<tr><td style="color:var(--tl)">Manual Upload</td><td><span class="pct-bar"><span class="pct-fill" style="width:21.7%;background:#0a6de6"></span></span>21.7%</td><td class="amt" style="color:var(--gs)">+261</td></tr>
+<tr><td style="color:var(--tl)">Bulk CSV Import</td><td><span class="pct-bar"><span class="pct-fill" style="width:15.1%;background:#0a6de6"></span></span>15.1%</td><td class="amt" style="color:var(--gs)">+182</td></tr>
+<tr><td style="color:var(--tl)">API Integration</td><td><span class="pct-bar"><span class="pct-fill" style="width:6.8%;background:#0a6de6"></span></span>6.8%</td><td class="amt" style="color:var(--gs)">+82</td></tr>
+<tr><td style="color:var(--tl)">Individual Entry</td><td><span class="pct-bar"><span class="pct-fill" style="width:4.1%;background:#0a6de6"></span></span>4.1%</td><td class="amt" style="color:var(--gs)">+49</td></tr>
+</tbody></table>
+</div>
+<div class="card">
+<div class="card-t">Records Removed <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--gd)">-42</span></div>
+<div class="sub-tabs"><div class="sub-tab on">Reason</div><div class="sub-tab">List</div><div class="sub-tab">Status</div></div>
+<table class="tbl"><thead><tr><th>Reason</th><th>% of total</th><th class="amt">Records</th></tr></thead>
+<tbody>
+<tr><td>Expired Records</td><td><span class="pct-bar"><span class="pct-fill" style="width:38.1%;background:var(--gd)"></span></span>38.1%</td><td class="amt" style="color:var(--gd)">-16</td></tr>
+<tr><td>Duplicate Merge</td><td><span class="pct-bar"><span class="pct-fill" style="width:26.2%;background:var(--gd)"></span></span>26.2%</td><td class="amt" style="color:var(--gd)">-11</td></tr>
+<tr><td>Manual Deletion</td><td><span class="pct-bar"><span class="pct-fill" style="width:19%;background:var(--gd)"></span></span>19.0%</td><td class="amt" style="color:var(--gd)">-8</td></tr>
+<tr><td>Compliance Review</td><td><span class="pct-bar"><span class="pct-fill" style="width:11.9%;background:var(--gd)"></span></span>11.9%</td><td class="amt" style="color:var(--gd)">-5</td></tr>
+<tr><td>Data Correction</td><td><span class="pct-bar"><span class="pct-fill" style="width:4.8%;background:var(--gd)"></span></span>4.8%</td><td class="amt" style="color:var(--gd)">-2</td></tr>
+</tbody></table>
+</div>
+</div>
+
+<div style="margin-top:16px;font-size:11px;color:var(--td);font-style:italic">Trends are generated and may include inaccuracies.</div>
+</div>
+
+<script>
+function toggleTh(){const h=document.documentElement,d=h.getAttribute('data-theme')==='dark';h.setAttribute('data-theme',d?'light':'dark');document.getElementById('thIco').className=d?'fi-light_mode':'fi-dark_mode';document.getElementById('thLbl').textContent=d?'Dark Mode':'Light Mode'}
+function toggleSB(){const sb=document.getElementById('sb'),mn=document.getElementById('mn');sb.classList.toggle('col');const c=sb.classList.contains('col');sb.style.width=c?'52px':'220px';mn.style.marginLeft=c?'52px':'220px';document.getElementById('colBtn').innerHTML=c?'<i class="fi-arrow_menu_open"></i>':'<i class="fi-arrow_menu_close"></i> Collapse'}
+document.querySelectorAll('.tab-pill').forEach(p=>p.addEventListener('click',function(){document.querySelectorAll('.tab-pill').forEach(t=>t.classList.remove('on'));this.classList.add('on')}));
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unprocessed Data Tab — Failure Breakdown Options</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--sf-primary:#101b22;--sf-container:#16252f;--sf-raised:#1c2e3d;--tx-primary:#fbfbfb;--tx-secondary:#d0d6da;--tx-disabled:#5e707a;--tx-link:#79a7ff;--sk-primary:#5e707a;--fl-success:#66e5c5;--fl-info:#b5acff;--fl-danger:#ffa5a9;--fl-caution:#ffde33}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf-primary);color:var(--tx-primary);font-family:'Inter',sans-serif;padding:40px}
+h1{font-size:18px;font-weight:600;margin-bottom:6px}
+.sub{font-size:12px;color:var(--tx-secondary);margin-bottom:32px}
+.options{display:flex;flex-direction:column;gap:36px}
+.card{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:12px;padding:24px;position:relative}
+.tag{position:absolute;top:12px;right:16px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--fl-info);background:rgba(181,172,255,.1);padding:3px 8px;border-radius:4px}
+.card-title{font-size:15px;font-weight:600;margin-bottom:4px}
+.card-desc{font-size:12px;color:var(--tx-secondary);margin-bottom:16px;line-height:1.5}
+.mock{background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:8px;padding:20px;overflow:hidden}
+
+/* Donut */
+.donut-layout{display:flex;gap:32px;align-items:center}
+.donut-wrap{position:relative;width:140px;height:140px;flex-shrink:0}
+.donut-svg{width:100%;height:100%}
+.donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.donut-center-val{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:var(--fl-danger)}
+.donut-center-label{font-size:9px;color:var(--tx-disabled);text-transform:uppercase;letter-spacing:.06em}
+.donut-table{flex:1}
+.donut-table table{width:100%;border-collapse:collapse;font-size:12px}
+.donut-table th{text-align:left;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-secondary);padding:6px 10px;border-bottom:1px solid var(--sk-primary)}
+.donut-table td{padding:8px 10px;border-bottom:1px solid var(--sk-primary);font-family:'JetBrains Mono',monospace;font-size:11px}
+.donut-table .dot{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:6px;vertical-align:middle}
+
+/* Stacked bars over time */
+.stacked-time{display:flex;flex-direction:column;gap:12px}
+.stacked-legend{display:flex;gap:16px;font-size:11px;color:var(--tx-secondary)}
+.stacked-legend .dot{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:5px;vertical-align:middle}
+.stacked-bars{display:flex;align-items:flex-end;gap:6px;height:100px}
+.stacked-bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;border-radius:3px 3px 0 0;overflow:hidden}
+.stacked-bar .s4xx{background:var(--fl-caution)}
+.stacked-bar .s5xx{background:var(--fl-danger)}
+.stacked-xlabels{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx-disabled);margin-top:6px}
+
+/* Cards + timeline */
+.cards-row{display:flex;gap:12px;margin-bottom:18px}
+.fail-card{flex:1;background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;padding:14px 16px;text-align:center}
+.fail-card-val{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700}
+.fail-card-label{font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-secondary);margin-top:3px}
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--sk-primary)}
+.tl-item:last-child{border-bottom:none}
+.tl-dot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.tl-time{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx-disabled);min-width:55px}
+.tl-msg{font-size:12px;color:var(--tx-secondary)}
+.tl-msg strong{color:var(--tx-primary);font-weight:500}
+.tl-code{font-family:'JetBrains Mono',monospace;font-size:10px;padding:1px 5px;border-radius:3px;margin-left:4px}
+.tl-4xx{background:rgba(255,222,51,.12);color:var(--fl-caution)}
+.tl-5xx{background:rgba(255,165,169,.12);color:var(--fl-danger)}
+</style>
+</head>
+<body>
+<h1>Unprocessed Data Tab — Failure Breakdown</h1>
+<div class="sub">How to show 4xx (data errors) vs 5xx (server errors) for each composition</div>
+
+<div class="options">
+
+  <!-- Option A: Donut + Table -->
+  <div class="card">
+    <span class="tag">Option A</span>
+    <div class="card-title">Donut Chart + Table</div>
+    <div class="card-desc">Donut shows 4xx vs 5xx ratio at a glance. Table below breaks it down per composition with counts and percentages.</div>
+    <div class="mock">
+      <div class="donut-layout">
+        <div class="donut-wrap">
+          <svg class="donut-svg" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#304552" stroke-width="12"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#ffa5a9" stroke-width="12" stroke-dasharray="72 168" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#ffde33" stroke-width="12" stroke-dasharray="168 72" stroke-dashoffset="-72" transform="rotate(-90 50 50)"/>
+          </svg>
+          <div class="donut-center">
+            <div class="donut-center-val">4.6K</div>
+            <div class="donut-center-label">Total Errors</div>
+          </div>
+        </div>
+        <div class="donut-table">
+          <table>
+            <thead><tr><th>Type</th><th>Count</th><th>%</th><th>Composition</th></tr></thead>
+            <tbody>
+              <tr><td><span class="dot" style="background:var(--fl-caution)"></span>4xx</td><td>3,200</td><td>69.6%</td><td>FeaturePerfEP</td></tr>
+              <tr><td><span class="dot" style="background:var(--fl-caution)"></span>4xx</td><td>420</td><td>9.1%</td><td>BankH</td></tr>
+              <tr><td><span class="dot" style="background:var(--fl-danger)"></span>5xx</td><td>780</td><td>17.0%</td><td>FeaturePerfEP</td></tr>
+              <tr><td><span class="dot" style="background:var(--fl-danger)"></span>5xx</td><td>200</td><td>4.3%</td><td>BankH</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Option B: Stacked Bars Over Time -->
+  <div class="card">
+    <span class="tag">Option B</span>
+    <div class="card-title">Stacked Bar Chart Over Time</div>
+    <div class="card-desc">Daily bars with 4xx (yellow) and 5xx (red) stacked. See when errors spike and what type dominates. One chart per composition.</div>
+    <div class="mock">
+      <div class="stacked-time">
+        <div class="stacked-legend">
+          <span><span class="dot" style="background:var(--fl-caution)"></span>4xx (Data Error)</span>
+          <span><span class="dot" style="background:var(--fl-danger)"></span>5xx (Server Error)</span>
+        </div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx-secondary);margin-bottom:4px">FeaturePerfEP (Dev 0002)</div>
+        <div class="stacked-bars">
+          <div class="stacked-bar"><div class="s5xx" style="height:4px"></div><div class="s4xx" style="height:12px"></div></div>
+          <div class="stacked-bar"><div class="s5xx" style="height:20px"></div><div class="s4xx" style="height:65px"></div></div>
+          <div class="stacked-bar"><div class="s5xx" style="height:2px"></div><div class="s4xx" style="height:5px"></div></div>
+          <div class="stacked-bar"><div class="s5xx" style="height:6px"></div><div class="s4xx" style="height:10px"></div></div>
+          <div class="stacked-bar"><div class="s5xx" style="height:15px"></div><div class="s4xx" style="height:45px"></div></div>
+          <div class="stacked-bar"><div class="s5xx" style="height:8px"></div><div class="s4xx" style="height:20px"></div></div>
+          <div class="stacked-bar"><div class="s5xx" style="height:5px"></div><div class="s4xx" style="height:14px"></div></div>
+        </div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx-secondary);margin-top:14px;margin-bottom:4px">BankH (Perf 0003)</div>
+        <div class="stacked-bars">
+          <div class="stacked-bar"><div class="s5xx" style="height:2px"></div><div class="s4xx" style="height:8px"></div></div>
+          <div class="stacked-bar"><div class="s5xx" style="height:5px"></div><div class="s4xx" style="height:15px"></div></div>
+          <div class="stacked-bar"><div class="s5xx" style="height:8px"></div><div class="s4xx" style="height:25px"></div></div>
+          <div class="stacked-bar"><div class="s5xx" style="height:12px"></div><div class="s4xx" style="height:30px"></div></div>
+          <div class="stacked-bar"><div class="s5xx" style="height:3px"></div><div class="s4xx" style="height:10px"></div></div>
+          <div class="stacked-bar"><div class="s5xx" style="height:4px"></div><div class="s4xx" style="height:12px"></div></div>
+          <div class="stacked-bar"><div class="s5xx" style="height:2px"></div><div class="s4xx" style="height:6px"></div></div>
+        </div>
+        <div class="stacked-xlabels"><span>May 1</span><span>May 2</span><span>May 3</span><span>May 4</span><span>May 5</span><span>May 6</span><span>May 7</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Option C: Cards + Timeline -->
+  <div class="card">
+    <span class="tag">Option C</span>
+    <div class="card-title">Cards + Failure Timeline</div>
+    <div class="card-desc">Big number cards at top (total 4xx, total 5xx, failure rate). Below: a reverse-chronological timeline of recent failure events with error codes.</div>
+    <div class="mock">
+      <div class="cards-row">
+        <div class="fail-card"><div class="fail-card-val" style="color:var(--fl-caution)">3,620</div><div class="fail-card-label">4xx Errors</div></div>
+        <div class="fail-card"><div class="fail-card-val" style="color:var(--fl-danger)">980</div><div class="fail-card-label">5xx Errors</div></div>
+        <div class="fail-card"><div class="fail-card-val" style="color:var(--tx-link)">0.2%</div><div class="fail-card-label">Failure Rate</div></div>
+        <div class="fail-card"><div class="fail-card-val" style="color:var(--fl-success)">2.3M</div><div class="fail-card-label">Processed OK</div></div>
+      </div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--fl-danger)"></div>
+          <div class="tl-time">2m ago</div>
+          <div class="tl-msg"><strong>FeaturePerfEP</strong> — Transaction rejected<span class="tl-code tl-5xx">503</span></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--fl-caution)"></div>
+          <div class="tl-time">8m ago</div>
+          <div class="tl-msg"><strong>BankH</strong> — Invalid payload schema<span class="tl-code tl-4xx">422</span></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--fl-caution)"></div>
+          <div class="tl-time">14m ago</div>
+          <div class="tl-msg"><strong>FeaturePerfEP</strong> — Missing required field<span class="tl-code tl-4xx">400</span></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--fl-danger)"></div>
+          <div class="tl-time">23m ago</div>
+          <div class="tl-msg"><strong>BankH</strong> — Upstream timeout<span class="tl-code tl-5xx">504</span></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--fl-caution)"></div>
+          <div class="tl-time">31m ago</div>
+          <div class="tl-msg"><strong>FeaturePerfEP</strong> — Duplicate transaction ID<span class="tl-code tl-4xx">409</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

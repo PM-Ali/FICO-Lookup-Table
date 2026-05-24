@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Author Table Definition</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:fds-icons;src:url("fds-icons.woff2") format("woff2")}
+[class^=fi-],[class*=" fi-"]{font-family:fds-icons,serif!important;font-style:normal;-webkit-font-smoothing:antialiased}
+.fi-notifications:before{content:"\ea81"}.fi-search:before{content:"\ea97"}.fi-home:before{content:"\ea61"}
+.fi-task:before{content:"\eaa7"}.fi-arrow_forward:before{content:"\ea0c"}.fi-arrow_back:before{content:"\ea08"}
+.fi-settings:before{content:"\ea9b"}.fi-add:before{content:"\ea02"}.fi-close:before{content:"\ea28"}
+.fi-check:before{content:"\ea21"}.fi-check_circle:before{content:"\ea23"}.fi-approval:before{content:"\ea06"}
+.fi-deployed_code:before{content:"\ea35"}.fi-grid_view:before{content:"\ea5b"}.fi-list_alt:before{content:"\ea6f"}
+.fi-diamond:before{content:"\ea39"}.fi-dataset:before{content:"\ea31"}.fi-description:before{content:"\ea37"}
+.fi-shield:before{content:"\ea9f"}.fi-shield_fill:before{content:"\eaa0"}.fi-policy:before{content:"\ea8b"}
+.fi-warning:before{content:"\eab4"}.fi-flag:before{content:"\ea50"}.fi-light_mode:before{content:"\ea6b"}
+.fi-dark_mode:before{content:"\ea2f"}.fi-arrow_menu_close:before{content:"\ea0e"}.fi-arrow_menu_open:before{content:"\ea0f"}
+.fi-person:before{content:"\ea89"}.fi-business_composability:before{content:"\ea19"}.fi-database:before{content:"\ea2d"}
+.fi-mode_heat:before{content:"\ea79"}.fi-upload:before{content:"\eaae"}.fi-download:before{content:"\ea3e"}
+.fi-edit:before{content:"\ea44"}.fi-timelapse:before{content:"\eaab"}.fi-play_circle:before{content:"\ea8d"}.fi-intelligent_decisions:before{content:"\ea65"}
+.fi-tune:before{content:"\eaac"}.fi-info:before{content:"\ea63"}.fi-visibility:before{content:"\eab0"}
+.fi-refresh:before{content:"\ea91"}.fi-delete:before{content:"\ea33"}.fi-rocket_launch:before{content:"\ea93"}
+.fi-pie_chart:before{content:"\ea8c"}.fi-open_in_new:before{content:"\ea83"}.fi-lock:before{content:"\ea73"}.fi-calendar_today:before{content:"\ea1b"}
+:root,:root[data-theme="dark"]{--sf:#101b22;--sfc:#16252f;--sfr:#1c2e3d;--sfh:#1a3a5c;--sfd:#304552;--tp:#fbfbfb;--ts:#d0d6da;--td:#5e707a;--tl:#79a7ff;--sk:#5e707a;--skf:#aac5fb;--gs:#66e5c5;--gi:#b5acff;--gd:#ffa5a9;--gc:#ffde33;--nb:#101b22;--nbo:#5e707a;--nab:#1a3a5c;--nat:#79a7ff;--rh:rgba(28,46,61,.6)}
+:root[data-theme="light"]{--sf:#f8f8f8;--sfc:#ffffff;--sfr:#e7eaec;--sfh:#e9f0fe;--sfd:#e7eaec;--tp:#0c1013;--ts:#5e707a;--td:#8a99a3;--tl:#0a6de6;--sk:#b9c2c8;--skf:#79a7ff;--gs:#00855d;--gi:#695ecc;--gd:#c94a51;--gc:#8a7300;--nb:#ffffff;--nbo:#b9c2c8;--nab:#e9f0fe;--nat:#0a6de6;--rh:rgba(0,0,0,.04)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf);color:var(--tp);font-family:'Inter',Arial,sans-serif;font-size:14px;line-height:20px;min-height:100vh;display:flex}
+.sb{width:220px;min-height:100vh;background:var(--nb);border-right:1px solid var(--nbo);position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:100;overflow:hidden}
+.sb-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 12px}
+.sb-logo{font-size:14px;font-weight:600;color:var(--tp)}
+.ng{padding:0 0 8px}.ng-l{padding:8px 16px 4px;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--td)}
+.ni{display:flex;align-items:center;gap:10px;padding:0 16px;height:34px;font-size:14px;color:var(--ts);cursor:pointer;transition:background .1s;text-decoration:none;border-left:3px solid transparent;white-space:nowrap}
+.ni:hover{background:var(--sfr);color:var(--tp)}.ni.act{background:var(--nab);color:var(--nat);border-left-color:#0a6de6;font-weight:600}
+.ni i{width:18px;text-align:center;font-size:14px;flex-shrink:0}
+.sb-bt{margin-top:auto;border-top:1px solid var(--nbo);padding:8px 0}
+.ua{width:26px;height:26px;border-radius:50%;background:#0a6de6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+.mn{margin-left:220px;flex:1;padding:24px 32px;max-width:1200px}
+.pg-bk{font-size:12px;color:var(--tl);text-decoration:none;display:inline-flex;align-items:center;gap:4px;margin-bottom:12px}.pg-bk:hover{text-decoration:underline}
+.pg-t{font-size:20px;font-weight:600;line-height:26px;margin-bottom:4px;display:flex;align-items:center;gap:12px}
+.pg-s{font-size:12px;color:var(--ts);margin-bottom:24px}
+.bdg{display:inline-flex;padding:2px 9px;border-radius:999px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;text-transform:uppercase}
+.bdg-d{background:rgba(181,172,255,.12);color:var(--gi)}.bdg-p{background:rgba(102,229,197,.12);color:var(--gs)}
+.stp{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;position:relative;padding:0 16px}
+.stp::before{content:'';position:absolute;top:18px;left:56px;right:56px;height:2px;background:var(--sk);z-index:0}
+.st{display:flex;flex-direction:column;align-items:center;gap:6px;z-index:1;cursor:pointer;min-width:80px}
+.st-n{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;border:2px solid #0a6de6;background:var(--sf);color:#0a6de6;transition:all .2s}
+.st.on .st-n{background:#0a6de6;border-color:#0a6de6;color:#fff}
+.st.ok .st-n{background:#00855d;border-color:#00855d;color:#fff}
+.st-l{font-size:11px;color:var(--td);text-align:center;font-weight:500}.st.on .st-l{color:var(--tp);font-weight:600}.st.ok .st-l{color:var(--gs)}
+.pn{display:none}.pn.on{display:block}
+.cd{background:var(--sfc);border:1px solid var(--sk);border-radius:8px;padding:20px;margin-bottom:16px}
+.cd-t{font-size:14px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}.cd-t i{color:var(--tl)}
+.fr{display:flex;gap:16px;margin-bottom:12px}.fg{flex:1;display:flex;flex-direction:column;gap:4px}
+.fl{font-size:12px;font-weight:600;color:var(--ts)}.fl .rq{color:var(--gd)}
+.fi,.fs,.ft{background:var(--sfr);border:1px solid var(--sk);border-radius:6px;color:var(--tp);font-family:inherit;font-size:14px;padding:8px 12px;outline:none;transition:border-color .12s;width:100%}
+.fi:focus,.fs:focus,.ft:focus{border-color:var(--skf)}.ft{resize:vertical;min-height:60px}.fs{cursor:pointer}
+.tcs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.tc{background:var(--sfc);border:2px solid var(--sk);border-radius:8px;padding:20px;cursor:pointer;transition:all .15s;text-align:center}
+.tc:hover{border-color:var(--tl);background:var(--sfr)}.tc.sel{border-color:#0a6de6;background:var(--sfh)}
+.tc-i{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 12px}
+.tc-t{font-size:14px;font-weight:600;margin-bottom:4px}.tc-d{font-size:12px;color:var(--ts);line-height:16px}
+.lbr{display:none;margin-top:12px;gap:8px;justify-content:center;flex-wrap:wrap}.lbr.sh{display:flex}
+.lb{padding:4px 12px;border-radius:999px;border:1px solid var(--sk);background:transparent;color:var(--ts);font-size:12px;cursor:pointer;font-family:'JetBrains Mono',monospace;transition:all .12s}
+.lb:hover{border-color:var(--skf)}.lb.on{background:var(--sfh);border-color:var(--skf);color:var(--tp)}
+.tg{display:inline-flex;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;font-family:'JetBrains Mono',monospace}
+.tg-b{background:rgba(10,109,230,.12);color:var(--tl)}.tg-g{background:rgba(102,229,197,.12);color:var(--gs)}
+.tg-r{background:rgba(255,165,169,.12);color:var(--gd)}.tg-p{background:rgba(181,172,255,.12);color:var(--gi)}
+.tg-y{background:rgba(255,222,51,.12);color:var(--gc)}.tg-n{background:rgba(94,112,122,.12);color:var(--td)}
+.dt{width:100%;border-collapse:collapse}.dt thead tr{border-bottom:1px solid var(--sk)}
+.dt th{padding:8px 12px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--td);text-align:left}
+.dt tbody tr{border-bottom:1px solid var(--sk);transition:background .1s}.dt tbody tr:hover{background:var(--rh)}
+.dt td{padding:10px 12px;font-size:14px;vertical-align:middle}.dt .mn2{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ts)}
+.cb{width:18px;height:18px;accent-color:#0a6de6;cursor:pointer}
+.uz{border:2px dashed var(--sk);border-radius:8px;padding:32px;text-align:center;cursor:pointer;transition:border-color .15s}
+.uz:hover{border-color:var(--tl)}.uz i{font-size:32px;color:var(--td);display:block;margin-bottom:8px}
+.mr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(94,112,122,.2)}
+.mr-f{flex:1;font-size:14px;font-weight:500}.mr-a{color:var(--td);font-size:16px}
+.sl{display:flex;align-items:center;gap:12px;padding:8px 0}
+.sl-l{width:120px;font-size:13px;font-weight:500}
+.sl-t{flex:1;height:6px;background:var(--sfr);border-radius:3px;overflow:hidden}
+.sl-f{height:100%;background:#0a6de6;border-radius:3px}
+.sl-v{width:50px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--tl)}
+.tb{height:24px;border-radius:12px;display:flex;overflow:hidden;margin:12px 0}
+.tb-g{background:linear-gradient(90deg,#00855d,#33ddb1);flex:4}
+.tb-y{background:linear-gradient(90deg,#ccab00,#ffde33);flex:4}
+.tb-r{background:linear-gradient(90deg,#c94a51,#ff6970);flex:2}
+.tb-lb{display:flex;justify-content:space-between;font-size:11px;color:var(--td);font-family:'JetBrains Mono',monospace}
+.tw{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(94,112,122,.2)}
+.tw-i{display:flex;flex-direction:column;gap:2px}.tw-t{font-size:14px;font-weight:500}.tw-d{font-size:12px;color:var(--td)}
+.tgl{width:40px;height:22px;background:var(--sfd);border-radius:11px;position:relative;cursor:pointer;transition:background .15s;border:none;flex-shrink:0}
+.tgl.on{background:#0a6de6}.tgl::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .15s}.tgl.on::after{transform:translateX(18px)}
+.rs{display:flex;align-items:center;gap:16px;padding:16px;background:var(--sfr);border-radius:8px;margin-bottom:16px}
+.sc{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;font-family:'JetBrains Mono',monospace}
+.sc-a{background:rgba(201,74,81,.15);color:var(--gd);border:2px solid var(--gd)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:6px;border:none;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .12s}
+.btn-p{background:#0a6de6;color:#fff}.btn-p:hover{background:#6395f8}
+.btn-g{background:transparent;color:var(--ts);border:1px solid var(--sk)}.btn-g:hover{background:var(--sfr);color:var(--tp)}
+.btn-s{background:#00855d;color:#fff}.btn-s:hover{background:#33ddb1;color:#003b2c}
+.br{display:flex;justify-content:space-between;margin-top:24px;padding-top:16px;border-top:1px solid var(--sk)}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sc2{background:var(--sfr);border-radius:8px;padding:16px}
+.sc2-h{font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.sc2-r{display:flex;justify-content:space-between;padding:4px 0;font-size:13px}.sc2-l{color:var(--ts)}.sc2-v{color:var(--tp);font-weight:500}
+.pt{display:flex;gap:4px;margin-bottom:16px}.ptb{padding:6px 14px;border-radius:999px;border:1px solid var(--sk);background:transparent;color:var(--ts);font-size:13px;font-weight:500;cursor:pointer;transition:all .12s;font-family:inherit}
+.ptb:hover{border-color:var(--skf)}.ptb.on{background:#0a6de6;border-color:#0a6de6;color:#fff}
+.ni-exp{position:relative}
+.ni-exp .ni-sub{display:none;position:absolute;left:100%;top:0;background:var(--sfc);border:1px solid var(--sk);border-radius:8px;min-width:180px;padding:6px 0;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.ni-exp:hover .ni-sub{display:block}
+.ni-si{display:block;padding:8px 16px;font-size:13px;color:var(--ts);cursor:pointer;transition:background .1s}
+.ni-si:hover{background:var(--sfr);color:var(--tp)}
+.ni .ni-ext{margin-left:auto;font-size:10px;color:var(--td)}
+.col-btn{background:none;border:none;color:var(--td);cursor:pointer;font-size:14px;padding:8px 16px;width:100%;text-align:left;transition:color .1s}
+.col-btn:hover{color:var(--tp)}
+.thm-btn{display:flex;align-items:center;gap:10px;padding:0 16px;height:34px;font-size:14px;color:var(--ts);cursor:pointer;border:none;background:none;width:100%;font-family:inherit;transition:background .1s}
+.thm-btn:hover{background:var(--sfr);color:var(--tp)}
+.sb.collapsed .sb-logo,.sb.collapsed .ng-l,.sb.collapsed .ni span:not(.ua),.sb.collapsed .ni-ext,.sb.collapsed #thLabel{display:none}
+.sb.collapsed .ni{justify-content:center;padding:0;height:38px}
+.sb.collapsed .sb-hd{justify-content:center;padding:12px 8px}
+.sb.collapsed .sb-hd i{display:none}
+.sb.collapsed .col-btn{text-align:center;padding:8px}
+.sb.collapsed .thm-btn{justify-content:center;padding:0}
+.sb.collapsed div[style*="padding:0 12px"]{display:none}
+.uc-sel{background:var(--sfr);border:1px solid var(--sk);border-radius:6px;padding:7px 12px;color:var(--tp);font-family:inherit;font-size:13px;min-width:220px;cursor:pointer;outline:none;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235e707a'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.uc-sel:focus{border-color:var(--skf)}.uc-sel option{background:var(--sfc);color:var(--tp)}
+.chip{display:inline-flex;padding:4px 10px;border-radius:6px;border:1px solid var(--sk);color:var(--td);font-size:11px;cursor:pointer;transition:all .12s;background:transparent}
+.chip:hover{border-color:var(--td);color:var(--ts)}
+.chip.sel{background:var(--sfh);border-color:var(--skf);color:var(--tl);font-weight:500}
+.btn-ai{background:linear-gradient(135deg,rgba(181,172,255,.15),rgba(121,167,255,.15));border:1px solid var(--gi);color:var(--gi);display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:6px;font-family:inherit;font-size:12px;font-weight:500;cursor:pointer}
+.btn-ai:hover{background:linear-gradient(135deg,rgba(181,172,255,.25),rgba(121,167,255,.25))}
+.btn-add{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:6px;border:1px dashed var(--sk);background:transparent;color:var(--ts);font-family:inherit;font-size:12px;font-weight:500;cursor:pointer}
+.btn-add:hover{background:var(--sfr);border-color:var(--td)}
+.btn-rm{border:none;background:none;color:var(--td);padding:4px;cursor:pointer;font-size:14px;border-radius:4px;width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+.btn-rm:hover{background:rgba(255,165,169,.1);color:var(--gd)}
+.detail{background:var(--sf);border-top:1px solid var(--sk);padding:14px 16px}
+.detail-label{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--td);margin-bottom:6px}
+.sl2-wrap{display:flex;align-items:center;gap:10px}
+.sl2-track{flex:1;height:4px;background:var(--sfr);border-radius:2px;position:relative}
+.sl2-fill{height:100%;border-radius:2px;position:absolute;left:0;top:0}
+.sl2-fill-s{background:linear-gradient(90deg,var(--gs),var(--gc))}
+.sl2-fill-w{background:var(--tl)}
+.sl2-thumb{position:absolute;top:-6px;width:16px;height:16px;background:var(--sfc);border-radius:50%;border:2px solid var(--tl);cursor:grab;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sl2-val{background:var(--sfr);border:1px solid var(--sk);border-radius:4px;padding:2px 6px;width:38px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500}
+.sl2-range{display:flex;justify-content:space-between;margin-top:2px;font-size:9px;color:var(--td);font-family:'JetBrains Mono',monospace}
+.wbar{display:flex;align-items:center;gap:6px}
+.wbar-t{width:64px;height:3px;background:var(--sfr);border-radius:2px}
+.wbar-f{height:100%;background:var(--tl);border-radius:2px}
+.wbar-v{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tl)}
+@media(max-width:768px){.sb{display:none}.mn{margin-left:0!important;padding:16px}.tcs{grid-template-columns:1fr}.sg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="sb">
+<div class="sb-hd"><a href="iris-tables-summary-v8.html" class="sb-logo" style="text-decoration:none;color:inherit">FICO Platform</a><i class="fi-notifications" style="color:var(--td);cursor:pointer"></i></div>
+<div style="padding:0 12px 12px"><div style="position:relative"><i class="fi-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--td);font-size:13px;pointer-events:none"></i><input type="text" placeholder="Search" autocomplete="off" style="width:100%;background:var(--sfr);border:1px solid var(--sk);border-radius:6px;color:var(--tp);font-family:inherit;font-size:13px;padding:7px 10px 7px 30px;outline:none"></div></div>
+<div style="padding:0 12px 16px"><button style="width:100%;background:#0a6de6;color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:13px;font-weight:600;padding:9px 0;cursor:pointer">+ Create</button></div>
+<div class="ng"><div class="ng-l">Your Work</div>
+<a class="ni" href="iris-tables-summary-v8.html"><i class="fi-home"></i>My Work</a>
+<a class="ni"><i class="fi-task"></i>Assigned Tasks</a></div>
+<div class="ng"><div class="ng-l">List Management</div>
+<a class="ni" href="iris-tables-summary-v8.html"><i class="fi-list_alt"></i>Reference Tables</a></div>
+<div class="ng"><div class="ng-l">Compositions</div>
+<a class="ni"><i class="fi-intelligent_decisions"></i>Transactional</a>
+<a class="ni"><i class="fi-approval"></i>Approvals</a>
+<a class="ni"><i class="fi-deployed_code"></i>Deployments</a></div>
+<div class="ng"><div class="ng-l">Data and Composition Asset</div>
+<a class="ni"><i class="fi-grid_view"></i>Explore All Assets</a>
+<div class="ni-exp"><a class="ni"><i class="fi-database"></i>Data Asset, Schemas <span class="ni-ext">&#9656;</span></a>
+<div class="ni-sub"><a class="ni-si">Schemas</a><a class="ni-si">Data Transformations</a><a class="ni-si">Endpoints</a><a class="ni-si">API Connectors</a><a class="ni-si">Task Definitions</a></div></div>
+<div class="ni-exp"><a class="ni"><i class="fi-dataset"></i>Logic Assets <span class="ni-ext">&#9656;</span></a>
+<div class="ni-sub"><a class="ni-si">Rulesets</a><a class="ni-si">Expressions</a><a class="ni-si">Aggregations</a></div></div>
+<a class="ni act"><i class="fi-list_alt"></i>Reference Files</a>
+<div class="ni-exp"><a class="ni"><i class="fi-pie_chart"></i>Feature Management <span class="ni-ext">&#9656;</span></a>
+<div class="ni-sub"><a class="ni-si">Business Term Sets</a><a class="ni-si">Primitives</a><a class="ni-si">Hotlists</a></div></div></div>
+<div class="ng"><div class="ng-l">Monitor, Improve and Learn</div>
+<a class="ni"><i class="fi-description"></i>Test Cases</a>
+<a class="ni"><i class="fi-rocket_launch"></i>Test Executions</a></div>
+<div class="ng"><div class="ng-l">Solutions</div>
+<a class="ni"><i class="fi-shield"></i>Fraud Solution <span class="ni-ext">&#8599;</span></a></div>
+<div class="sb-bt">
+<button class="col-btn" onclick="toggleSidebar()" id="colBtn"><i class="fi-arrow_menu_close"></i> Collapse</button>
+<a class="ni"><i class="fi-settings"></i>Settings</a>
+<button class="thm-btn" onclick="toggleTheme()"><i class="fi-dark_mode" id="thIcon" style="width:18px;text-align:center;font-size:14px"></i><span id="thLabel">Light Mode</span></button>
+<a class="ni"><span class="ua">AK</span>Ali Khan</a>
+</div>
+</nav>
+<div class="mn">
+<a class="pg-bk" href="iris-tables-summary-v8.html"><i class="fi-arrow_back"></i> Back to Reference Tables</a>
+<div class="pg-t">Authoring Matching Strategy <span class="bdg bdg-d">Draft</span></div>
+<div class="pg-s">Define lookup rules for pricing reference data against external data sources</div>
+
+<div class="stp" id="stepper">
+<div class="st on" onclick="go(1)"><div class="st-n">1</div><div class="st-l">Overview & Watchlist</div></div>
+<div class="st" onclick="go(2)"><div class="st-n">2</div><div class="st-l">Field Mapping</div></div>
+<div class="st" onclick="go(3)"><div class="st-n">3</div><div class="st-l">Conditions & Output</div></div>
+<div class="st" onclick="go(4)"><div class="st-n">4</div><div class="st-l">Review</div></div>
+</div>
+
+<!-- STEP 1: Overview & Data Source -->
+<div class="pn on" id="p1">
+<div class="cd">
+<!-- Use Case -->
+<div class="cd-t"><i class="fi-dataset"></i> Use Case <span class="rq">*</span></div>
+<div style="margin-bottom:12px">
+<select class="uc-sel"><option>Fraud File</option><option selected>Reference File</option><option>FICO Market Place</option><option>3rd Party Data</option><option disabled>──────────</option><option disabled>KYC List — Coming Soon</option><option disabled>Database Connector — Coming Soon</option></select>
+</div>
+
+<div class="cd-t"><i class="fi-edit"></i> Strategy Details</div>
+<div class="fr" style="margin-bottom:8px"><div class="fg"><div class="fl">Strategy Name <span class="rq">*</span></div><input class="fi" value="Pricing Table"></div>
+<div class="fg"><div class="fl">Owner</div><input class="fi" value="Ali Khan"></div></div>
+<div class="fg" style="margin-bottom:10px"><div class="fl">Description</div><textarea class="ft" style="min-height:40px">Define pricing rules based on reference data from external sources. Map input conditions to output pricing decisions.</textarea></div>
+
+<div style="border-top:1px solid var(--sk);padding-top:10px;margin-top:4px">
+<div class="fl" style="margin-bottom:6px">Configurations <span class="rq">*</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px">
+<label style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:4px;cursor:pointer;background:var(--sfh);border:1px solid var(--skf);font-size:12px"><input type="checkbox" class="cb" checked style="width:14px;height:14px"> <span style="font-weight:500">Real-time</span></label>
+<label style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:4px;cursor:pointer;background:var(--sfh);border:1px solid var(--skf);font-size:12px"><input type="checkbox" class="cb" checked style="width:14px;height:14px"> <span style="font-weight:500">Batch</span></label>
+</div>
+<div class="fl" style="margin-bottom:6px">Data Exchange</div>
+<select class="fs" multiple style="font-size:12px;padding:0;height:auto;min-height:unset">
+<option selected style="padding:4px 10px">Local Sharing — Read and Write</option>
+<option style="padding:4px 10px">Local Sharing — Read Only</option>
+</select>
+<div style="background:var(--sfh);border:1px solid rgba(121,167,255,.15);border-radius:4px;padding:6px 10px;margin-top:6px;display:flex;align-items:flex-start;gap:6px">
+<i class="fi-info" style="color:var(--tl);margin-top:1px;flex-shrink:0;font-size:12px"></i>
+<span style="font-size:10px;color:var(--ts);line-height:14px"><strong style="color:var(--tl)">Local</strong> = data exchange within Subscriber Units (SU) of the same Organization Unit.</span>
+</div>
+</div>
+
+<div style="border-top:1px solid var(--sk);padding-top:10px;margin-top:10px">
+<div class="fl" style="margin-bottom:6px">Tags</div>
+<div style="display:flex;flex-wrap:wrap;gap:4px">
+<span class="tg tg-b">mortgage-pricing</span><span class="tg tg-p">dynamic-pricing</span><span class="tg tg-g">reference-data</span>
+<span style="display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;border:1px dashed var(--sk);font-size:10px;color:var(--td);cursor:pointer"><i class="fi-add" style="font-size:9px"></i> Add</span>
+</div>
+</div>
+</div>
+
+<div style="height:1px;background:var(--sk);margin:16px 0;opacity:.4"></div>
+
+<div class="cd" style="padding:14px 16px"><div class="cd-t" style="margin-bottom:8px"><i class="fi-database"></i> Reference File <span class="tg tg-g" style="margin-left:6px">Active</span></div>
+<div style="font-size:12px;color:var(--ts);line-height:18px">Pricing reference data synced from external data sources for rate lookup and decision rules.</div>
+</div>
+
+<div class="cd"><div class="cd-t"><i class="fi-database"></i> Sync Data from Data Sources <span class="tg tg-g" style="margin-left:8px">Confirmed</span></div>
+<div style="font-size:12px;color:var(--ts);margin-bottom:16px">Pull reference data from external data sources. Pricing tables, rate schedules, and decision parameters synced on a configurable frequency.</div>
+<div style="display:flex;gap:8px;margin-bottom:16px">
+<button class="btn btn-p ptb on" id="cmFico" onclick="setCM('fico')" style="border-radius:999px;padding:6px 16px;font-size:13px">FICO Case Manager</button>
+<button class="btn btn-g ptb" id="cmExt" onclick="setCM('ext')" style="border-radius:999px;padding:6px 16px;font-size:13px">External Case Manager</button>
+</div>
+<div id="cmFicoFields">
+<div style="background:var(--sfr);border-radius:8px;padding:16px;margin-bottom:12px">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><i class="fi-check_circle" style="color:var(--gs)"></i><span style="font-size:13px;font-weight:600">Auto-configured</span></div>
+<div style="font-size:12px;color:var(--ts);line-height:18px">Connection details have been automatically populated from the FICO Case Manager environment.</div>
+</div>
+<div class="fr"><div class="fg"><div class="fl">Host</div><input class="fi" value="casemanager.fico.internal" readonly style="opacity:.7"></div>
+<div class="fg"><div class="fl">Port</div><input class="fi" value="5432" readonly style="opacity:.7"></div>
+<div class="fg"><div class="fl">Database</div><input class="fi" value="fraud_watchlist_db" readonly style="opacity:.7"></div></div>
+<div class="fr"><div class="fg"><div class="fl">Schema</div><input class="fi" value="public" readonly style="opacity:.7"></div>
+<div class="fg"><div class="fl">Table / View</div><input class="fi" value="watchlist_entries" readonly style="opacity:.7"></div>
+<div class="fg"><div class="fl">Sync Frequency</div><select class="fs"><option>Real-time</option><option selected>Every 15 min</option><option>Hourly</option><option>Daily</option></select></div></div>
+</div>
+<div id="cmExtFields" style="display:none">
+<div style="background:rgba(255,222,51,.08);border-radius:8px;padding:16px;margin-bottom:12px;border:1px solid rgba(255,222,51,.2)">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><i class="fi-warning" style="color:var(--gc)"></i><span style="font-size:13px;font-weight:600">Manual Configuration Required</span></div>
+<div style="font-size:12px;color:var(--ts);line-height:18px">Enter your external Case Manager connection details below. Contact your system administrator for credentials.</div>
+</div>
+<div class="fr"><div class="fg"><div class="fl">Host / Endpoint <span class="rq">*</span></div><input class="fi" placeholder="cm.client.example.com"></div>
+<div class="fg"><div class="fl">Port <span class="rq">*</span></div><input class="fi" placeholder="5432"></div>
+<div class="fg"><div class="fl">Database Name <span class="rq">*</span></div><input class="fi" placeholder="fraud_db"></div></div>
+<div class="fr"><div class="fg"><div class="fl">Schema</div><input class="fi" placeholder="public"></div>
+<div class="fg"><div class="fl">Table / View <span class="rq">*</span></div><input class="fi" placeholder="watchlist_entries"></div>
+<div class="fg"><div class="fl">Auth Method</div><select class="fs"><option>Service Account</option><option>OAuth 2.0</option><option>API Key</option></select></div></div>
+<div class="fr"><div class="fg"><div class="fl">Username <span class="rq">*</span></div><input class="fi" placeholder="svc_user"></div>
+<div class="fg"><div class="fl">Password <span class="rq">*</span></div><input class="fi" type="password" placeholder="••••••••"></div>
+<div class="fg"><div class="fl">Sync Frequency</div><select class="fs"><option>Real-time</option><option selected>Every 15 min</option><option>Hourly</option><option>Daily</option></select></div></div>
+</div>
+<button class="btn btn-p" style="margin-top:8px"><i class="fi-refresh"></i> Test Connection</button>
+<div style="margin-top:8px;font-size:12px;color:var(--gs);display:flex;align-items:center;gap:4px"><i class="fi-check_circle"></i> Connected — 15,600 records available</div>
+</div>
+
+<div class="cd" style="padding:14px 16px">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+<span class="cd-t" style="margin-bottom:0"><i class="fi-list_alt"></i> Preview (Recent Records)</span>
+<button class="btn btn-g" onclick="var t=document.getElementById('previewTbl');var o=document.getElementById('previewOverlay');if(t.style.filter){t.style.filter='';t.style.userSelect='auto';o.style.display='none';this.innerHTML='<i class=\'fi-lock\'></i> Hide Data'}else{t.style.filter='blur(5px)';t.style.userSelect='none';o.style.display='flex'}" style="padding:4px 10px;font-size:11px"><i class="fi-visibility"></i> Reveal Data</button>
+</div>
+<div style="position:relative">
+<div id="previewOverlay" style="display:flex;position:absolute;inset:0;z-index:2;align-items:center;justify-content:center;background:rgba(16,27,34,.4);border-radius:6px;backdrop-filter:blur(2px)">
+<span style="font-size:12px;color:var(--ts);background:var(--sfc);padding:6px 14px;border-radius:6px;border:1px solid var(--sk)"><i class="fi-lock" style="margin-right:4px"></i> Click "Reveal Data" to view records</span>
+</div>
+<table class="dt" id="previewTbl" style="filter:blur(5px);user-select:none"><thead><tr><th>Credit Score</th><th>Segment</th><th>Account Type</th><th>Rate</th><th>Terms</th><th>Updated</th></tr></thead>
+<tbody>
+<tr><td class="mn2">750+</td><td>Prime</td><td>Mortgage</td><td class="mn2">5.25%</td><td class="mn2">30yr</td><td class="mn2">Today</td></tr>
+<tr><td class="mn2">700-749</td><td>Near-Prime</td><td>Mortgage</td><td class="mn2">5.75%</td><td class="mn2">30yr</td><td class="mn2">Today</td></tr>
+<tr><td class="mn2">650-699</td><td>Standard</td><td>Auto Loan</td><td class="mn2">7.50%</td><td class="mn2">60mo</td><td class="mn2">Yesterday</td></tr>
+<tr><td class="mn2">600-649</td><td>Sub-Prime</td><td>Personal</td><td class="mn2">12.99%</td><td class="mn2">36mo</td><td class="mn2">Apr 8</td></tr>
+<tr><td class="mn2">&lt;600</td><td>High-Risk</td><td>Secured</td><td class="mn2">18.50%</td><td class="mn2">12mo</td><td class="mn2">Apr 5</td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="br"><div></div><button class="btn btn-p" onclick="go(2)">Next: Field Mapping <i class="fi-arrow_forward"></i></button></div>
+</div>
+
+<!-- STEP 2: Field Mapping -->
+<div class="pn" id="p2">
+<div class="cd"><div class="cd-t"><i class="fi-dataset"></i> BTS Field Mapping</div>
+<div style="font-size:12px;color:var(--ts);margin-bottom:16px">Map incoming application fields (Business Term Set) to Reference File columns</div>
+<div style="display:flex;padding:8px 0;border-bottom:2px solid var(--sk);margin-bottom:4px">
+<div style="flex:1;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;letter-spacing:.06em">BTS Term (Incoming)</div>
+<div style="width:40px"></div>
+<div style="flex:1;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;letter-spacing:.06em">Watchlist Field</div>
+<div style="width:80px;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;text-align:center;letter-spacing:.06em">Required</div>
+<div style="width:60px;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;text-align:center;letter-spacing:.06em">Type</div>
+</div>
+<div class="mr"><div class="mr-f">Credit Score</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>credit_score</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb" checked></div><div style="width:60px;text-align:center"><span class="tg tg-p">Number</span></div></div>
+<div class="mr"><div class="mr-f">Bankruptcy Score</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>bankruptcy_score</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb" checked></div><div style="width:60px;text-align:center"><span class="tg tg-p">Number</span></div></div>
+<div class="mr"><div class="mr-f">Customer Segment</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>customer_segment</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb" checked></div><div style="width:60px;text-align:center"><span class="tg tg-g">Enum</span></div></div>
+<div class="mr"><div class="mr-f">Branch Code</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>branch_code</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Terms</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>loan_terms</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb" checked></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Account Type</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>account_type</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb" checked></div><div style="width:60px;text-align:center"><span class="tg tg-g">Enum</span></div></div>
+<div class="mr"><div class="mr-f">NSF Frequency</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>nsf_frequency</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-p">Number</span></div></div>
+<div class="mr" style="border:none"><div class="mr-f">Average Daily Balance</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>avg_daily_balance</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-p">Number</span></div></div>
+</div>
+<div class="br"><button class="btn btn-g" onclick="go(1)"><i class="fi-arrow_back"></i> Back</button><button class="btn btn-p" onclick="go(3)">Next: Conditions &amp; Output <i class="fi-arrow_forward"></i></button></div>
+</div>
+
+<!-- STEP 3: Conditions & Output -->
+<div class="pn" id="p3">
+
+<!-- Expressions (MFE) -->
+<div class="cd" style="padding:12px 16px;cursor:pointer" onclick="var b=document.getElementById('exprBody');b.style.display=b.style.display==='none'?'block':'none'">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<span style="font-size:13px;font-weight:600;color:var(--ts);display:flex;align-items:center;gap:6px"><i class="fi-mode_heat" style="color:var(--tl)"></i> Expressions <span class="tg tg-b" style="margin-left:4px">MFE</span></span>
+<div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--td)">Filter operations on incoming data</span><span style="color:var(--td);font-size:10px">&#9660;</span></div>
+</div>
+</div>
+<div id="exprBody" style="display:none">
+<div class="cd" style="border-top:none;border-top-left-radius:0;border-top-right-radius:0;margin-top:-16px;padding-top:0">
+<div style="background:var(--sf);border:1px solid var(--sk);border-radius:6px;padding:8px 12px;margin-bottom:10px;display:flex;align-items:center;gap:8px">
+<i class="fi-info" style="color:var(--tl);flex-shrink:0"></i>
+<span style="font-size:11px;color:var(--td)">Apply filter expressions to narrow or transform data before it reaches the input conditions. This component loads as a separate Micro Frontend.</span>
+</div>
+<div style="border:2px dashed var(--sk);border-radius:8px;padding:20px;text-align:center">
+<div style="font-size:20px;color:var(--td);margin-bottom:6px"><i class="fi-mode_heat"></i></div>
+<div style="font-size:12px;color:var(--ts);font-weight:500;margin-bottom:4px">Expression Builder (MFE)</div>
+<div style="font-size:11px;color:var(--td)">Filter, transform, and validate data before condition evaluation</div>
+<div style="display:flex;gap:6px;justify-content:center;margin-top:10px">
+<span style="background:var(--sfr);border:1px solid var(--sk);padding:3px 10px;border-radius:4px;font-size:10px;color:var(--ts);font-family:'JetBrains Mono',monospace">WHERE account_status = "active"</span>
+<span style="background:var(--sfr);border:1px solid var(--sk);padding:3px 10px;border-radius:4px;font-size:10px;color:var(--ts);font-family:'JetBrains Mono',monospace">AND loan_date >= "2024-01-01"</span>
+</div>
+<button class="btn btn-g" style="margin-top:12px;font-size:12px;padding:5px 14px">+ Add Expression</button>
+</div>
+</div>
+</div>
+
+<!-- Input Conditions -->
+
+<div class="cd">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+<span class="cd-t" style="margin-bottom:0"><i class="fi-tune"></i> Input Conditions</span>
+<button class="btn-add" onclick="document.getElementById('condTbl').querySelector('tbody').insertAdjacentHTML('beforeend',document.getElementById('condTpl').innerHTML)">+ Add Condition</button>
+</div>
+<div style="background:var(--sf);border:1px solid var(--sk);border-radius:6px;padding:8px 12px;margin-bottom:12px;display:flex;align-items:center;gap:8px">
+<i class="fi-info" style="color:var(--tl);flex-shrink:0"></i>
+<span style="font-size:11px;color:var(--td)">Define conditions that incoming data must meet. Conditions are evaluated with <strong style="color:var(--ts)">AND/OR</strong> logic. Check "Ignore if missing" to skip a condition when the field has no value.</span>
+</div>
+
+<table class="dt" id="condTbl"><thead><tr><th style="width:28px"></th><th>Field</th><th>Operator</th><th>Value</th><th style="width:70px">Logic</th><th style="width:90px;text-align:center">Ignore if missing</th><th style="width:28px"></th></tr></thead>
+<tbody>
+<tr><td class="mn2">1</td><td><select class="fs" style="width:140px"><option selected>Credit Score</option><option>Bankruptcy Score</option><option>Customer Segment</option><option>Branch Code</option><option>Terms</option><option>Account Type</option><option>NSF Frequency</option><option>Avg Daily Balance</option></select></td><td><select class="fs" style="width:90px"><option>&gt;=</option><option>&gt;</option><option>=</option><option>&lt;</option><option>&lt;=</option><option>between</option><option>in</option></select></td><td><input class="fi" style="width:100px" value="700"></td><td><select class="fs" style="width:60px"><option selected>AND</option><option>OR</option></select></td><td style="text-align:center"><input type="checkbox" class="cb"></td><td><button class="btn-rm">×</button></td></tr>
+<tr><td class="mn2">2</td><td><select class="fs" style="width:140px"><option>Credit Score</option><option selected>Customer Segment</option><option>Bankruptcy Score</option><option>Branch Code</option><option>Terms</option><option>Account Type</option><option>NSF Frequency</option><option>Avg Daily Balance</option></select></td><td><select class="fs" style="width:90px"><option selected>in</option><option>=</option><option>!=</option></select></td><td><input class="fi" style="width:100px" value="Prime, Near-Prime"></td><td><select class="fs" style="width:60px"><option selected>AND</option><option>OR</option></select></td><td style="text-align:center"><input type="checkbox" class="cb"></td><td><button class="btn-rm">×</button></td></tr>
+<tr><td class="mn2">3</td><td><select class="fs" style="width:140px"><option>Credit Score</option><option>Customer Segment</option><option selected>Account Type</option><option>Bankruptcy Score</option><option>Branch Code</option><option>Terms</option><option>NSF Frequency</option><option>Avg Daily Balance</option></select></td><td><select class="fs" style="width:90px"><option selected>=</option><option>!=</option><option>in</option></select></td><td><input class="fi" style="width:100px" value="Mortgage"></td><td><select class="fs" style="width:60px"><option selected>AND</option><option>OR</option></select></td><td style="text-align:center"><input type="checkbox" class="cb" checked></td><td><button class="btn-rm">×</button></td></tr>
+<tr><td class="mn2">4</td><td><select class="fs" style="width:140px"><option>Credit Score</option><option>Customer Segment</option><option>Account Type</option><option selected>NSF Frequency</option><option>Bankruptcy Score</option><option>Branch Code</option><option>Terms</option><option>Avg Daily Balance</option></select></td><td><select class="fs" style="width:90px"><option>&gt;=</option><option>&gt;</option><option>=</option><option selected>&lt;=</option><option>&lt;</option></select></td><td><input class="fi" style="width:100px" value="2"></td><td><span style="color:var(--td);font-size:11px">—</span></td><td style="text-align:center"><input type="checkbox" class="cb" checked></td><td><button class="btn-rm">×</button></td></tr>
+</tbody></table>
+<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--sk)">
+<button class="btn-add">+ Add Condition</button>
+</div>
+</div>
+<template id="condTpl"><tr><td class="mn2">?</td><td><select class="fs" style="width:140px"><option>Credit Score</option><option>Bankruptcy Score</option><option>Customer Segment</option><option>Branch Code</option><option>Terms</option><option>Account Type</option><option>NSF Frequency</option><option>Avg Daily Balance</option></select></td><td><select class="fs" style="width:90px"><option>=</option><option>!=</option><option>&gt;</option><option>&gt;=</option><option>&lt;</option><option>&lt;=</option><option>in</option><option>between</option></select></td><td><input class="fi" style="width:100px" placeholder="value"></td><td><select class="fs" style="width:60px"><option>AND</option><option>OR</option></select></td><td style="text-align:center"><input type="checkbox" class="cb"></td><td><button class="btn-rm">×</button></td></tr></template>
+
+<!-- Output Mapping -->
+<div class="cd">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+<span class="cd-t" style="margin-bottom:0"><i class="fi-dataset"></i> Output Mapping</span>
+<button class="btn-add">+ Add Output</button>
+</div>
+<div style="background:var(--sf);border:1px solid var(--sk);border-radius:6px;padding:8px 12px;margin-bottom:12px;display:flex;align-items:center;gap:8px">
+<i class="fi-info" style="color:var(--tl);flex-shrink:0"></i>
+<span style="font-size:11px;color:var(--td)">When all input conditions are met, these output values are returned. Map reference file columns to output fields.</span>
+</div>
+<table class="dt"><thead><tr><th>Output Field</th><th>Source Column</th><th>Default Value</th><th>Type</th><th style="width:28px"></th></tr></thead>
+<tbody>
+<tr style="background:var(--sfh)"><td><strong style="color:var(--tl)">Interest Rate</strong> <span class="tg tg-b" style="font-size:9px;margin-left:4px">Primary</span></td><td><select class="fs" style="width:160px"><option selected>base_rate</option><option>adjusted_rate</option><option>—</option></select></td><td><input class="fi" style="width:80px" value="5.25"></td><td><span class="tg tg-p">Number</span></td><td><button class="btn-rm">×</button></td></tr>
+<tr><td><strong>Rate Adjustment</strong></td><td><select class="fs" style="width:160px"><option>base_rate</option><option selected>rate_adjustment</option><option>—</option></select></td><td><input class="fi" style="width:80px" value="0.00"></td><td><span class="tg tg-p">Number</span></td><td><button class="btn-rm">×</button></td></tr>
+<tr><td><strong>Max LTV</strong></td><td><select class="fs" style="width:160px"><option selected>max_ltv</option><option>—</option></select></td><td><input class="fi" style="width:80px" value="80"></td><td><span class="tg tg-p">Number</span></td><td><button class="btn-rm">×</button></td></tr>
+<tr><td><strong>Pricing Tier</strong></td><td><select class="fs" style="width:160px"><option selected>pricing_tier</option><option>—</option></select></td><td><input class="fi" style="width:80px" value="Standard"></td><td><span class="tg tg-g">Enum</span></td><td><button class="btn-rm">×</button></td></tr>
+<tr style="border-bottom:none"><td><strong>Approval Flag</strong></td><td><select class="fs" style="width:160px"><option selected>auto_approve</option><option>—</option></select></td><td><input class="fi" style="width:80px" value="true"></td><td><span class="tg tg-b">Boolean</span></td><td><button class="btn-rm">×</button></td></tr>
+</tbody></table>
+</div>
+
+<div class="br"><button class="btn btn-g" onclick="go(2)"><i class="fi-arrow_back"></i> Back</button><button class="btn btn-p" onclick="go(4)">Next: Review <i class="fi-arrow_forward"></i></button></div>
+</div>
+<!-- STEP 4: Review & Deploy -->
+<div class="pn" id="p4">
+<div class="sg">
+<div class="sc2"><div class="sc2-h"><i class="fi-tune" style="margin-right:4px"></i> Strategy</div>
+<div class="sc2-r"><span class="sc2-l">Name</span><span class="sc2-v">Fraud Watchlist Screening</span></div>
+<div class="sc2-r"><span class="sc2-l">Type</span><span class="sc2-v">Real-time Screening</span></div>
+<div class="sc2-r"><span class="sc2-l">Owner</span><span class="sc2-v">Ali Khan</span></div>
+<div class="sc2-r"><span class="sc2-l">Status</span><span class="bdg bdg-d">Draft</span></div>
+</div>
+<div class="sc2"><div class="sc2-h"><i class="fi-shield" style="margin-right:4px"></i> Watchlist</div>
+<div class="sc2-r"><span class="sc2-l">Name</span><span class="sc2-v">Fraud Watchlist</span></div>
+<div class="sc2-r"><span class="sc2-l">Records</span><span class="sc2-v" style="font-family:'JetBrains Mono',monospace">15,600</span></div>
+<div class="sc2-r"><span class="sc2-l">Last Updated</span><span class="sc2-v">Today, 09:41</span></div>
+</div>
+<div class="sc2"><div class="sc2-h"><i class="fi-dataset" style="margin-right:4px"></i> Field Mapping</div>
+<div class="sc2-r"><span class="sc2-l">Mapped Fields</span><span class="sc2-v">9 of 9</span></div>
+<div class="sc2-r"><span class="sc2-l">Required</span><span class="sc2-v">First Name, Last Name</span></div>
+<div class="sc2-r"><span class="sc2-l">BTS Source</span><span class="sc2-v">Application BTS</span></div>
+</div>
+<div class="sc2"><div class="sc2-h"><i class="fi-visibility" style="margin-right:4px"></i> Matching Rules</div>
+<div class="sc2-r"><span class="sc2-l">Algorithms</span><span class="sc2-v">Jaro-Winkler, Soundex, Exact, Levenshtein</span></div>
+<div class="sc2-r"><span class="sc2-l">Min Fields</span><span class="sc2-v">2</span></div>
+<div class="sc2-r"><span class="sc2-l">Thresholds</span><span class="sc2-v">Dismiss &lt;40% | Review 40-80% | Alert &gt;80%</span></div>
+<div class="sc2-r"><span class="sc2-l">Stop Words</span><span class="sc2-v">Titles ON, Legal ON, Common OFF</span></div>
+</div>
+</div>
+
+<div class="cd" style="margin-top:16px"><div class="cd-t"><i class="fi-info"></i> Transposition Rules Active</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<span class="tg tg-g">DOB DD/MM Swap</span>
+<span class="tg tg-g">DOB &plusmn;2 Days</span>
+<span class="tg tg-g">Name First/Last Swap</span>
+<span class="tg tg-g">Initial Matching</span>
+<span class="tg tg-g">Address Abbreviations</span>
+<span class="tg tg-n">Year Transposition OFF</span>
+<span class="tg tg-n">Common Stop Words OFF</span>
+</div>
+</div>
+
+<div class="br">
+<button class="btn btn-g" onclick="go(3)"><i class="fi-arrow_back"></i> Back</button>
+<div style="display:flex;gap:8px">
+<button class="btn btn-g"><i class="fi-download"></i> Export JSON</button>
+<button class="btn btn-g"><i class="fi-edit"></i> Draft</button>
+<button class="btn btn-s" onclick="showToast()"><i class="fi-rocket_launch"></i> Publish</button>
+</div>
+</div>
+</div>
+
+</div><!-- end .mn -->
+
+<script>
+let cur=1;
+function go(n){
+  const steps=document.querySelectorAll('.st');
+  const panels=document.querySelectorAll('.pn');
+  // Mark completed
+  steps.forEach((s,i)=>{
+    s.classList.remove('on','ok');
+    if(i+1<n) s.classList.add('ok');
+    if(i+1===n) s.classList.add('on');
+  });
+  panels.forEach((p,i)=>{
+    p.classList.remove('on');
+    if(i+1===n) p.classList.add('on');
+  });
+  // Update done icons
+  steps.forEach((s,i)=>{
+    if(s.classList.contains('ok')){
+      s.querySelector('.st-n').innerHTML='<i class="fi-check"></i>';
+    } else {
+      s.querySelector('.st-n').textContent=i+1;
+    }
+  });
+  cur=n;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+// Checkbox highlight
+document.querySelectorAll('.cb').forEach(cb=>{
+  cb.addEventListener('change',function(){
+    const lbl=this.closest('label');
+    if(this.checked){lbl.style.background='var(--sfh)';lbl.style.borderColor='var(--skf)';}
+    else{lbl.style.background='transparent';lbl.style.borderColor='var(--sk)';}
+  });
+});
+function toggleTheme(){
+  const h=document.documentElement;
+  const d=h.getAttribute('data-theme')==='dark';
+  h.setAttribute('data-theme',d?'light':'dark');
+  document.getElementById('thIcon').className=d?'fi-light_mode fico-icon':'fi-dark_mode fico-icon';
+  document.getElementById('thLabel').textContent=d?'Dark Mode':'Light Mode';
+}
+function toggleSidebar(){
+  const sb=document.querySelector('.sb');
+  const mn=document.querySelector('.mn');
+  sb.classList.toggle('collapsed');
+  const c=sb.classList.contains('collapsed');
+  sb.style.width=c?'52px':'220px';
+  mn.style.marginLeft=c?'52px':'220px';
+  document.getElementById('colBtn').innerHTML=c?'<i class="fi-arrow_menu_open"></i>':'<i class="fi-arrow_menu_close"></i> Collapse';
+}
+function setCM(type){
+  document.getElementById('cmFico').className=type==='fico'?'btn btn-p ptb on':'btn btn-g ptb';
+  document.getElementById('cmExt').className=type==='ext'?'btn btn-p ptb on':'btn btn-g ptb';
+  document.getElementById('cmFicoFields').style.display=type==='fico'?'block':'none';
+  document.getElementById('cmExtFields').style.display=type==='ext'?'block':'none';
+}
+function showToast(){
+  var t=document.createElement('div');
+  t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#00855d;color:#fff;padding:12px 24px;border-radius:8px;font-size:14px;font-weight:600;z-index:9999;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:fadeIn .3s ease';
+  t.innerHTML='<i class="fi-check_circle"></i> Strategy published successfully';
+  document.body.appendChild(t);
+  setTimeout(function(){window.location.href='iris-tables-summary-v10.html'},2000);
+}
+</script>
+</body>
+</html>

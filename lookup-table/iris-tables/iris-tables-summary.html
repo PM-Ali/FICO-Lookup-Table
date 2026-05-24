@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IRIS — Data Sources</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    /* ── IRIS Design Tokens — Dark ── */
+    :root {
+      --surface-primary:    #101b22;
+      --surface-container:  #16252f;
+      --surface-disabled:   #304552;
+      --surface-hover:      #1a3a5c;
+      --text-primary:       #fbfbfb;
+      --text-secondary:     #d0d6da;
+      --text-disabled:      #5e707a;
+      --text-link:          #79a7ff;
+      --text-danger:        #ffa5a9;
+      --stroke-primary:     #5e707a;
+      --stroke-focus:       #aac5fb;
+      --stroke-danger:      #ffa5a9;
+      --fill-success:       #66e5c5;
+      --fill-danger:        #ffa5a9;
+      --fill-info:          #b5acff;
+      --fill-warning:       #ffd27a;
+      --btn-primary:        #0a6de6;
+      --btn-primary-hover:  #6395f8;
+      --btn-primary-active: #2056c3;
+      --space-2xs: 4px;
+      --space-xs:  8px;
+      --space-sm:  12px;
+      --space-md:  16px;
+      --space-lg:  24px;
+      --space-xl:  32px;
+      --radius-xs: 4px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--surface-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      line-height: 20px;
+      min-height: 100vh;
+      padding: var(--space-lg);
+    }
+
+    .app { max-width: 1160px; margin: 0 auto; }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid var(--stroke-primary);
+    }
+    .header-title  { font-size: 20px; font-weight: 600; line-height: 26px; }
+    .header-sub    { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .header-actions { display: flex; gap: var(--space-xs); align-items: center; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--radius-xs); border: none;
+      font-family: inherit; font-size: 14px; font-weight: 600; line-height: 20px;
+      cursor: pointer; white-space: nowrap; transition: background 0.12s, color 0.12s;
+    }
+    .btn-primary { background: var(--btn-primary); color: #fbfbfb; }
+    .btn-primary:hover { background: var(--btn-primary-hover); }
+    .btn-ghost {
+      background: transparent; color: var(--text-secondary);
+      border: 1px solid var(--stroke-primary);
+    }
+    .btn-ghost:hover { background: var(--surface-disabled); color: var(--text-primary); }
+
+    /* ── View Toggle ── */
+    .view-toggle {
+      display: flex;
+      background: var(--surface-container);
+      border: 1px solid var(--stroke-primary);
+      border-radius: var(--radius-xs);
+      overflow: hidden;
+    }
+    .view-btn {
+      background: transparent; border: none;
+      padding: var(--space-xs) var(--space-sm);
+      color: var(--text-disabled); cursor: pointer;
+      font-size: 15px; line-height: 1;
+      transition: background 0.12s, color 0.12s;
+    }
+    .view-btn:hover { color: var(--text-secondary); }
+    .view-btn.active {
+      background: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    /* ── Toolbar ── */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    /* ── Search ── */
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+      max-width: 360px;
+    }
+    .search-icon {
+      position: absolute; left: var(--space-sm); top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-disabled); font-size: 13px;
+      pointer-events: none; user-select: none;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--surface-container);
+      border: 1px solid var(--stroke-primary);
+      border-radius: var(--radius-xs);
+      color: var(--text-primary);
+      font-family: inherit; font-size: 14px;
+      padding: var(--space-xs) var(--space-sm) var(--space-xs) 30px;
+      outline: none; transition: border-color 0.12s;
+    }
+    .search-input:focus { border-color: var(--stroke-focus); }
+    .search-input::placeholder { color: var(--text-disabled); }
+
+    /* ── Filter pills ── */
+    .filter-pills { display: flex; gap: var(--space-xs); flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px var(--space-sm);
+      border-radius: 999px;
+      border: 1px solid var(--stroke-primary);
+      background: transparent;
+      color: var(--text-secondary); font-family: inherit;
+      font-size: 12px; font-weight: 500; cursor: pointer;
+      transition: all 0.12s;
+    }
+    .pill:hover { border-color: var(--stroke-focus); color: var(--text-primary); }
+    .pill.active {
+      background: var(--surface-hover);
+      border-color: var(--stroke-focus);
+      color: var(--text-primary);
+    }
+    .pill-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Summary bar ── */
+    .summary-bar {
+      display: flex; gap: var(--space-lg);
+      font-size: 12px; color: var(--text-secondary);
+      margin-bottom: var(--space-md);
+    }
+    .summary-bar strong { color: var(--text-primary); font-weight: 600; }
+
+    /* ════════════════════════════════════
+       TILE VIEW
+    ════════════════════════════════════ */
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: var(--space-md);
+    }
+
+    .tile {
+      background: var(--surface-container);
+      border: 1px solid var(--stroke-primary);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg);
+      cursor: pointer;
+      text-decoration: none; color: inherit;
+      display: flex; flex-direction: column; gap: var(--space-sm);
+      transition: border-color 0.15s, background 0.15s, transform 0.15s, box-shadow 0.15s;
+      position: relative; overflow: hidden;
+    }
+    .tile::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--tile-accent, var(--btn-primary));
+      opacity: 0; transition: opacity 0.15s;
+    }
+    .tile:hover {
+      border-color: var(--stroke-focus);
+      background: #192e3d;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(0,0,0,.3);
+    }
+    .tile:hover::before { opacity: 1; }
+
+    .tile-head {
+      display: flex; align-items: flex-start;
+      justify-content: space-between; gap: var(--space-sm);
+    }
+    .tile-icon {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-xs);
+      background: var(--tile-accent-bg, rgba(10,109,230,.15));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px; flex-shrink: 0;
+    }
+    .tile-name {
+      font-size: 15px; font-weight: 600; line-height: 20px;
+    }
+    .tile-desc {
+      font-size: 12px; color: var(--text-secondary);
+      line-height: 17px;
+      flex: 1;
+    }
+
+    .tile-meta {
+      display: flex; gap: var(--space-md);
+      font-size: 11px; color: var(--text-disabled);
+      margin-top: auto;
+      padding-top: var(--space-sm);
+      border-top: 1px solid rgba(94,112,122,.2);
+    }
+    .tile-meta-item { display: flex; flex-direction: column; gap: 2px; }
+    .tile-meta-item strong {
+      color: var(--text-secondary); font-weight: 600;
+      font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    }
+
+    .tile-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: var(--space-xs);
+    }
+    .tile-arrow {
+      font-size: 11px; color: var(--text-disabled);
+      transition: color 0.12s, transform 0.12s;
+    }
+    .tile:hover .tile-arrow { color: var(--text-link); transform: translateX(3px); }
+
+    /* ════════════════════════════════════
+       TABLE VIEW
+    ════════════════════════════════════ */
+    .list-wrap {
+      background: var(--surface-container);
+      border: 1px solid var(--stroke-primary);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .list-table { width: 100%; border-collapse: collapse; }
+    .list-table thead tr {
+      background: var(--surface-primary);
+      border-bottom: 1px solid var(--stroke-primary);
+    }
+    .list-table th {
+      padding: var(--space-xs) var(--space-md);
+      font-size: 11px; font-weight: 600; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--text-secondary);
+      white-space: nowrap; text-align: left;
+    }
+    .list-table th.th-icon { width: 44px; }
+    .list-table th.th-records { text-align: right; }
+    .list-table th.th-arrow  { width: 40px; }
+    .list-table th.sortable  { cursor: pointer; user-select: none; }
+    .list-table th.sortable:hover { color: var(--text-primary); }
+    .sort-indicator { margin-left: 4px; font-size: 9px; opacity: .5; }
+    .sort-indicator.active { opacity: 1; color: var(--text-link); }
+
+    .list-table tbody tr {
+      border-bottom: 1px solid rgba(94,112,122,.22);
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .list-table tbody tr:last-child { border-bottom: none; }
+    .list-table tbody tr:hover { background: rgba(26,58,92,.45); }
+
+    .list-table td {
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: middle;
+    }
+    .td-icon { text-align: center; }
+    .td-icon-inner {
+      width: 28px; height: 28px; border-radius: var(--radius-xs);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+    .td-name { font-weight: 600; font-size: 14px; }
+    .td-desc { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+    .td-records {
+      text-align: right; font-family: 'JetBrains Mono', monospace;
+      font-size: 13px; color: var(--text-secondary); white-space: nowrap;
+    }
+    .td-updated { font-size: 12px; color: var(--text-disabled); white-space: nowrap; }
+    .td-arrow   { text-align: right; font-size: 11px; color: var(--text-disabled); }
+    .list-table tbody tr:hover .td-arrow { color: var(--text-link); }
+
+    /* ── Status badge ── */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-dot { width: 5px; height: 5px; border-radius: 50%; }
+    .badge-active   { background: rgba(102,229,197,.12); color: var(--fill-success); }
+    .badge-active   .badge-dot { background: var(--fill-success); }
+    .badge-warning  { background: rgba(255,210,122,.12); color: var(--fill-warning); }
+    .badge-warning  .badge-dot { background: var(--fill-warning); }
+    .badge-inactive { background: rgba(94,112,122,.15); color: var(--text-disabled); }
+    .badge-inactive .badge-dot { background: var(--text-disabled); }
+
+    /* ── No results ── */
+    .no-results {
+      padding: 56px var(--space-lg); text-align: center;
+      color: var(--text-disabled);
+    }
+    .no-results-icon { font-size: 28px; opacity: .35; margin-bottom: var(--space-sm); }
+    .no-results-title { font-size: 14px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+    .no-results-desc  { font-size: 12px; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: var(--space-lg); right: var(--space-lg);
+      background: var(--surface-container); border: 1px solid var(--stroke-primary);
+      border-radius: var(--radius-sm); padding: var(--space-sm) var(--space-md);
+      font-size: 13px; display: flex; align-items: center; gap: var(--space-xs);
+      opacity: 0; transform: translateY(6px); transition: all .2s; z-index: 200; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.info { border-left: 3px solid var(--fill-info); }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .tile, .list-table tbody tr {
+      animation: fadeUp 0.2s ease both;
+    }
+
+    /* ── Hidden ── */
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="header-title">Data Sources</div>
+      <div class="header-sub">Browse and manage reference data tables used across IRIS</div>
+    </div>
+    <div class="header-actions">
+      <div class="view-toggle">
+        <button class="view-btn active" id="btnTile" title="Tile view" onclick="setView('tile')">⊞</button>
+        <button class="view-btn" id="btnList" title="Table view" onclick="setView('list')">☰</button>
+      </div>
+      <button class="btn btn-primary" onclick="showToast()">+ New Table</button>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input
+        id="searchInput"
+        class="search-input"
+        type="text"
+        placeholder="Filter tables…"
+        oninput="applyFilters()"
+        autocomplete="off"
+      >
+    </div>
+    <div class="filter-pills" id="filterPills">
+      <button class="pill active" data-status="all" onclick="setStatusFilter(this)">
+        All
+      </button>
+      <button class="pill" data-status="active" onclick="setStatusFilter(this)">
+        <span class="pill-dot" style="background:var(--fill-success)"></span>Active
+      </button>
+      <button class="pill" data-status="warning" onclick="setStatusFilter(this)">
+        <span class="pill-dot" style="background:var(--fill-warning)"></span>Review
+      </button>
+      <button class="pill" data-status="inactive" onclick="setStatusFilter(this)">
+        <span class="pill-dot" style="background:var(--text-disabled)"></span>Inactive
+      </button>
+    </div>
+  </div>
+
+  <!-- Summary bar -->
+  <div class="summary-bar">
+    <span><strong id="visibleCount">5</strong> tables</span>
+    <span><strong id="totalRecords">13,192</strong> total records</span>
+    <span>Last sync: <strong>Today, 09:41</strong></span>
+  </div>
+
+  <!-- ── TILE VIEW ── -->
+  <div id="tileView" class="tiles-grid"></div>
+
+  <!-- ── LIST VIEW ── -->
+  <div id="listView" class="list-wrap hidden">
+    <table class="list-table">
+      <thead>
+        <tr>
+          <th class="th-icon"></th>
+          <th class="sortable" onclick="sortBy('name')">
+            Name <span class="sort-indicator" id="sort-name">↕</span>
+          </th>
+          <th>Description</th>
+          <th class="sortable" onclick="sortBy('records')">
+            Records <span class="sort-indicator" id="sort-records">↕</span>
+          </th>
+          <th>Status</th>
+          <th class="sortable" onclick="sortBy('updated')">
+            Last Updated <span class="sort-indicator" id="sort-updated">↕</span>
+          </th>
+          <th class="th-arrow"></th>
+        </tr>
+      </thead>
+      <tbody id="listBody"></tbody>
+    </table>
+    <div id="listEmpty" class="no-results hidden">
+      <div class="no-results-icon">⊘</div>
+      <div class="no-results-title">No tables match your filter</div>
+      <div class="no-results-desc">Try a different search term or clear the filter</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── Data ───────────────────────────────────────────────
+  const TABLES = [
+    {
+      id: 'reference-list',
+      name: 'Reference List',
+      desc: 'Core lookup values used for data standardisation and cross-referencing across all IRIS modules.',
+      icon: '📋',
+      accentColor: '#79a7ff',
+      accentBg: 'rgba(121,167,255,.13)',
+      records: 1204,
+      status: 'active',
+      updated: '2026-03-18',
+      updatedLabel: 'Today',
+      owner: 'Data Ops',
+      tags: ['core', 'lookup'],
+    },
+    {
+      id: 'data-enrichment',
+      name: 'Data Enrichment',
+      desc: 'Supplemental attributes appended to entity profiles during intake processing and KYC workflows.',
+      icon: '⚙',
+      accentColor: '#66e5c5',
+      accentBg: 'rgba(102,229,197,.12)',
+      records: 3412,
+      status: 'active',
+      updated: '2026-03-17',
+      updatedLabel: 'Yesterday',
+      owner: 'KYC Team',
+      tags: ['enrichment', 'kyc'],
+    },
+    {
+      id: 'fraud-file',
+      name: 'Fraud File',
+      desc: 'Known fraud indicators, compromised identities, and flagged account patterns for real-time screening.',
+      icon: '🛡',
+      accentColor: '#ffa5a9',
+      accentBg: 'rgba(255,165,169,.12)',
+      records: 892,
+      status: 'active',
+      updated: '2026-03-18',
+      updatedLabel: 'Today',
+      owner: 'Fraud Risk',
+      tags: ['fraud', 'screening', 'sensitive'],
+    },
+    {
+      id: 'pep-list',
+      name: 'PEP List',
+      desc: 'Politically Exposed Persons database maintained in compliance with global AML regulatory requirements.',
+      icon: '🏛',
+      accentColor: '#b5acff',
+      accentBg: 'rgba(181,172,255,.12)',
+      records: 2184,
+      status: 'warning',
+      updated: '2026-03-12',
+      updatedLabel: 'Mar 12',
+      owner: 'Compliance',
+      tags: ['aml', 'pep', 'regulatory'],
+    },
+    {
+      id: 'sanctions',
+      name: 'Sanctions',
+      desc: 'OFAC, UN, EU and HMT sanctioned entities list — auto-synced daily from authoritative sources.',
+      icon: '⚠',
+      accentColor: '#ffd27a',
+      accentBg: 'rgba(255,210,122,.12)',
+      records: 5500,
+      status: 'active',
+      updated: '2026-03-18',
+      updatedLabel: 'Today',
+      owner: 'Compliance',
+      tags: ['sanctions', 'ofac', 'regulatory'],
+    },
+  ];
+
+  // ── State ──────────────────────────────────────────────
+  let currentView   = 'tile';
+  let statusFilter  = 'all';
+  let sortKey       = null;
+  let sortDir       = 1;
+
+  // ── View toggle ────────────────────────────────────────
+  function setView(v) {
+    currentView = v;
+    document.getElementById('tileView').classList.toggle('hidden', v !== 'tile');
+    document.getElementById('listView').classList.toggle('hidden', v !== 'list');
+    document.getElementById('btnTile').classList.toggle('active', v === 'tile');
+    document.getElementById('btnList').classList.toggle('active', v === 'list');
+    render();
+  }
+
+  // ── Status filter ─────────────────────────────────────
+  function setStatusFilter(el) {
+    statusFilter = el.dataset.status;
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    applyFilters();
+  }
+
+  // ── Sort ──────────────────────────────────────────────
+  function sortBy(key) {
+    if (sortKey === key) sortDir *= -1;
+    else { sortKey = key; sortDir = 1; }
+    document.querySelectorAll('.sort-indicator').forEach(s => {
+      s.textContent = '↕'; s.classList.remove('active');
+    });
+    const ind = document.getElementById('sort-' + key);
+    if (ind) { ind.textContent = sortDir === 1 ? '↑' : '↓'; ind.classList.add('active'); }
+    render();
+  }
+
+  // ── Filter + render ───────────────────────────────────
+  function applyFilters() { render(); }
+
+  function getFiltered() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    let data = TABLES.filter(t => {
+      const matchSearch = !q
+        || t.name.toLowerCase().includes(q)
+        || t.desc.toLowerCase().includes(q)
+        || t.tags.some(tag => tag.includes(q))
+        || t.owner.toLowerCase().includes(q);
+      const matchStatus = statusFilter === 'all' || t.status === statusFilter;
+      return matchSearch && matchStatus;
+    });
+    if (sortKey) {
+      data = [...data].sort((a, b) => {
+        let va = a[sortKey], vb = b[sortKey];
+        if (typeof va === 'string') return va.localeCompare(vb) * sortDir;
+        return (va - vb) * sortDir;
+      });
+    }
+    return data;
+  }
+
+  // ── Badge ─────────────────────────────────────────────
+  function badgeHTML(status) {
+    const map = {
+      active:   ['badge-active',   'Active'],
+      warning:  ['badge-warning',  'Review'],
+      inactive: ['badge-inactive', 'Inactive'],
+    };
+    const [cls, label] = map[status] ?? ['badge-inactive', status];
+    return `<span class="badge ${cls}"><span class="badge-dot"></span>${label}</span>`;
+  }
+
+  // ── Render ────────────────────────────────────────────
+  function render() {
+    const filtered = getFiltered();
+    updateSummary(filtered);
+
+    if (currentView === 'tile') renderTiles(filtered);
+    else renderList(filtered);
+  }
+
+  function updateSummary(filtered) {
+    document.getElementById('visibleCount').textContent = filtered.length;
+    const total = filtered.reduce((s, t) => s + t.records, 0);
+    document.getElementById('totalRecords').textContent = total.toLocaleString();
+  }
+
+  function renderTiles(filtered) {
+    const container = document.getElementById('tileView');
+    if (!filtered.length) {
+      container.innerHTML = `
+        <div style="grid-column:1/-1" class="no-results">
+          <div class="no-results-icon">⊘</div>
+          <div class="no-results-title">No tables match your filter</div>
+          <div class="no-results-desc">Try a different search term or clear the filter</div>
+        </div>`;
+      return;
+    }
+    container.innerHTML = filtered.map((t, i) => `
+      <a class="tile"
+         href="iris-table.html"
+         title="Open ${t.name}"
+         style="
+           --tile-accent: ${t.accentColor};
+           --tile-accent-bg: ${t.accentBg};
+           animation-delay: ${i * 0.04}s;
+         "
+      >
+        <div class="tile-head">
+          <div class="tile-icon" style="background:${t.accentBg}; color:${t.accentColor}">${t.icon}</div>
+          ${badgeHTML(t.status)}
+        </div>
+        <div class="tile-name">${t.name}</div>
+        <div class="tile-desc">${t.desc}</div>
+        <div class="tile-meta">
+          <div class="tile-meta-item">
+            <span>Records</span>
+            <strong>${t.records.toLocaleString()}</strong>
+          </div>
+          <div class="tile-meta-item">
+            <span>Owner</span>
+            <strong style="font-family:inherit;font-size:12px">${t.owner}</strong>
+          </div>
+          <div class="tile-meta-item">
+            <span>Updated</span>
+            <strong style="font-family:inherit;font-size:12px">${t.updatedLabel}</strong>
+          </div>
+        </div>
+        <div class="tile-footer">
+          <span style="font-size:11px;color:var(--text-disabled)">${t.tags.map(tag => `#${tag}`).join(' ')}</span>
+          <span class="tile-arrow">→</span>
+        </div>
+      </a>`).join('');
+  }
+
+  function renderList(filtered) {
+    const tbody  = document.getElementById('listBody');
+    const empty  = document.getElementById('listEmpty');
+
+    if (!filtered.length) {
+      tbody.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+    tbody.innerHTML = filtered.map((t, i) => `
+      <tr onclick="location.href='iris-table.html'" style="animation-delay:${i * 0.04}s">
+        <td class="td-icon">
+          <div class="td-icon-inner" style="background:${t.accentBg};color:${t.accentColor}">${t.icon}</div>
+        </td>
+        <td>
+          <div class="td-name">${t.name}</div>
+          <div style="font-size:11px;color:var(--text-disabled);margin-top:1px">${t.owner}</div>
+        </td>
+        <td class="td-desc" style="max-width:320px">
+          <div style="font-size:12px;color:var(--text-secondary);line-height:16px">${t.desc}</div>
+        </td>
+        <td class="td-records">${t.records.toLocaleString()}</td>
+        <td>${badgeHTML(t.status)}</td>
+        <td class="td-updated">${t.updatedLabel}</td>
+        <td class="td-arrow">→</td>
+      </tr>`).join('');
+  }
+
+  // ── Toast ─────────────────────────────────────────────
+  let toastTmr;
+  function showToast() {
+    const el = document.getElementById('toast');
+    el.innerHTML = '<b>i</b> New table creation coming soon';
+    el.className = 'toast show info';
+    clearTimeout(toastTmr);
+    toastTmr = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  // ── Init ──────────────────────────────────────────────
+  render();
+</script>
+</body>
+</html>

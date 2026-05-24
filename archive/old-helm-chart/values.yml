@@ -1,0 +1,15 @@
+global:
+  env: dev
+  cloud:
+    type: aws
+    region: us-west-2
+replicaCount: 1
+namespace: fico-1es-enablement
+image:
+  registry: "fico-platform-development.repo.prod.us-west-2.aws.fico.com"
+  name:  "fico/pb/cicd/github/${{ env.ORG_NAME }}/${{ env.REPO_NAME }}:latest"
+  tag: 1.0
+  pullPolicy: IfNotPresent
+service:
+  type: ClusterIP
+  port: 3000

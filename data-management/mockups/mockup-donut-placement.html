@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donut Placement Options</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sf-primary:#101b22;--sf-container:#16252f;--sf-raised:#1c2e3d;--sf-hover:#1a3a5c;
+  --sf-disabled:#304552;--tx-primary:#fbfbfb;--tx-secondary:#d0d6da;--tx-disabled:#5e707a;
+  --tx-link:#79a7ff;--sk-primary:#5e707a;--sk-focus:#aac5fb;--fl-success:#66e5c5;
+  --fl-info:#b5acff;--fl-danger:#ffa5a9;--fl-caution:#ffde33;
+  --fl-info-bg:rgba(181,172,255,.10);--fl-info-bg-subtle:rgba(181,172,255,.06);--fl-info-border:rgba(181,172,255,.15);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf-primary);color:var(--tx-primary);font-family:'Outfit',sans-serif;font-size:14px;line-height:1.5;padding:24px;min-height:100vh}
+h1{font-family:'Inter',sans-serif;font-size:22px;font-weight:700;margin-bottom:8px}
+.subtitle{font-size:13px;color:var(--tx-secondary);margin-bottom:32px}
+.option-section{margin-bottom:48px;border:1px solid var(--sk-primary);border-radius:12px;padding:24px;background:var(--sf-container)}
+.option-section h2{font-family:'Inter',sans-serif;font-size:16px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+.option-section h2 .badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:4px;background:var(--fl-info-bg);color:var(--fl-info)}
+.option-section .desc{font-size:12px;color:var(--tx-secondary);margin-bottom:16px}
+.mockup-frame{background:var(--sf-primary);border:1px solid rgba(94,112,122,.3);border-radius:10px;padding:16px;overflow:hidden}
+
+/* Shared components */
+.info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.info-card{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;padding:12px 14px}
+.info-card-label{font-family:'Inter',sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-secondary)}
+.info-card-val{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;margin:4px 0 2px}
+.info-card-val.red{color:var(--fl-danger)}.info-card-val.green{color:var(--fl-success)}.info-card-val.blue{color:var(--fl-info)}
+
+.queue-bar{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;margin-bottom:12px}
+.qb-label{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;color:var(--tx-secondary);min-width:60px}
+.qb-track{flex:1;height:8px;background:var(--sf-raised);border-radius:4px;overflow:hidden;display:flex}
+.qb-fill-green{width:25%;height:100%;background:var(--fl-success)}
+.qb-fill-purple{width:10%;height:100%;background:var(--fl-info)}
+.qb-fill-red{width:65%;height:100%;background:var(--fl-danger)}
+
+.ai-banner{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;background:var(--fl-info-bg-subtle);border:1px solid var(--fl-info-border);border-radius:8px;margin-bottom:12px}
+.ai-icon{width:28px;height:28px;border-radius:6px;background:var(--fl-info-bg);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--fl-info)}
+.ai-title{font-family:'Inter',sans-serif;font-size:12px;font-weight:600}
+.ai-desc{font-size:11px;color:var(--tx-secondary)}
+
+.pattern-placeholder{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.pat-icon{width:24px;height:24px;border-radius:5px;background:rgba(102,229,197,.12);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--fl-success)}
+.pat-name{font-family:'Inter',sans-serif;font-size:12px;font-weight:600;flex:1}
+.pat-count{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700}
+
+/* Donut */
+.donut-wrap{display:flex;align-items:center;gap:16px}
+.donut-svg{width:80px;height:80px}
+.donut-legend{display:flex;flex-direction:column;gap:6px}
+.donut-legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--tx-secondary)}
+.donut-legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* Disclaimer banner */
+.disclaimer{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;background:rgba(121,167,255,.06);border:1px solid rgba(121,167,255,.15);border-radius:8px;font-size:11px;color:var(--tx-secondary);line-height:1.6}
+.disclaimer .icon{font-size:16px;color:var(--tx-link);flex-shrink:0;margin-top:1px}
+.disclaimer strong{color:var(--tx-primary)}
+
+/* Option A specific */
+.info-grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}
+.donut-card{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-card .info-card-label{margin-bottom:6px}
+
+/* Option B specific */
+.info-row{display:flex;align-items:center;gap:16px;padding:14px 18px;background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;margin-bottom:12px}
+.info-row .disclaimer-text{flex:1}
+
+/* Option C specific */
+.hero-banner{padding:16px 20px;background:linear-gradient(135deg, rgba(121,167,255,.08), rgba(181,172,255,.06));border:1px solid rgba(121,167,255,.12);border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:20px}
+.hero-text{flex:1}
+.hero-text h3{font-family:'Inter',sans-serif;font-size:13px;font-weight:700;margin-bottom:4px}
+.hero-text p{font-size:11px;color:var(--tx-secondary);line-height:1.6}
+
+.highlight{border:2px solid var(--fl-info);box-shadow:0 0 12px rgba(181,172,255,.15)}
+.new-badge{position:absolute;top:-6px;right:-6px;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;background:var(--fl-info);color:var(--sf-primary)}
+</style>
+</head>
+<body>
+<h1>Donut + Disclaimer Placement</h1>
+<p class="subtitle">Three options for integrating the data quality donut (clean vs malformed %) and the Maintenance Composition disclaimer into the Unprocessed Data tab.</p>
+
+<!-- OPTION A -->
+<div class="option-section">
+  <h2>Option A: Replace summary card with donut <span class="badge">Compact</span></h2>
+  <p class="desc">Replace "Resolved Today" with a mini donut card. Disclaimer becomes a subtle info row below the summary cards.</p>
+  <div class="mockup-frame">
+    <!-- Summary cards: 3 original + 1 donut -->
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-label">Total in Queue</div><div class="info-card-val red">929</div></div>
+      <div class="info-card"><div class="info-card-label">Error Patterns</div><div class="info-card-val" style="color:var(--fl-info)">9</div></div>
+      <div class="info-card"><div class="info-card-label">AI Auto-Fixable</div><div class="info-card-val blue">1,084</div></div>
+      <div class="donut-card">
+        <div class="info-card-label">Data Quality</div>
+        <svg class="donut-svg" viewBox="0 0 80 80" style="width:56px;height:56px;margin:4px 0">
+          <circle cx="40" cy="40" r="30" fill="none" stroke="#304552" stroke-width="8"/>
+          <circle cx="40" cy="40" r="30" fill="none" stroke="var(--fl-success)" stroke-width="8" stroke-dasharray="142 46" stroke-dashoffset="0" transform="rotate(-90 40 40)"/>
+          <circle cx="40" cy="40" r="30" fill="none" stroke="var(--fl-danger)" stroke-width="8" stroke-dasharray="46 142" stroke-dashoffset="-142" transform="rotate(-90 40 40)"/>
+          <text x="40" y="38" text-anchor="middle" fill="var(--tx-primary)" font-family="JetBrains Mono" font-size="11" font-weight="700">75%</text>
+          <text x="40" y="50" text-anchor="middle" fill="var(--tx-disabled)" font-family="Inter" font-size="7">clean</text>
+        </svg>
+      </div>
+    </div>
+    <div class="disclaimer" style="margin-bottom:12px">
+      <span class="icon">&#9432;</span>
+      <span><strong>Maintenance Composition</strong> — Unprocessed records are reprocessed via the Maintenance Composition to update Features and Profiles. Data malformation errors shown here represent records that failed schema validation.</span>
+    </div>
+    <div class="queue-bar"><span class="qb-label">Depletion</span><div class="qb-track"><div class="qb-fill-green"></div><div class="qb-fill-purple"></div><div class="qb-fill-red"></div></div></div>
+    <div class="ai-banner"><div class="ai-icon">&#9733;</div><div><div class="ai-title">AI Analysis Complete — 9 patterns detected</div><div class="ai-desc">1,084 records (87%) can be auto-fixed with high confidence.</div></div></div>
+    <div class="pattern-placeholder"><div class="pat-icon">&#9889;</div><div class="pat-name">Invalid Date Format</div><div class="pat-count">412</div></div>
+    <div class="pattern-placeholder"><div class="pat-icon">&#9889;</div><div class="pat-name">Missing Currency Code</div><div class="pat-count">201</div></div>
+  </div>
+</div>
+
+<!-- OPTION B -->
+<div class="option-section">
+  <h2>Option B: Dedicated info row between cards and queue bar <span class="badge">Recommended</span></h2>
+  <p class="desc">A full-width row with the disclaimer on the left and the donut on the right. Gives both elements breathing room without adding vertical scroll.</p>
+  <div class="mockup-frame">
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-label">Total in Queue</div><div class="info-card-val red">929</div></div>
+      <div class="info-card"><div class="info-card-label">Error Patterns</div><div class="info-card-val" style="color:var(--fl-info)">9</div></div>
+      <div class="info-card"><div class="info-card-label">AI Auto-Fixable</div><div class="info-card-val blue">1,084</div></div>
+      <div class="info-card"><div class="info-card-label">Resolved Today</div><div class="info-card-val green">318</div></div>
+    </div>
+    <!-- NEW: info row with disclaimer + donut -->
+    <div class="info-row highlight" style="position:relative">
+      <div class="disclaimer-text">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <span style="font-size:16px;color:var(--tx-link)">&#9432;</span>
+          <span style="font-family:'Inter',sans-serif;font-size:12px;font-weight:700;color:var(--tx-primary)">Maintenance Composition</span>
+        </div>
+        <p style="font-size:11px;color:var(--tx-secondary);line-height:1.6;max-width:480px">Unprocessed records are reprocessed via the <strong style="color:var(--tx-primary)">Maintenance Composition</strong> to update Features and Profiles. Errors below represent data malformation failures during schema validation.</p>
+      </div>
+      <div class="donut-wrap">
+        <svg class="donut-svg" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="30" fill="none" stroke="#304552" stroke-width="8"/>
+          <circle cx="40" cy="40" r="30" fill="none" stroke="var(--fl-success)" stroke-width="8" stroke-dasharray="142 46" stroke-dashoffset="0" transform="rotate(-90 40 40)"/>
+          <circle cx="40" cy="40" r="30" fill="none" stroke="var(--fl-danger)" stroke-width="8" stroke-dasharray="46 142" stroke-dashoffset="-142" transform="rotate(-90 40 40)"/>
+          <text x="40" y="38" text-anchor="middle" fill="var(--tx-primary)" font-family="JetBrains Mono" font-size="12" font-weight="700">75%</text>
+          <text x="40" y="50" text-anchor="middle" fill="var(--tx-disabled)" font-family="Inter" font-size="7">clean</text>
+        </svg>
+        <div class="donut-legend">
+          <div class="donut-legend-item"><div class="donut-legend-dot" style="background:var(--fl-success)"></div>Clean records (75%)</div>
+          <div class="donut-legend-item"><div class="donut-legend-dot" style="background:var(--fl-danger)"></div>Malformed (25%)</div>
+        </div>
+      </div>
+    </div>
+    <div class="queue-bar"><span class="qb-label">Depletion</span><div class="qb-track"><div class="qb-fill-green"></div><div class="qb-fill-purple"></div><div class="qb-fill-red"></div></div></div>
+    <div class="ai-banner"><div class="ai-icon">&#9733;</div><div><div class="ai-title">AI Analysis Complete — 9 patterns detected</div><div class="ai-desc">1,084 records (87%) can be auto-fixed with high confidence.</div></div></div>
+    <div class="pattern-placeholder"><div class="pat-icon">&#9889;</div><div class="pat-name">Invalid Date Format</div><div class="pat-count">412</div></div>
+    <div class="pattern-placeholder"><div class="pat-icon">&#9889;</div><div class="pat-name">Missing Currency Code</div><div class="pat-count">201</div></div>
+  </div>
+</div>
+
+<!-- OPTION C -->
+<div class="option-section">
+  <h2>Option C: Hero banner at the very top <span class="badge">Bold</span></h2>
+  <p class="desc">Full-width gradient banner as the first element — disclaimer + donut side-by-side with a premium feel. Takes more vertical space but makes the context unmissable.</p>
+  <div class="mockup-frame">
+    <!-- NEW: Hero banner -->
+    <div class="hero-banner highlight" style="position:relative">
+      <div class="hero-text">
+        <h3>&#9432; Unprocessed Records — Maintenance Composition</h3>
+        <p>Records in this queue are reprocessed via the <strong style="color:var(--tx-primary)">Maintenance Composition</strong> to update Features and Profiles. The quality metric shows the ratio of clean records to those with data malformation errors.</p>
+      </div>
+      <div class="donut-wrap">
+        <svg class="donut-svg" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="30" fill="none" stroke="#304552" stroke-width="8"/>
+          <circle cx="40" cy="40" r="30" fill="none" stroke="var(--fl-success)" stroke-width="8" stroke-dasharray="142 46" stroke-dashoffset="0" transform="rotate(-90 40 40)"/>
+          <circle cx="40" cy="40" r="30" fill="none" stroke="var(--fl-danger)" stroke-width="8" stroke-dasharray="46 142" stroke-dashoffset="-142" transform="rotate(-90 40 40)"/>
+          <text x="40" y="38" text-anchor="middle" fill="var(--tx-primary)" font-family="JetBrains Mono" font-size="12" font-weight="700">75%</text>
+          <text x="40" y="50" text-anchor="middle" fill="var(--tx-disabled)" font-family="Inter" font-size="7">clean</text>
+        </svg>
+        <div class="donut-legend">
+          <div class="donut-legend-item"><div class="donut-legend-dot" style="background:var(--fl-success)"></div>Clean (75%)</div>
+          <div class="donut-legend-item"><div class="donut-legend-dot" style="background:var(--fl-danger)"></div>Malformed (25%)</div>
+        </div>
+      </div>
+    </div>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-label">Total in Queue</div><div class="info-card-val red">929</div></div>
+      <div class="info-card"><div class="info-card-label">Error Patterns</div><div class="info-card-val" style="color:var(--fl-info)">9</div></div>
+      <div class="info-card"><div class="info-card-label">AI Auto-Fixable</div><div class="info-card-val blue">1,084</div></div>
+      <div class="info-card"><div class="info-card-label">Resolved Today</div><div class="info-card-val green">318</div></div>
+    </div>
+    <div class="queue-bar"><span class="qb-label">Depletion</span><div class="qb-track"><div class="qb-fill-green"></div><div class="qb-fill-purple"></div><div class="qb-fill-red"></div></div></div>
+    <div class="ai-banner"><div class="ai-icon">&#9733;</div><div><div class="ai-title">AI Analysis Complete — 9 patterns detected</div><div class="ai-desc">1,084 records (87%) can be auto-fixed with high confidence.</div></div></div>
+    <div class="pattern-placeholder"><div class="pat-icon">&#9889;</div><div class="pat-name">Invalid Date Format</div><div class="pat-count">412</div></div>
+    <div class="pattern-placeholder"><div class="pat-icon">&#9889;</div><div class="pat-name">Missing Currency Code</div><div class="pat-count">201</div></div>
+  </div>
+</div>
+
+</body>
+</html>

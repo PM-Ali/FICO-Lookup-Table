@@ -1,0 +1,4 @@
+apiVersion: v2
+name: node-app
+description: A Helm chart for a basic Node.js application
+version: 1.0.0

@@ -1,0 +1,156 @@
+<!-- STEP 5: Simulate -->
+<div class="pn" id="p5">
+<div class="cd"><div class="cd-t"><i class="fi-person"></i> Sample Transaction</div>
+<div class="fr"><div class="fg"><div class="fl">First Name</div><input class="fi" value="John"></div>
+<div class="fg"><div class="fl">Last Name</div><input class="fi" value="Smith"></div>
+<div class="fg"><div class="fl">Date of Birth</div><input class="fi" type="date" value="1990-05-15"></div></div>
+<div class="fr"><div class="fg"><div class="fl">Address</div><input class="fi" value="123 Main St"></div>
+<div class="fg"><div class="fl">Country</div><select class="fs"><option selected>US</option><option>UK</option><option>CA</option></select></div>
+<div class="fg"><div class="fl">ID Number</div><input class="fi" value="A12345678"></div></div>
+<button class="btn btn-p" onclick="runSim()" style="margin-top:8px"><i class="fi-play_circle"></i> Run Simulation</button>
+</div>
+
+<div id="simResults" style="display:none">
+<div class="cd">
+<div class="cd-t"><i class="fi-flag"></i> Simulation Results</div>
+<div class="rs">
+<div class="sc sc-a">87%</div>
+<div>
+<div style="font-size:16px;font-weight:600;margin-bottom:4px">ALERT <span class="tg tg-r" style="margin-left:8px">Potential Match</span></div>
+<div style="font-size:12px;color:var(--ts)">Matched against: <strong>John A. Smith</strong> (Record #4821) &mdash; 4 of 5 fields matched</div>
+</div>
+</div>
+<div class="cd-t" style="font-size:13px;margin-top:8px"><i class="fi-list_alt"></i> Field-by-Field Breakdown</div>
+<table class="dt"><thead><tr><th>Field</th><th>BTS Value</th><th>Watchlist Value</th><th>Algorithm</th><th style="text-align:right">Score</th></tr></thead>
+<tbody>
+<tr><td><strong>Last Name</strong></td><td>Smith</td><td>Smith</td><td><span class="tg tg-b">Jaro-Winkler</span></td><td class="mn2" style="text-align:right;color:var(--gs)">100%</td></tr>
+<tr><td><strong>First Name</strong></td><td>John</td><td>John A.</td><td><span class="tg tg-b">Soundex</span></td><td class="mn2" style="text-align:right;color:var(--gs)">92%</td></tr>
+<tr><td><strong>DOB</strong></td><td>1990-05-15</td><td>1990-15-05</td><td><span class="tg tg-p">Exact+Swap</span></td><td class="mn2" style="text-align:right;color:var(--gs)">95%</td></tr>
+<tr><td><strong>Address</strong></td><td>123 Main St</td><td>123 Main Street</td><td><span class="tg tg-b">Levenshtein</span></td><td class="mn2" style="text-align:right;color:var(--gc)">88%</td></tr>
+<tr><td><strong>Country</strong></td><td>US</td><td>US</td><td><span class="tg tg-g">Exact</span></td><td class="mn2" style="text-align:right;color:var(--gs)">100%</td></tr>
+<tr><td><strong>ID Number</strong></td><td>A12345678</td><td>A12345679</td><td><span class="tg tg-g">Exact</span></td><td class="mn2" style="text-align:right;color:var(--gd)">0%</td></tr>
+</tbody></table>
+</div>
+
+<div class="cd">
+<div class="cd-t"><i class="fi-timelapse"></i> Retrospective Impact Preview</div>
+<div style="display:flex;gap:24px">
+<div style="flex:1;background:var(--sfr);border-radius:8px;padding:16px;text-align:center">
+<div style="font-size:24px;font-weight:600;color:var(--tl);font-family:'JetBrains Mono',monospace">2,340</div>
+<div style="font-size:12px;color:var(--td);margin-top:4px">Applications to re-screen (90 days)</div>
+</div>
+<div style="flex:1;background:var(--sfr);border-radius:8px;padding:16px;text-align:center">
+<div style="font-size:24px;font-weight:600;color:var(--gd);font-family:'JetBrains Mono',monospace">~12</div>
+<div style="font-size:12px;color:var(--td);margin-top:4px">Estimated new alerts</div>
+</div>
+<div style="flex:1;background:var(--sfr);border-radius:8px;padding:16px;text-align:center">
+<div style="font-size:24px;font-weight:600;color:var(--gc);font-family:'JetBrains Mono',monospace">0.5%</div>
+<div style="font-size:12px;color:var(--td);margin-top:4px">Estimated hit rate</div>
+</div>
+</div>
+</div>
+</div>
+<div class="br"><button class="btn btn-g" onclick="go(4)"><i class="fi-arrow_back"></i> Back</button><button class="btn btn-p" onclick="go(6)">Next: Review <i class="fi-arrow_forward"></i></button></div>
+</div>
+
+<!-- STEP 6: Review & Deploy -->
+<div class="pn" id="p6">
+<div class="sg">
+<div class="sc2"><div class="sc2-h"><i class="fi-tune" style="margin-right:4px"></i> Strategy</div>
+<div class="sc2-r"><span class="sc2-l">Name</span><span class="sc2-v">Fraud Watchlist Screening</span></div>
+<div class="sc2-r"><span class="sc2-l">Type</span><span class="sc2-v">Real-time Screening</span></div>
+<div class="sc2-r"><span class="sc2-l">Owner</span><span class="sc2-v">Ali Khan</span></div>
+<div class="sc2-r"><span class="sc2-l">Status</span><span class="bdg bdg-d">Draft</span></div>
+</div>
+<div class="sc2"><div class="sc2-h"><i class="fi-shield" style="margin-right:4px"></i> Watchlist</div>
+<div class="sc2-r"><span class="sc2-l">Name</span><span class="sc2-v">Fraud Watchlist</span></div>
+<div class="sc2-r"><span class="sc2-l">Records</span><span class="sc2-v" style="font-family:'JetBrains Mono',monospace">15,600</span></div>
+<div class="sc2-r"><span class="sc2-l">Last Updated</span><span class="sc2-v">Today, 09:41</span></div>
+</div>
+<div class="sc2"><div class="sc2-h"><i class="fi-dataset" style="margin-right:4px"></i> Field Mapping</div>
+<div class="sc2-r"><span class="sc2-l">Mapped Fields</span><span class="sc2-v">9 of 9</span></div>
+<div class="sc2-r"><span class="sc2-l">Required</span><span class="sc2-v">First Name, Last Name</span></div>
+<div class="sc2-r"><span class="sc2-l">BTS Source</span><span class="sc2-v">Application BTS</span></div>
+</div>
+<div class="sc2"><div class="sc2-h"><i class="fi-visibility" style="margin-right:4px"></i> Matching Rules</div>
+<div class="sc2-r"><span class="sc2-l">Algorithms</span><span class="sc2-v">Jaro-Winkler, Soundex, Exact, Levenshtein</span></div>
+<div class="sc2-r"><span class="sc2-l">Min Fields</span><span class="sc2-v">2</span></div>
+<div class="sc2-r"><span class="sc2-l">Thresholds</span><span class="sc2-v">Dismiss &lt;40% | Review 40-80% | Alert &gt;80%</span></div>
+<div class="sc2-r"><span class="sc2-l">Stop Words</span><span class="sc2-v">Titles ON, Legal ON, Common OFF</span></div>
+</div>
+</div>
+
+<div class="cd" style="margin-top:16px"><div class="cd-t"><i class="fi-info"></i> Transposition Rules Active</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<span class="tg tg-g">DOB DD/MM Swap</span>
+<span class="tg tg-g">DOB &plusmn;2 Days</span>
+<span class="tg tg-g">Name First/Last Swap</span>
+<span class="tg tg-g">Initial Matching</span>
+<span class="tg tg-g">Address Abbreviations</span>
+<span class="tg tg-n">Year Transposition OFF</span>
+<span class="tg tg-n">Common Stop Words OFF</span>
+</div>
+</div>
+
+<div class="br">
+<button class="btn btn-g" onclick="go(5)"><i class="fi-arrow_back"></i> Back</button>
+<div style="display:flex;gap:8px">
+<button class="btn btn-g"><i class="fi-download"></i> Export JSON</button>
+<button class="btn btn-g"><i class="fi-edit"></i> Save as Draft</button>
+<button class="btn btn-s"><i class="fi-rocket_launch"></i> Publish Strategy</button>
+</div>
+</div>
+</div>
+
+</div><!-- end .mn -->
+
+<script>
+let cur=1;
+function go(n){
+  const steps=document.querySelectorAll('.st');
+  const panels=document.querySelectorAll('.pn');
+  // Mark completed
+  steps.forEach((s,i)=>{
+    s.classList.remove('on','ok');
+    if(i+1<n) s.classList.add('ok');
+    if(i+1===n) s.classList.add('on');
+  });
+  panels.forEach((p,i)=>{
+    p.classList.remove('on');
+    if(i+1===n) p.classList.add('on');
+  });
+  // Update done icons
+  steps.forEach((s,i)=>{
+    if(s.classList.contains('ok')){
+      s.querySelector('.st-n').innerHTML='<i class="fi-check"></i>';
+    } else {
+      s.querySelector('.st-n').textContent=i+1;
+    }
+  });
+  cur=n;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function selType(el,type){
+  document.querySelectorAll('.tc').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  document.querySelectorAll('.lbr').forEach(l=>l.classList.remove('sh'));
+  if(type==='retro') document.getElementById('lb-retro').classList.add('sh');
+  if(type==='both') document.getElementById('lb-both').classList.add('sh');
+}
+function runSim(){
+  document.getElementById('simResults').style.display='block';
+  document.getElementById('simResults').scrollIntoView({behavior:'smooth'});
+}
+// Lookback pill toggle
+document.querySelectorAll('.lbr').forEach(row=>{
+  row.querySelectorAll('.lb').forEach(btn=>{
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      row.querySelectorAll('.lb').forEach(b=>b.classList.remove('on'));
+      this.classList.add('on');
+    });
+  });
+});
+</script>
+</body>
+</html>

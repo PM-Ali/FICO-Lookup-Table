@@ -1,0 +1,176 @@
+<div class="mn">
+<a class="pg-bk" href="iris-tables-summary-v8.html"><i class="fi-arrow_back"></i> Back to Reference Tables</a>
+<div class="pg-t">Authoring Matching Strategy <span class="bdg bdg-d">Draft</span></div>
+<div class="pg-s">Define screening rules for incoming applications against the Fraud Watchlist</div>
+
+<div class="stp" id="stepper">
+<div class="st on" onclick="go(1)"><div class="st-n">1</div><div class="st-l">Overview</div></div>
+<div class="st" onclick="go(2)"><div class="st-n">2</div><div class="st-l">Watchlist</div></div>
+<div class="st" onclick="go(3)"><div class="st-n">3</div><div class="st-l">Field Mapping</div></div>
+<div class="st" onclick="go(4)"><div class="st-n">4</div><div class="st-l">Matching Rules</div></div>
+<div class="st" onclick="go(5)"><div class="st-n">5</div><div class="st-l">Simulate</div></div>
+<div class="st" onclick="go(6)"><div class="st-n">6</div><div class="st-l">Review</div></div>
+</div>
+
+<!-- STEP 1: Overview -->
+<div class="pn on" id="p1">
+<div class="cd"><div class="cd-t"><i class="fi-tune"></i> Screening Type</div>
+<div class="tcs">
+<div class="tc sel" onclick="selType(this,'rt')">
+<div class="tc-i" style="background:rgba(121,167,255,.12);color:var(--tl)"><i class="fi-shield"></i></div>
+<div class="tc-t">Real-time Screening</div>
+<div class="tc-d">Screen each new application as it arrives against the Fraud Watchlist</div>
+</div>
+<div class="tc" onclick="selType(this,'retro')">
+<div class="tc-i" style="background:rgba(181,172,255,.12);color:var(--gi)"><i class="fi-timelapse"></i></div>
+<div class="tc-t">Retrospective Screening</div>
+<div class="tc-d">Screen historical applications against the latest Fraud Watchlist</div>
+<div class="lbr" id="lb-retro">
+<button class="lb on" onclick="event.stopPropagation()">30 days</button>
+<button class="lb" onclick="event.stopPropagation()">60 days</button>
+<button class="lb" onclick="event.stopPropagation()">90 days</button>
+<button class="lb" onclick="event.stopPropagation()">1 year</button>
+</div>
+</div>
+<div class="tc" onclick="selType(this,'both')">
+<div class="tc-i" style="background:rgba(102,229,197,.12);color:var(--gs)"><i class="fi-grid_view"></i></div>
+<div class="tc-t">Both</div>
+<div class="tc-d">Real-time screening + retrospective with configurable lookback</div>
+<div class="lbr" id="lb-both">
+<button class="lb on" onclick="event.stopPropagation()">30 days</button>
+<button class="lb" onclick="event.stopPropagation()">60 days</button>
+<button class="lb" onclick="event.stopPropagation()">90 days</button>
+<button class="lb" onclick="event.stopPropagation()">1 year</button>
+</div>
+</div>
+</div></div>
+
+<div class="cd"><div class="cd-t"><i class="fi-edit"></i> Strategy Details</div>
+<div class="fr"><div class="fg"><div class="fl">Strategy Name <span class="rq">*</span></div><input class="fi" value="Fraud Watchlist Screening"></div>
+<div class="fg"><div class="fl">Owner</div><input class="fi" value="Ali Khan"></div></div>
+<div class="fg" style="margin-bottom:12px"><div class="fl">Description</div><textarea class="ft">Screen incoming applications against known fraud entities in the Fraud Watchlist using fuzzy matching, transposition rules, and configurable thresholds.</textarea></div>
+</div>
+<div class="br"><div></div><button class="btn btn-p" onclick="go(2)">Next: Watchlist <i class="fi-arrow_forward"></i></button></div>
+</div>
+
+<!-- STEP 2: Watchlist -->
+<div class="pn" id="p2">
+<div class="cd"><div class="cd-t"><i class="fi-shield"></i> Fraud Watchlist <span class="tg tg-g" style="margin-left:8px">15,600 records</span></div>
+<div style="display:flex;gap:16px;font-size:12px;color:var(--ts);margin-bottom:16px">
+<span>Last updated: <strong style="color:var(--tp)">Today, 09:41</strong></span>
+<span>Source: <strong style="color:var(--tp)">Manual + Bulk Upload</strong></span>
+</div>
+<div class="uz" style="margin-bottom:16px">
+<i class="fi-upload"></i>
+<div style="font-size:14px;color:var(--ts)">Drag CSV or Excel file here to upload</div>
+<div style="font-size:12px;color:var(--td);margin-top:4px">or <span style="color:var(--tl);cursor:pointer">browse files</span></div>
+</div>
+</div>
+
+<div class="cd"><div class="cd-t"><i class="fi-add"></i> Add Individual Record</div>
+<div class="fr"><div class="fg"><div class="fl">First Name <span class="rq">*</span></div><input class="fi" placeholder="John"></div>
+<div class="fg"><div class="fl">Last Name <span class="rq">*</span></div><input class="fi" placeholder="Smith"></div>
+<div class="fg"><div class="fl">Date of Birth</div><input class="fi" type="date"></div></div>
+<div class="fr"><div class="fg"><div class="fl">Address</div><input class="fi" placeholder="123 Main Street"></div>
+<div class="fg"><div class="fl">City</div><input class="fi" placeholder="New York"></div>
+<div class="fg"><div class="fl">Country</div><select class="fs"><option>US</option><option>UK</option><option>CA</option><option>AU</option><option>Other</option></select></div></div>
+<div class="fr"><div class="fg"><div class="fl">ID Number</div><input class="fi" placeholder="A12345678"></div>
+<div class="fg"><div class="fl">Phone</div><input class="fi" placeholder="+1-555-0123"></div>
+<div class="fg"><div class="fl">Risk Level <span class="rq">*</span></div><select class="fs"><option>High</option><option>Medium</option><option>Low</option></select></div></div>
+<button class="btn btn-p" style="margin-top:4px"><i class="fi-add"></i> Add to Watchlist</button>
+</div>
+
+<div class="cd"><div class="cd-t"><i class="fi-list_alt"></i> Preview (Recent Records)</div>
+<table class="dt"><thead><tr><th>Name</th><th>DOB</th><th>Country</th><th>ID</th><th>Risk</th><th>Added</th></tr></thead>
+<tbody>
+<tr><td><strong>James Morrison</strong></td><td class="mn2">1985-03-22</td><td>US</td><td class="mn2">B98765432</td><td><span class="tg tg-r">High</span></td><td class="mn2">Today</td></tr>
+<tr><td><strong>Maria Garcia</strong></td><td class="mn2">1992-11-08</td><td>MX</td><td class="mn2">CURP78921</td><td><span class="tg tg-r">High</span></td><td class="mn2">Yesterday</td></tr>
+<tr><td><strong>Viktor Petrov</strong></td><td class="mn2">1978-06-15</td><td>RU</td><td class="mn2">RU4412890</td><td><span class="tg tg-y">Medium</span></td><td class="mn2">Mar 27</td></tr>
+<tr><td><strong>Chen Wei</strong></td><td class="mn2">1990-01-30</td><td>CN</td><td class="mn2">CN33098712</td><td><span class="tg tg-r">High</span></td><td class="mn2">Mar 25</td></tr>
+<tr><td><strong>Abdul Rahman</strong></td><td class="mn2">1988-09-14</td><td>AE</td><td class="mn2">AE7845123</td><td><span class="tg tg-y">Medium</span></td><td class="mn2">Mar 22</td></tr>
+</tbody></table>
+</div>
+<div class="br"><button class="btn btn-g" onclick="go(1)"><i class="fi-arrow_back"></i> Back</button><button class="btn btn-p" onclick="go(3)">Next: Field Mapping <i class="fi-arrow_forward"></i></button></div>
+</div>
+
+<!-- STEP 3: Field Mapping -->
+<div class="pn" id="p3">
+<div class="cd"><div class="cd-t"><i class="fi-dataset"></i> BTS Field Mapping</div>
+<div style="font-size:12px;color:var(--ts);margin-bottom:16px">Map incoming application fields (Business Term Set) to Fraud Watchlist columns</div>
+<div style="display:flex;padding:8px 0;border-bottom:2px solid var(--sk);margin-bottom:4px">
+<div style="flex:1;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;letter-spacing:.06em">BTS Term (Incoming)</div>
+<div style="width:40px"></div>
+<div style="flex:1;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;letter-spacing:.06em">Watchlist Field</div>
+<div style="width:80px;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;text-align:center;letter-spacing:.06em">Required</div>
+<div style="width:60px;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;text-align:center;letter-spacing:.06em">Type</div>
+</div>
+<div class="mr"><div class="mr-f">First Name</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>given_name</option><option>full_name</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb" checked></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Last Name</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>surname</option><option>full_name</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb" checked></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Date of Birth</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>date_of_birth</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-p">Date</span></div></div>
+<div class="mr"><div class="mr-f">Address Line 1</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>address</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Country</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>country</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-g">Enum</span></div></div>
+<div class="mr"><div class="mr-f">ID Card</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>id_number</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Phone</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>phone</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Email</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>email</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr" style="border:none"><div class="mr-f">Nationality</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>nationality</option><option>country</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-g">Enum</span></div></div>
+</div>
+<div class="br"><button class="btn btn-g" onclick="go(2)"><i class="fi-arrow_back"></i> Back</button><button class="btn btn-p" onclick="go(4)">Next: Matching Rules <i class="fi-arrow_forward"></i></button></div>
+</div>
+
+<!-- STEP 4: Matching Rules -->
+<div class="pn" id="p4">
+<div class="cd"><div class="cd-t"><i class="fi-tune"></i> Algorithm &amp; Weights</div>
+<table class="dt"><thead><tr><th>Field</th><th>Algorithm</th><th>Weight</th><th style="width:60px">%</th></tr></thead>
+<tbody>
+<tr><td><strong>Last Name</strong></td><td><select class="fs" style="width:180px"><option>Jaro-Winkler</option><option>Exact</option><option>Levenshtein</option><option>Soundex</option><option>Double Metaphone</option><option>N-Gram</option></select></td><td><div class="sl-t" style="height:6px;background:var(--sfr);border-radius:3px;overflow:hidden"><div class="sl-f" style="height:100%;width:25%;background:#0a6de6;border-radius:3px"></div></div></td><td class="mn2" style="text-align:right;color:var(--tl)">25%</td></tr>
+<tr><td><strong>First Name</strong></td><td><select class="fs" style="width:180px"><option>Soundex</option><option>Exact</option><option>Jaro-Winkler</option><option>Levenshtein</option><option>Double Metaphone</option></select></td><td><div class="sl-t" style="height:6px;background:var(--sfr);border-radius:3px;overflow:hidden"><div class="sl-f" style="height:100%;width:15%;background:#0a6de6;border-radius:3px"></div></div></td><td class="mn2" style="text-align:right;color:var(--tl)">15%</td></tr>
+<tr><td><strong>DOB</strong></td><td><select class="fs" style="width:180px"><option>Exact</option><option>Levenshtein</option></select></td><td><div class="sl-t" style="height:6px;background:var(--sfr);border-radius:3px;overflow:hidden"><div class="sl-f" style="height:100%;width:20%;background:#0a6de6;border-radius:3px"></div></div></td><td class="mn2" style="text-align:right;color:var(--tl)">20%</td></tr>
+<tr><td><strong>Address</strong></td><td><select class="fs" style="width:180px"><option>Levenshtein</option><option>Exact</option><option>N-Gram</option><option>Cosine</option></select></td><td><div class="sl-t" style="height:6px;background:var(--sfr);border-radius:3px;overflow:hidden"><div class="sl-f" style="height:100%;width:10%;background:#0a6de6;border-radius:3px"></div></div></td><td class="mn2" style="text-align:right;color:var(--tl)">10%</td></tr>
+<tr><td><strong>ID Number</strong></td><td><select class="fs" style="width:180px"><option>Exact</option></select></td><td><div class="sl-t" style="height:6px;background:var(--sfr);border-radius:3px;overflow:hidden"><div class="sl-f" style="height:100%;width:20%;background:#0a6de6;border-radius:3px"></div></div></td><td class="mn2" style="text-align:right;color:var(--tl)">20%</td></tr>
+<tr><td><strong>Country</strong></td><td><select class="fs" style="width:180px"><option>Exact</option></select></td><td><div class="sl-t" style="height:6px;background:var(--sfr);border-radius:3px;overflow:hidden"><div class="sl-f" style="height:100%;width:10%;background:#0a6de6;border-radius:3px"></div></div></td><td class="mn2" style="text-align:right;color:var(--tl)">10%</td></tr>
+</tbody></table>
+<div style="text-align:right;font-size:12px;color:var(--gs);font-family:'JetBrains Mono',monospace;margin-top:8px">Total: 100%</div>
+</div>
+
+<div class="cd"><div class="cd-t"><i class="fi-refresh"></i> Transposition Rules</div>
+<div class="tw"><div class="tw-i"><div class="tw-t">DOB: DD/MM Swap</div><div class="tw-d">Treat 05/15/1990 same as 15/05/1990</div></div><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+<div class="tw"><div class="tw-i"><div class="tw-t">DOB: &plusmn;2 Days Tolerance</div><div class="tw-d">Allow fuzzy date matching within 2 days</div></div><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+<div class="tw"><div class="tw-i"><div class="tw-t">DOB: Year Transposition</div><div class="tw-d">Detect digit swaps in year (1990 vs 1909)</div></div><button class="tgl" onclick="this.classList.toggle('on')"></button></div>
+<div class="tw"><div class="tw-i"><div class="tw-t">Name: First/Last Swap</div><div class="tw-d">"John Smith" matches "Smith John"</div></div><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+<div class="tw"><div class="tw-i"><div class="tw-t">Name: Initial Matching</div><div class="tw-d">"J. Smith" matches "John Smith"</div></div><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+<div class="tw" style="border:none"><div class="tw-i"><div class="tw-t">Address: Abbreviation Expansion</div><div class="tw-d">St&rarr;Street, Ave&rarr;Avenue, Blvd&rarr;Boulevard</div></div><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+</div>
+
+<div class="cd"><div class="cd-t"><i class="fi-visibility"></i> Match Cardinality</div>
+<div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+<div style="font-size:13px;font-weight:500">Minimum fields to match:</div>
+<select class="fs" style="width:80px"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+</div>
+<div style="display:flex;gap:16px;font-size:12px">
+<div style="background:rgba(204,171,0,.1);padding:8px 12px;border-radius:6px;color:var(--gc);flex:1"><strong>1 field match</strong> &rarr; Review Queue</div>
+<div style="background:rgba(201,74,81,.1);padding:8px 12px;border-radius:6px;color:var(--gd);flex:1"><strong>2+ field match</strong> &rarr; Alert Queue</div>
+</div>
+</div>
+
+<div class="cd"><div class="cd-t"><i class="fi-flag"></i> Threshold Zones</div>
+<div class="tb"><div class="tb-g"></div><div class="tb-y"></div><div class="tb-r"></div></div>
+<div class="tb-lb"><span>0% — Dismiss</span><span>40% — Review</span><span>80% — Alert</span><span>100%</span></div>
+<div style="display:flex;gap:16px;margin-top:12px;font-size:12px">
+<div style="flex:1"><div style="color:var(--gs);font-weight:600;margin-bottom:2px">Dismiss (&lt;40%)</div><div style="color:var(--td)">Auto-clear, no action needed</div></div>
+<div style="flex:1"><div style="color:var(--gc);font-weight:600;margin-bottom:2px">Review (40-80%)</div><div style="color:var(--td)">Routed to analyst for manual review</div></div>
+<div style="flex:1"><div style="color:var(--gd);font-weight:600;margin-bottom:2px">Alert (&gt;80%)</div><div style="color:var(--td)">Auto-flagged as potential match</div></div>
+</div>
+</div>
+
+<div class="cd"><div class="cd-t"><i class="fi-close"></i> Stop Words</div>
+<div class="tw"><div class="tw-i"><div class="tw-t">Titles</div><div class="tw-d">Mr, Mrs, Ms, Dr, Prof, Sir, Lord</div></div><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+<div class="tw"><div class="tw-i"><div class="tw-t">Legal Suffixes</div><div class="tw-d">Ltd, Inc, LLC, GmbH, Corp, PLC, SA</div></div><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+<div class="tw" style="border:none"><div class="tw-i"><div class="tw-t">Common Words</div><div class="tw-d">The, Of, And, For, In, At, To</div></div><button class="tgl" onclick="this.classList.toggle('on')"></button></div>
+<div style="margin-top:12px"><div class="fl">Custom Stop Words</div><textarea class="ft" style="margin-top:4px" placeholder="Enter comma-separated words..."></textarea></div>
+<div style="margin-top:12px;background:var(--sfr);border-radius:6px;padding:12px;font-size:12px">
+<div style="color:var(--td);margin-bottom:4px">Preview:</div>
+<div><span style="color:var(--gd);text-decoration:line-through">Mr.</span> John Smith <span style="color:var(--gd);text-decoration:line-through">Jr.</span> &rarr; <strong>John Smith</strong></div>
+</div>
+</div>
+<div class="br"><button class="btn btn-g" onclick="go(3)"><i class="fi-arrow_back"></i> Back</button><button class="btn btn-p" onclick="go(5)">Next: Simulate <i class="fi-arrow_forward"></i></button></div>
+</div>

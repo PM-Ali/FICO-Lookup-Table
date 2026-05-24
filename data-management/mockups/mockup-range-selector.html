@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Range Selector Mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--sf-primary:#101b22;--sf-container:#16252f;--sf-raised:#1c2e3d;--sf-hover:#1a3a5c;--tx-primary:#fbfbfb;--tx-secondary:#d0d6da;--tx-disabled:#5e707a;--tx-link:#79a7ff;--sk-primary:#5e707a;--sk-focus:#aac5fb;--fl-success:#66e5c5;--fl-info:#b5acff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf-primary);color:var(--tx-primary);font-family:'Inter',sans-serif;padding:40px;min-height:100vh}
+h1{font-size:18px;font-weight:600;margin-bottom:32px;color:var(--tx-primary)}
+.options{display:flex;gap:40px;flex-wrap:wrap}
+.option-card{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:12px;padding:24px;min-width:320px;flex:1}
+.option-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--fl-info);margin-bottom:12px}
+.option-title{font-size:16px;font-weight:600;margin-bottom:6px}
+.option-desc{font-size:12px;color:var(--tx-secondary);margin-bottom:20px;line-height:1.5}
+.mock-area{background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:8px;padding:16px;min-height:80px;display:flex;align-items:center}
+
+/* Option A: Dropdown */
+.dropdown-mock{position:relative;display:inline-flex}
+.dropdown-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:6px;color:var(--tx-primary);font-family:'Inter',sans-serif;font-size:13px;font-weight:500;cursor:pointer;min-width:150px;justify-content:space-between}
+.dropdown-btn:hover{border-color:var(--sk-focus)}
+.dropdown-menu{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;padding:4px 0;z-index:10;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.dropdown-item{padding:8px 14px;font-size:13px;color:var(--tx-secondary);cursor:pointer;transition:all .1s}
+.dropdown-item:hover{background:var(--sf-hover);color:var(--tx-primary)}
+.dropdown-item.active{color:var(--tx-link);font-weight:600}
+.arrow{font-size:10px;color:var(--tx-disabled)}
+
+/* Option B: Slider */
+.slider-wrap{width:100%;display:flex;flex-direction:column;gap:10px}
+.slider-row{display:flex;align-items:center;gap:12px}
+.slider-track{flex:1;height:4px;background:var(--sk-primary);border-radius:2px;position:relative}
+.slider-fill{height:100%;background:#0a6de6;border-radius:2px;width:47%}
+.slider-thumb{position:absolute;top:50%;transform:translate(-50%,-50%);left:47%;width:14px;height:14px;background:#0a6de6;border:2px solid #fff;border-radius:50%;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.slider-val{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;color:var(--tx-link);min-width:40px;text-align:right}
+.slider-labels{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx-disabled)}
+.slider-ticks{display:flex;justify-content:space-between;padding:0 4px}
+.slider-tick{font-size:10px;color:var(--tx-disabled)}
+
+/* Option C: Segmented + Custom */
+.segmented{display:flex;background:var(--sf-primary);border:1px solid var(--sk-primary);border-radius:6px;overflow:hidden}
+.seg-btn{padding:8px 14px;font-size:12px;font-weight:600;color:var(--tx-secondary);background:transparent;border:none;border-right:1px solid var(--sk-primary);cursor:pointer;transition:all .12s;font-family:'Inter',sans-serif}
+.seg-btn:last-child{border-right:none}
+.seg-btn:hover{color:var(--tx-primary);background:var(--sf-hover)}
+.seg-btn.active{background:#0a6de6;color:#fff}
+.custom-input{margin-left:10px;width:60px;background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:6px;color:var(--tx-primary);font-family:'JetBrains Mono',monospace;font-size:13px;padding:8px 10px;text-align:center;outline:none}
+.custom-input:focus{border-color:var(--sk-focus)}
+.custom-label{font-size:11px;color:var(--tx-disabled);margin-left:6px}
+
+/* Context bar */
+.context-bar{margin-top:20px;padding:12px 16px;background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;display:flex;align-items:center;gap:12px}
+.context-bar-label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-secondary)}
+.context-bar-val{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--fl-success)}
+</style>
+</head>
+<body>
+<h1>Range Selector — Pick a Style</h1>
+
+<div class="options">
+
+  <!-- Option A -->
+  <div class="option-card">
+    <div class="option-label">Option A</div>
+    <div class="option-title">Dropdown Presets</div>
+    <div class="option-desc">Fixed list of common ranges. Clean, no ambiguity. Fast to click.</div>
+    <div class="mock-area">
+      <div class="dropdown-mock">
+        <div class="dropdown-btn"><span>Last 14 Days</span><span class="arrow">▼</span></div>
+        <div class="dropdown-menu">
+          <div class="dropdown-item">Last 1 Day</div>
+          <div class="dropdown-item">Last 3 Days</div>
+          <div class="dropdown-item">Last 7 Days</div>
+          <div class="dropdown-item active">Last 14 Days</div>
+          <div class="dropdown-item">Last 30 Days</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Option B -->
+  <div class="option-card">
+    <div class="option-label">Option B</div>
+    <div class="option-title">Slider (1–30 days)</div>
+    <div class="option-desc">Drag to any day count. Visual, continuous, immediate feedback. Shows value live.</div>
+    <div class="mock-area">
+      <div class="slider-wrap">
+        <div class="slider-row">
+          <div class="slider-track">
+            <div class="slider-fill"></div>
+            <div class="slider-thumb"></div>
+          </div>
+          <div class="slider-val">14d</div>
+        </div>
+        <div class="slider-labels">
+          <span>1d</span><span>7d</span><span>14d</span><span>21d</span><span>30d</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Option C -->
+  <div class="option-card">
+    <div class="option-label">Option C</div>
+    <div class="option-title">Segmented + Custom</div>
+    <div class="option-desc">Quick presets as buttons. Type any number for custom. Best of both worlds.</div>
+    <div class="mock-area" style="flex-direction:column;align-items:flex-start;gap:12px">
+      <div style="display:flex;align-items:center">
+        <div class="segmented">
+          <button class="seg-btn">1d</button>
+          <button class="seg-btn">3d</button>
+          <button class="seg-btn">7d</button>
+          <button class="seg-btn active">14d</button>
+          <button class="seg-btn">30d</button>
+        </div>
+        <input class="custom-input" placeholder="—" value="">
+        <span class="custom-label">days</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="context-bar" style="margin-top:32px;max-width:600px">
+  <span class="context-bar-label">Where it goes:</span>
+  <span style="font-size:12px;color:var(--tx-secondary)">Header actions area (next to Refresh button) — controls all queries on page</span>
+</div>
+
+</body>
+</html>

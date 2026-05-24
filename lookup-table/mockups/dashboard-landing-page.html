@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Landing Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:fds-icons;src:url("fds-icons.woff2") format("woff2")}
+[class^=fi-],[class*=" fi-"]{font-family:fds-icons,serif!important;font-style:normal;-webkit-font-smoothing:antialiased}
+.fi-notifications:before{content:"\ea81"}.fi-search:before{content:"\ea97"}.fi-home:before{content:"\ea61"}
+.fi-task:before{content:"\eaa7"}.fi-approval:before{content:"\ea06"}.fi-deployed_code:before{content:"\ea35"}
+.fi-grid_view:before{content:"\ea5b"}.fi-database:before{content:"\ea2d"}.fi-dataset:before{content:"\ea31"}
+.fi-shield:before{content:"\ea9f"}.fi-pie_chart:before{content:"\ea8c"}.fi-description:before{content:"\ea37"}
+.fi-rocket_launch:before{content:"\ea93"}.fi-settings:before{content:"\ea9b"}.fi-list_alt:before{content:"\ea6f"}
+.fi-light_mode:before{content:"\ea6b"}.fi-dark_mode:before{content:"\ea2f"}.fi-intelligent_decisions:before{content:"\ea65"}
+.fi-arrow_menu_close:before{content:"\ea0e"}.fi-arrow_menu_open:before{content:"\ea0f"}.fi-arrow_back:before{content:"\ea08"}
+.fi-add:before{content:"\ea02"}.fi-upload:before{content:"\eaae"}.fi-download:before{content:"\ea3e"}
+.fi-refresh:before{content:"\ea91"}.fi-arrow_forward:before{content:"\ea0c"}.fi-trending_up:before{content:"\eaad"}
+.fi-warning:before{content:"\eab4"}.fi-check_circle:before{content:"\ea23"}.fi-info:before{content:"\ea63"}
+
+:root,:root[data-theme="dark"]{
+  --sf:#101b22;--sfc:#16252f;--sfr:#1c2e3d;--sfh:#1a3a5c;--sfd:#304552;
+  --tp:#fbfbfb;--ts:#d0d6da;--td:#5e707a;--tl:#79a7ff;
+  --sk:#5e707a;--skf:#aac5fb;--gs:#66e5c5;--gi:#b5acff;--gd:#ffa5a9;--gc:#ffde33;
+  --nb:#101b22;--nbo:#5e707a;
+}
+:root[data-theme="light"]{
+  --sf:#f8f8f8;--sfc:#ffffff;--sfr:#e7eaec;--sfh:#e9f0fe;--sfd:#e7eaec;
+  --tp:#0c1013;--ts:#5e707a;--td:#8a99a3;--tl:#0a6de6;
+  --sk:#b9c2c8;--skf:#79a7ff;--gs:#00855d;--gi:#695ecc;--gd:#c94a51;--gc:#8a7300;
+  --nb:#ffffff;--nbo:#b9c2c8;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf);color:var(--tp);font-family:'Inter',sans-serif;font-size:14px;line-height:20px;min-height:100vh;display:flex}
+
+/* ── Sidebar ── */
+.sb{width:220px;min-height:100vh;background:var(--nb);border-right:1px solid var(--nbo);position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:100;overflow:hidden;transition:width .2s ease}
+.sb-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 12px}
+.sb-logo{font-size:14px;font-weight:600;color:var(--tp);text-decoration:none}
+.sb-bell{background:none;border:none;color:var(--td);cursor:pointer;font-size:16px;padding:4px}
+.sb-bell:hover{color:var(--tp)}
+.ng{padding:0 0 8px}
+.ng-l{padding:8px 16px 4px;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--td);white-space:nowrap}
+.ni{display:flex;align-items:center;gap:10px;padding:0 16px;height:34px;font-size:13px;color:var(--ts);cursor:pointer;transition:background .1s,color .1s;text-decoration:none;border-left:3px solid transparent;white-space:nowrap}
+.ni:hover{background:var(--sfr);color:var(--tp)}
+.ni.active{background:var(--sfh);color:var(--tl);border-left-color:#0a6de6;font-weight:600}
+.ni .ni-icon{width:18px;text-align:center;font-size:14px;flex-shrink:0}
+.sb-bt{margin-top:auto;border-top:1px solid var(--nbo);padding:8px 0}
+.sb-bt .ni{height:36px}
+.th-tog{display:flex;align-items:center;gap:10px;padding:0 16px;height:36px;font-size:13px;color:var(--ts);cursor:pointer;border:none;background:none;width:100%;font-family:inherit;transition:background .1s}
+.th-tog:hover{background:var(--sfr);color:var(--tp)}
+.ua{width:26px;height:26px;border-radius:50%;background:#0a6de6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+.col-btn{background:none;border:none;color:var(--td);cursor:pointer;font-size:14px;padding:8px 16px;width:100%;text-align:left;transition:color .1s}
+.col-btn:hover{color:var(--tp)}
+
+/* Sidebar Collapse */
+.sb.collapsed{width:52px}
+.sb.collapsed .sb-logo,.sb.collapsed .ng-l,.sb.collapsed .ni span:not(.ni-icon),.sb.collapsed #themeLabel{display:none}
+.sb.collapsed .ni{justify-content:center;padding:0;height:38px}
+.sb.collapsed .ni .ni-icon{width:auto;font-size:16px}
+.sb.collapsed .sb-hd{justify-content:center;padding:12px 8px}
+.sb.collapsed .sb-bell{display:none}
+.sb.collapsed .th-tog{justify-content:center;padding:0}
+.sb.collapsed .th-tog .ni-icon{width:auto;font-size:16px}
+.sb.collapsed+.main{margin-left:52px}
+.sb.collapsed .col-btn{text-align:center;padding:8px}
+
+/* ── Main ── */
+.main{margin-left:220px;flex:1;padding:28px 32px;max-width:1200px;transition:margin-left .2s ease}
+
+/* Page Title */
+.pg-title{font-size:20px;font-weight:600;letter-spacing:-.01em;margin-bottom:20px}
+
+/* ── Action Bar ── */
+.action-bar{display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.action-bar .spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:999px;border:none;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .12s,color .12s}
+.btn-primary{background:#0a6de6;color:#fff}
+.btn-primary:hover{background:#3d8bf2}
+.btn-ghost{background:transparent;color:var(--ts);border:1px solid var(--sk)}
+.btn-ghost:hover{background:var(--sfr);color:var(--tp)}
+.btn .btn-ico{font-size:14px}
+.link-btn{background:none;border:none;color:var(--tl);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;padding:7px 12px}
+.link-btn:hover{text-decoration:underline}
+
+/* ── Grid ── */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* ── Cards ── */
+.card{background:var(--sfc);border:1px solid var(--sk);border-radius:12px;padding:24px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:14px;font-weight:600;color:var(--ts)}
+.card-actions{display:flex;gap:6px;align-items:center}
+.card-icon-btn{background:none;border:1px solid var(--sk);border-radius:6px;color:var(--td);cursor:pointer;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:14px;transition:background .1s,color .1s}
+.card-icon-btn:hover{background:var(--sfr);color:var(--tp)}
+
+/* ── Top Left: Total Records ── */
+.big-num{font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:600;color:var(--tp);line-height:1.1}
+.sub-row{display:flex;align-items:center;gap:12px;margin-top:6px;font-size:12px;color:var(--td)}
+.sub-row .period{display:flex;align-items:center;gap:4px;cursor:pointer}
+.sub-row .period:hover{color:var(--ts)}
+.stat-up{color:var(--gs);font-weight:500}
+.stat-down{color:var(--gd);font-weight:500}
+.chart-area{margin-top:16px}
+
+/* ── Top Right: Reference Lists ── */
+.ref-list{list-style:none;display:flex;flex-direction:column}
+.ref-item{display:flex;align-items:center;gap:12px;height:44px;padding:0 4px;border-bottom:1px solid var(--sk);transition:background .1s}
+.ref-item:last-child{border-bottom:none}
+.ref-item:hover{background:var(--sfr);border-radius:6px}
+.ref-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.ref-name{flex:1;font-size:13px;font-weight:500;color:var(--tp)}
+.ref-count{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ts);font-weight:500}
+.view-all{display:inline-flex;align-items:center;gap:4px;margin-top:12px;font-size:12px;color:var(--tl);text-decoration:none;font-weight:500}
+.view-all:hover{text-decoration:underline}
+
+/* ── Bottom Left: Recent Activity ── */
+.activity-list{display:flex;flex-direction:column;gap:14px}
+.act-item{display:flex;gap:12px;align-items:flex-start}
+.act-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.act-body{flex:1}
+.act-title{font-size:13px;font-weight:600;color:var(--tp)}
+.act-desc{font-size:12px;color:var(--ts);margin-top:2px}
+.act-time{font-size:11px;color:var(--td);margin-top:3px;font-family:'JetBrains Mono',monospace}
+.pag-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--td);font-family:'JetBrains Mono',monospace}
+.pag-btn{background:none;border:none;color:var(--td);cursor:pointer;font-size:14px;padding:2px}
+.pag-btn:hover{color:var(--tp)}
+.act-footer{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--sk)}
+
+/* ── Bottom Right: List Health ── */
+.health-stat{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;color:var(--tp);margin-bottom:16px}
+.health-stat span{font-size:14px;font-weight:400;color:var(--ts)}
+.stacked-bar{height:10px;border-radius:6px;display:flex;overflow:hidden;margin-bottom:12px}
+.stacked-bar div{height:100%;transition:width .3s}
+.bar-pub{background:var(--gs)}
+.bar-dft{background:var(--gi)}
+.bar-arc{background:var(--td)}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--ts);margin-bottom:20px}
+.legend-item{display:flex;align-items:center;gap:6px}
+.legend-dot{width:8px;height:8px;border-radius:50%}
+.health-meta{font-size:12px;color:var(--td);line-height:22px}
+
+/* ── Responsive ── */
+@media(max-width:900px){.dash-grid{grid-template-columns:1fr}}
+@media(max-width:768px){
+  .sb{display:none}
+  .main{margin-left:0!important;padding:16px}
+}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.card{animation:fadeUp .2s ease both}
+.card:nth-child(2){animation-delay:.05s}
+.card:nth-child(3){animation-delay:.1s}
+.card:nth-child(4){animation-delay:.15s}
+</style>
+</head>
+<body>
+
+<!-- ── Sidebar ── -->
+<nav class="sb" id="sidebar">
+  <div class="sb-hd">
+    <a href="iris-tables-summary-v10.html" class="sb-logo">FICO Platform</a>
+    <button class="sb-bell" title="Notifications"><span class="ni-icon fi-notifications"></span></button>
+  </div>
+  <div class="ng">
+    <div class="ng-l">Your Work</div>
+    <a class="ni" href="#"><span class="ni-icon fi-home"></span><span>Home</span></a>
+    <a class="ni" href="#"><span class="ni-icon fi-task"></span><span>Tasks</span></a>
+    <a class="ni" href="#"><span class="ni-icon fi-approval"></span><span>Approvals</span></a>
+  </div>
+  <div class="ng">
+    <div class="ng-l">List Management</div>
+    <a class="ni active" href="#"><span class="ni-icon fi-pie_chart"></span><span>Dashboard</span></a>
+    <a class="ni" href="iris-tables-summary-v10.html"><span class="ni-icon fi-list_alt"></span><span>All Lists</span></a>
+  </div>
+  <div class="ng">
+    <div class="ng-l">Compositions</div>
+    <a class="ni" href="#"><span class="ni-icon fi-deployed_code"></span><span>Compositions</span></a>
+    <a class="ni" href="#"><span class="ni-icon fi-intelligent_decisions"></span><span>Decisions</span></a>
+  </div>
+  <div class="ng">
+    <div class="ng-l">Data and Composition Asset</div>
+    <a class="ni" href="#"><span class="ni-icon fi-database"></span><span>Data Sources</span></a>
+    <a class="ni" href="#"><span class="ni-icon fi-dataset"></span><span>Data Models</span></a>
+  </div>
+  <div class="ng">
+    <div class="ng-l">Monitor</div>
+    <a class="ni" href="#"><span class="ni-icon fi-shield"></span><span>Compliance</span></a>
+    <a class="ni" href="#"><span class="ni-icon fi-grid_view"></span><span>Audit Log</span></a>
+  </div>
+  <div class="ng">
+    <div class="ng-l">Solutions</div>
+    <a class="ni" href="#"><span class="ni-icon fi-rocket_launch"></span><span>Solutions</span></a>
+  </div>
+  <div class="sb-bt">
+    <button class="th-tog" onclick="toggleTheme()">
+      <span class="ni-icon fi-light_mode" id="themeIcon"></span>
+      <span id="themeLabel">Light Mode</span>
+    </button>
+    <a class="ni" href="#"><span class="ni-icon fi-settings"></span><span>Settings</span></a>
+    <a class="ni" href="#"><span class="ua">AK</span><span>Ali Khan</span></a>
+    <button class="col-btn" onclick="toggleSidebar()" id="collapseBtn">
+      <span class="ni-icon fi-arrow_menu_close" id="collapseIcon"></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ── Main Content ── -->
+<div class="main">
+  <h1 class="pg-title">List Management</h1>
+
+  <!-- Action Bar -->
+  <div class="action-bar">
+    <button class="btn btn-primary"><span class="btn-ico fi-add"></span> Author New List</button>
+    <button class="btn btn-ghost"><span class="btn-ico fi-upload"></span> Import CSV</button>
+    <button class="btn btn-ghost"><span class="btn-ico fi-refresh"></span> Sync from Case Manager</button>
+    <button class="btn btn-ghost"><span class="btn-ico fi-download"></span> Export All</button>
+    <span class="spacer"></span>
+    <button class="link-btn">Customize</button>
+  </div>
+
+  <!-- Dashboard Grid -->
+  <div class="dash-grid">
+
+    <!-- Top Left: Total Records -->
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">Total Records Across Lists</span>
+      </div>
+      <div class="big-num">13,192</div>
+      <div class="sub-row">
+        <span class="period">Last 30 days <span style="font-size:10px">&#9662;</span></span>
+        <span class="stat-up">&#8593; 1,204 new</span>
+        <span class="stat-down">&#8595; 42 removed</span>
+      </div>
+      <div class="chart-area">
+        <svg viewBox="0 0 460 180" width="100%" height="180" xmlns="http://www.w3.org/2000/svg">
+          <!-- Grid lines -->
+          <line x1="40" y1="20" x2="440" y2="20" stroke="var(--sk)" stroke-width="0.5" stroke-dasharray="4"/>
+          <line x1="40" y1="55" x2="440" y2="55" stroke="var(--sk)" stroke-width="0.5" stroke-dasharray="4"/>
+          <line x1="40" y1="90" x2="440" y2="90" stroke="var(--sk)" stroke-width="0.5" stroke-dasharray="4"/>
+          <line x1="40" y1="125" x2="440" y2="125" stroke="var(--sk)" stroke-width="0.5" stroke-dasharray="4"/>
+          <!-- Y-axis labels -->
+          <text x="36" y="24" text-anchor="end" fill="var(--td)" font-size="10" font-family="JetBrains Mono">14k</text>
+          <text x="36" y="59" text-anchor="end" fill="var(--td)" font-size="10" font-family="JetBrains Mono">13k</text>
+          <text x="36" y="94" text-anchor="end" fill="var(--td)" font-size="10" font-family="JetBrains Mono">12k</text>
+          <text x="36" y="129" text-anchor="end" fill="var(--td)" font-size="10" font-family="JetBrains Mono">11k</text>
+          <!-- Area fill -->
+          <defs>
+            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0a6de6" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="#0a6de6" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- Data: 10500,11200,11800,12100,12600,13192 mapped to Y: 0->140(10k), 14000->0 range ~10000-14000 -->
+          <!-- Y mapping: y = 140 - ((val-10000)/4000)*140 + 20  => 10000->160, 14000->20 -->
+          <!-- 10500->142.5, 11200->98, 11800->67, 12100->46.5, 12600->32, 13192->8.3 -->
+          <polygon points="40,142 120,98 200,67 280,47 360,32 440,8 440,160 40,160" fill="url(#areaGrad)"/>
+          <polyline points="40,142 120,98 200,67 280,47 360,32 440,8" fill="none" stroke="#79a7ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+          <!-- Data dots -->
+          <circle cx="40" cy="142" r="3" fill="#79a7ff"/>
+          <circle cx="120" cy="98" r="3" fill="#79a7ff"/>
+          <circle cx="200" cy="67" r="3" fill="#79a7ff"/>
+          <circle cx="280" cy="47" r="3" fill="#79a7ff"/>
+          <circle cx="360" cy="32" r="3" fill="#79a7ff"/>
+          <circle cx="440" cy="8" r="3" fill="#79a7ff"/>
+          <!-- X-axis labels -->
+          <text x="40" y="175" text-anchor="middle" fill="var(--td)" font-size="10" font-family="JetBrains Mono">Mar 9</text>
+          <text x="120" y="175" text-anchor="middle" fill="var(--td)" font-size="10" font-family="JetBrains Mono">Mar 14</text>
+          <text x="200" y="175" text-anchor="middle" fill="var(--td)" font-size="10" font-family="JetBrains Mono">Mar 19</text>
+          <text x="280" y="175" text-anchor="middle" fill="var(--td)" font-size="10" font-family="JetBrains Mono">Mar 24</text>
+          <text x="360" y="175" text-anchor="middle" fill="var(--td)" font-size="10" font-family="JetBrains Mono">Mar 29</text>
+          <text x="440" y="175" text-anchor="middle" fill="var(--td)" font-size="10" font-family="JetBrains Mono">Apr 3</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Top Right: Reference Lists -->
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">Reference Lists</span>
+        <div class="card-actions">
+          <button class="card-icon-btn" title="Add list"><span class="fi-add"></span></button>
+          <button class="card-icon-btn" title="More options">&#8942;</button>
+        </div>
+      </div>
+      <ul class="ref-list">
+        <li class="ref-item">
+          <div class="ref-dot" style="background:rgba(10,109,230,.15);color:#79a7ff"><span class="fi-list_alt"></span></div>
+          <span class="ref-name">Reference List</span>
+          <span class="ref-count">1,204</span>
+        </li>
+        <li class="ref-item">
+          <div class="ref-dot" style="background:rgba(102,229,197,.12);color:var(--gs)"><span class="fi-dataset"></span></div>
+          <span class="ref-name">Data Enrichment</span>
+          <span class="ref-count">3,412</span>
+        </li>
+        <li class="ref-item">
+          <div class="ref-dot" style="background:rgba(255,165,169,.12);color:var(--gd)"><span class="fi-shield"></span></div>
+          <span class="ref-name">Fraud File</span>
+          <span class="ref-count">892</span>
+        </li>
+        <li class="ref-item">
+          <div class="ref-dot" style="background:rgba(181,172,255,.12);color:var(--gi)"><span class="fi-description"></span></div>
+          <span class="ref-name">PEP List</span>
+          <span class="ref-count">2,184</span>
+        </li>
+        <li class="ref-item">
+          <div class="ref-dot" style="background:rgba(255,222,51,.12);color:var(--gc)"><span class="fi-database"></span></div>
+          <span class="ref-name">Sanctions</span>
+          <span class="ref-count">5,500</span>
+        </li>
+      </ul>
+      <a class="view-all" href="iris-tables-summary-v10.html">+2 View all lists <span class="fi-arrow_forward"></span></a>
+    </div>
+
+    <!-- Bottom Left: Recent Activity -->
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">Recent Activity</span>
+        <div class="pag-row">
+          <button class="pag-btn"><span class="fi-arrow_back"></span></button>
+          <span>1/3</span>
+          <button class="pag-btn"><span class="fi-arrow_forward"></span></button>
+        </div>
+      </div>
+      <div class="activity-list">
+        <div class="act-item">
+          <div class="act-dot" style="background:var(--gs)"></div>
+          <div class="act-body">
+            <div class="act-title">Sanctions list synced</div>
+            <div class="act-desc">5,500 records updated from Case Manager</div>
+            <div class="act-time">Today, 09:41</div>
+          </div>
+        </div>
+        <div class="act-item">
+          <div class="act-dot" style="background:var(--gi)"></div>
+          <div class="act-body">
+            <div class="act-title">Fraud File updated</div>
+            <div class="act-desc">12 new records added manually</div>
+            <div class="act-time">Yesterday</div>
+          </div>
+        </div>
+        <div class="act-item">
+          <div class="act-dot" style="background:var(--td)"></div>
+          <div class="act-body">
+            <div class="act-title">PEP List archived</div>
+            <div class="act-desc">Moved to archive by Compliance team</div>
+            <div class="act-time">Mar 28</div>
+          </div>
+        </div>
+      </div>
+      <div class="act-footer">
+        <a class="view-all" href="#">View <span class="fi-arrow_forward"></span></a>
+      </div>
+    </div>
+
+    <!-- Bottom Right: List Health -->
+    <div class="card">
+      <div class="card-hd">
+        <span class="card-title">List Health</span>
+      </div>
+      <div class="health-stat">4 of 5 <span>Active</span></div>
+      <div class="stacked-bar">
+        <div class="bar-pub" style="width:60%"></div>
+        <div class="bar-dft" style="width:20%"></div>
+        <div class="bar-arc" style="width:20%"></div>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-dot" style="background:var(--gs)"></span> Published</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--gi)"></span> Draft</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--td)"></span> Archived</span>
+      </div>
+      <div class="health-meta">
+        Last full sync: <strong>Today, 09:41</strong><br>
+        Next scheduled: <strong>Today, 09:56</strong>
+      </div>
+    </div>
+
+  </div><!-- /dash-grid -->
+</div><!-- /main -->
+
+<script>
+function toggleTheme(){
+  const html=document.documentElement;
+  const icon=document.getElementById('themeIcon');
+  const label=document.getElementById('themeLabel');
+  if(html.getAttribute('data-theme')==='dark'){
+    html.setAttribute('data-theme','light');
+    icon.className='ni-icon fi-dark_mode';
+    if(label) label.textContent='Dark Mode';
+  }else{
+    html.setAttribute('data-theme','dark');
+    icon.className='ni-icon fi-light_mode';
+    if(label) label.textContent='Light Mode';
+  }
+}
+function toggleSidebar(){
+  const sb=document.getElementById('sidebar');
+  const icon=document.getElementById('collapseIcon');
+  sb.classList.toggle('collapsed');
+  if(sb.classList.contains('collapsed')){
+    icon.className='ni-icon fi-arrow_menu_open';
+  }else{
+    icon.className='ni-icon fi-arrow_menu_close';
+  }
+}
+</script>
+</body>
+</html>

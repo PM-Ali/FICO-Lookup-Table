@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smoke Test — Mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--sf-primary:#101b22;--sf-container:#16252f;--sf-raised:#1c2e3d;--sf-hover:#1a3a5c;--tx-primary:#fbfbfb;--tx-secondary:#d0d6da;--tx-disabled:#5e707a;--tx-link:#79a7ff;--sk-primary:#5e707a;--sk-focus:#aac5fb;--fl-success:#66e5c5;--fl-info:#b5acff;--fl-danger:#ffa5a9;--fl-caution:#ffde33}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf-primary);color:var(--tx-primary);font-family:'Outfit',sans-serif;font-size:14px;line-height:20px;padding:28px 32px;max-width:1100px;margin:0 auto}
+h1{font-family:'Inter',sans-serif;font-size:20px;font-weight:700;margin-bottom:4px}
+.subtitle{font-size:12px;color:var(--tx-secondary);margin-bottom:20px}
+.divider{height:1px;background:var(--sk-primary);margin:24px 0;opacity:.4}
+.section-label{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--fl-info);margin-bottom:12px}
+
+/* Table */
+.comp-table{width:100%;border-collapse:collapse;font-size:13px}
+.comp-table th{text-align:left;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);padding:8px 12px;border-bottom:1px solid var(--sk-primary)}
+.comp-table td{padding:10px 12px;border-bottom:1px solid rgba(94,112,122,.15);vertical-align:middle}
+.comp-table tr:hover{background:var(--sf-container)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;letter-spacing:.03em}
+.badge-active{background:rgba(102,229,197,.1);color:#3ec9a7}
+.badge-test{background:rgba(181,172,255,.1);color:var(--fl-info)}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px}
+
+/* Smoke test sub-rows */
+.smoke-row-group{background:var(--sf-container);border-left:3px solid var(--fl-info)}
+.smoke-row-group td{padding:8px 12px 8px 32px;font-size:12px}
+.smoke-icon{color:var(--fl-info);margin-right:6px}
+
+/* Smoke Test Panel */
+.smoke-panel{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;padding:20px;margin-top:16px}
+.smoke-panel-header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.smoke-panel-title{font-family:'Inter',sans-serif;font-size:14px;font-weight:600}
+.field-group{margin-bottom:12px}
+.field-label{font-family:'Inter',sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);margin-bottom:4px}
+.field-value{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--tx-primary);background:var(--sf-primary);border:1px solid var(--sk-primary);border-radius:6px;padding:8px 12px;overflow-x:auto;white-space:nowrap}
+.field-value.wrap{white-space:pre-wrap;max-height:160px;overflow-y:auto;font-size:11px;line-height:1.6}
+.field-value .header-highlight{color:var(--fl-info);font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:6px;border:none;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background .12s}
+.btn-primary{background:#0a6de6;color:#fff}.btn-primary:hover{background:#6395f8}
+.btn-ghost{background:transparent;color:var(--tx-secondary);border:1px solid var(--sk-primary)}.btn-ghost:hover{background:var(--sf-raised)}
+.info-banner{display:flex;align-items:flex-start;gap:8px;padding:12px 14px;background:rgba(181,172,255,.06);border:1px solid rgba(181,172,255,.15);border-radius:6px;margin-top:16px;font-size:11px;color:var(--fl-info);line-height:1.5}
+.info-banner .icon{font-size:14px;flex-shrink:0;margin-top:1px}
+
+/* Result */
+.result-card{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:8px;margin-top:12px}
+.result-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.result-dot.pass{background:var(--fl-success)}
+.result-dot.fail{background:var(--fl-danger)}
+.result-detail{flex:1;font-size:12px;color:var(--tx-secondary)}
+.result-detail strong{color:var(--tx-primary)}
+.result-ts{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx-disabled)}
+.result-steps{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:10px;color:var(--tx-disabled)}
+.step-chip{padding:2px 6px;background:var(--sf-container);border-radius:3px;color:var(--fl-success);font-weight:500}
+.step-arrow{color:var(--tx-disabled)}
+</style>
+</head>
+<body>
+
+<h1>Smoke Test Feature</h1>
+<p class="subtitle">Mockup — Overview section with Smoke Test and Latest Test per composition</p>
+
+<div class="divider"></div>
+
+<!-- SECTION 1: Overview Table -->
+<div class="section-label">Overview Table (showing New-Bank-0001 expanded)</div>
+
+<table class="comp-table">
+  <thead>
+    <tr>
+      <th></th>
+      <th>Composition</th>
+      <th>Total Tx</th>
+      <th>Success Rate</th>
+      <th>Smoke Test</th>
+      <th>Latest Test</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="dot" style="background:#0a6de6"></span></td>
+      <td><strong>FeaturePerfEP-0006</strong></td>
+      <td class="mono">12,847</td>
+      <td class="mono" style="color:var(--fl-success)">99.8%</td>
+      <td><button class="btn btn-ghost" style="font-size:11px;padding:4px 10px" onclick="document.getElementById('smoke-panel').style.display='block'">&#9654; Test</button></td>
+      <td><span class="dot" style="background:var(--fl-success);width:6px;height:6px"></span> <span class="mono" style="font-size:11px">200 OK · 89ms · 3h ago</span></td>
+      <td><span class="badge badge-active">Active</span></td>
+    </tr>
+    <tr style="background:var(--sf-container)">
+      <td><span class="dot" style="background:var(--fl-success)"></span></td>
+      <td><strong>New-Bank-0001</strong></td>
+      <td class="mono">7</td>
+      <td class="mono" style="color:var(--fl-success)">100%</td>
+      <td><button class="btn btn-primary" style="font-size:11px;padding:4px 10px" onclick="document.getElementById('smoke-panel').style.display='block'">&#9654; Test</button></td>
+      <td><span class="dot" style="background:var(--fl-success);width:6px;height:6px"></span> <span class="mono" style="font-size:11px">200 OK · 142ms · 2m ago</span></td>
+      <td><span class="badge badge-active">Active</span></td>
+    </tr>
+    <tr>
+      <td><span class="dot" style="background:var(--fl-info)"></span></td>
+      <td><strong>m0perf</strong></td>
+      <td class="mono">0</td>
+      <td class="mono" style="color:var(--tx-disabled)">—</td>
+      <td><button class="btn btn-ghost" style="font-size:11px;padding:4px 10px">&#9654; Test</button></td>
+      <td><span style="font-size:11px;color:var(--tx-disabled)">No tests yet</span></td>
+      <td><span class="badge" style="background:rgba(94,112,122,.12);color:var(--tx-disabled)">Idle</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="divider"></div>
+
+<!-- SECTION 2: Smoke Test Panel (expanded for New-Bank-0001) -->
+<div class="section-label">Smoke Test Panel — New-Bank-0001</div>
+
+<div class="smoke-panel" id="smoke-panel">
+  <div class="smoke-panel-header">
+    <span class="smoke-panel-title">Send Smoke Test</span>
+    <span class="badge badge-test">Dry-Run · Non-Persisting</span>
+  </div>
+
+  <div class="field-group">
+    <div class="field-label">Endpoint</div>
+    <div class="field-value">POST https://dev-exusw2-d-nspf-0001.us-1-dev.aws.ficosoftware.com/96d0ca92-50c3-11f1-af82-36fae470c57b/v1/Bank</div>
+  </div>
+
+  <div class="field-group">
+    <div class="field-label">Headers</div>
+    <div class="field-value wrap">Authorization: Bearer ••••••••••••••••
+Content-Type: application/json
+<span class="header-highlight">X-Dry-Run: true</span></div>
+  </div>
+
+  <div class="field-group">
+    <div class="field-label">Payload (auto-generated)</div>
+    <div class="field-value wrap">{
+  "depositWithdrawalFlag": "W",
+  "paymentOrderFlag": "Y",
+  "debitAcctBankId": "SMOKE-TEST-0001",
+  "debitAcctBranchId": "BR-0000",
+  "debitAcctSortCode": "00-00-00",
+  "debitAcctCountry": "US",
+  "debitCurrencyCode": "USD",
+  "debitName": "SMOKE TEST — Non-Production",
+  "debitCustomerId": "SMOKE-CUST-00000",
+  "debitAcctNumber": "0000000000",
+  "debitAmount": 1.00,
+  "debitDate": "2026-05-20",
+  "creditAcctBankId": "SMOKE-TEST-0002",
+  "creditAcctBranchId": "BR-0000",
+  "creditAcctSortCode": "00-00-00",
+  "creditCurrencyCode": "USD",
+  "creditName": "SMOKE TEST RECIPIENT",
+  "creditCustomerId": "SMOKE-VEND-00000",
+  "creditAcctNumber": "0000000000",
+  "creditAmount": 1.00,
+  "creditDate": "2026-05-20",
+  "transactionReferenceNumber": "SMOKE-20260520-a1b2c3d4",
+  "transactionDate": "2026-05-20",
+  "transactionTime": "14:30:00",
+  "transactionTimeMilliseconds": 1716216600000,
+  "transactionAmount": 1.00,
+  "transactionType": "SMOKE_TEST",
+  "transactionCurrencyCode": "USD",
+  "accessChannel": "SMOKE_TEST",
+  "processingType": "TEST",
+  "internationalIndicator": "N",
+  "onUsFlag": "N"
+}</div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:12px;margin-top:16px">
+    <button class="btn btn-primary">&#9654; Send Smoke Test</button>
+    <button class="btn btn-ghost">Copy as cURL</button>
+  </div>
+
+  <div class="info-banner">
+    <span class="icon">&#9432;</span>
+    <span>This is a <strong>dry-run transaction</strong> (X-Dry-Run: true). It validates that the composition endpoint is reachable and the request flows through all processing steps. <strong>No features, models, hotlists, or downstream systems are modified.</strong> The transaction is synthetic and does not represent a real financial event.</span>
+  </div>
+
+  <!-- Result -->
+  <div style="margin-top:20px">
+    <div class="field-label">Latest Result</div>
+    <div class="result-card">
+      <div class="result-dot pass"></div>
+      <div class="result-detail">
+        <strong>200 OK</strong> — Response in <strong>142ms</strong>
+        <div class="result-steps">
+          <span class="step-chip">Ingress</span><span class="step-arrow">→</span>
+          <span class="step-chip">Features</span><span class="step-arrow">→</span>
+          <span class="step-chip">Rules</span><span class="step-arrow">→</span>
+          <span class="step-chip">Egress</span>
+        </div>
+      </div>
+      <div class="result-ts">May 20, 2:30 PM</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+<p style="font-size:11px;color:var(--tx-disabled);text-align:center">Brainstorming mockup — http://localhost:8098/Data/mockup-smoke-test.html</p>
+
+</body>
+</html>

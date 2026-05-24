@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Quality — Layout Options</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sf-primary:#101b22;--sf-container:#16252f;--sf-raised:#1c2e3d;--sf-hover:#1a3a5c;
+  --sf-disabled:#304552;--tx-primary:#fbfbfb;--tx-secondary:#d0d6da;--tx-disabled:#5e707a;
+  --tx-link:#79a7ff;--sk-primary:#5e707a;--sk-focus:#aac5fb;--fl-success:#66e5c5;
+  --fl-info:#b5acff;--fl-danger:#ffa5a9;--fl-caution:#ffde33;
+  --fl-info-bg:rgba(181,172,255,.10);--fl-info-bg-subtle:rgba(181,172,255,.06);--fl-info-border:rgba(181,172,255,.15);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf-primary);color:var(--tx-primary);font-family:'Outfit',sans-serif;font-size:14px;line-height:1.5;padding:24px 32px;min-height:100vh}
+h1{font-family:'Inter',sans-serif;font-size:20px;font-weight:700;margin-bottom:6px}
+.page-sub{font-size:12px;color:var(--tx-secondary);margin-bottom:40px}
+
+.option-block{margin-bottom:56px}
+.option-block h2{font-family:'Inter',sans-serif;font-size:16px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+.option-block h2 .badge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:4px;background:var(--fl-info-bg);color:var(--fl-info)}
+.option-block .desc{font-size:12px;color:var(--tx-secondary);margin-bottom:16px;max-width:700px}
+.mockup{background:var(--sf-primary);border:1px solid var(--sk-primary);border-radius:12px;overflow:hidden}
+
+/* === OPTION A: Card Dashboard === */
+.dash-header{padding:20px 24px 0;display:flex;align-items:center;justify-content:space-between}
+.dash-header h3{font-family:'Inter',sans-serif;font-size:15px;font-weight:700}
+.dash-header .disclaimer{font-size:10px;color:var(--tx-disabled);display:flex;align-items:center;gap:6px}
+.dash-header .disclaimer .ic{color:var(--tx-link);font-size:13px}
+.dash-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:20px 24px 24px}
+.dash-card{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:12px;padding:24px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.dash-card:hover{border-color:var(--sk-focus);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.dash-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.dash-card.green::before{background:var(--fl-success)}
+.dash-card.purple::before{background:var(--fl-info)}
+.dash-card.yellow::before{background:var(--fl-caution)}
+.dash-card-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px}
+.dash-card.green .dash-card-icon{background:rgba(102,229,197,.1);color:var(--fl-success)}
+.dash-card.purple .dash-card-icon{background:var(--fl-info-bg);color:var(--fl-info)}
+.dash-card.yellow .dash-card-icon{background:rgba(255,222,51,.08);color:var(--fl-caution)}
+.dash-card-title{font-family:'Inter',sans-serif;font-size:14px;font-weight:700;margin-bottom:6px}
+.dash-card-metric{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:700;margin-bottom:4px}
+.dash-card.green .dash-card-metric{color:var(--fl-success)}
+.dash-card.purple .dash-card-metric{color:var(--fl-info)}
+.dash-card.yellow .dash-card-metric{color:var(--fl-caution)}
+.dash-card-sub{font-size:11px;color:var(--tx-secondary);line-height:1.5}
+.dash-card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid rgba(94,112,122,.15)}
+.dash-card-footer span{font-size:10px;color:var(--tx-disabled)}
+.dash-card-footer .arrow{color:var(--tx-link);font-size:14px}
+
+/* === OPTION B: Left Nav + Detail === */
+.split-layout{display:grid;grid-template-columns:200px 1fr;min-height:420px}
+.split-nav{background:var(--sf-container);border-right:1px solid var(--sk-primary);padding:20px 0}
+.split-nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;font-family:'Inter',sans-serif;font-size:12px;font-weight:500;color:var(--tx-secondary);cursor:pointer;transition:all .12s;border-left:3px solid transparent}
+.split-nav-item:hover{color:var(--tx-primary);background:var(--sf-raised)}
+.split-nav-item.active{color:var(--tx-link);background:var(--sf-hover);border-left-color:var(--tx-link);font-weight:600}
+.split-nav-item .nav-icon{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px}
+.split-nav-item.active .nav-icon{background:var(--fl-info-bg);color:var(--fl-info)}
+.split-nav-badge{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;padding:2px 6px;border-radius:3px;background:rgba(255,222,51,.1);color:var(--fl-caution)}
+.split-detail{padding:24px;overflow:hidden}
+.split-detail h3{font-family:'Inter',sans-serif;font-size:15px;font-weight:700;margin-bottom:4px}
+.split-detail .sub{font-size:11px;color:var(--tx-secondary);margin-bottom:16px}
+.split-content{display:flex;gap:16px;align-items:flex-start}
+.split-donut{flex-shrink:0}
+.split-stats{flex:1}
+.split-stat{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(94,112,122,.1)}
+.split-stat-label{font-size:11px;color:var(--tx-secondary)}
+.split-stat-val{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600}
+.split-disclaimer{font-size:10px;color:var(--tx-disabled);margin-top:16px;display:flex;align-items:center;gap:6px}
+.split-disclaimer .ic{color:var(--tx-link)}
+
+/* === OPTION C: Sub-tabs === */
+.subtab-container{padding:20px 24px}
+.subtab-bar{display:flex;gap:0;margin-bottom:20px;background:var(--sf-container);border-radius:8px;padding:4px;width:fit-content}
+.subtab{font-family:'Inter',sans-serif;font-size:12px;font-weight:600;padding:8px 20px;border-radius:6px;color:var(--tx-secondary);cursor:pointer;transition:all .12s;position:relative}
+.subtab:hover{color:var(--tx-primary)}
+.subtab.active{background:var(--sf-hover);color:var(--tx-primary);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.subtab .dot{position:absolute;top:6px;right:8px;width:6px;height:6px;border-radius:50%;background:var(--fl-caution)}
+.subtab-content{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;padding:20px}
+.subtab-content h3{font-family:'Inter',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px}
+.subtab-content .sub{font-size:11px;color:var(--tx-secondary);margin-bottom:14px}
+/* Drift preview inside subtab */
+.drift-preview{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:var(--sf-primary);border:1px solid rgba(255,222,51,.12);border-radius:8px;margin-top:12px}
+.drift-preview-icon{width:28px;height:28px;border-radius:6px;background:rgba(255,222,51,.08);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--fl-caution);flex-shrink:0}
+.drift-preview-body{flex:1}
+.drift-preview-title{font-family:'Inter',sans-serif;font-size:12px;font-weight:600;margin-bottom:3px}
+.drift-preview-desc{font-size:11px;color:var(--tx-secondary);line-height:1.5}
+
+/* Shared small donut */
+.sm-donut{position:relative;display:inline-block}
+.sm-donut-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.sm-donut-pct{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--tx-primary)}
+.sm-donut-sub{font-family:'Inter',sans-serif;font-size:7px;color:var(--tx-disabled)}
+
+/* Mini trend inline */
+.mini-trend{display:flex;align-items:flex-end;gap:2px;height:24px}
+.mini-trend-bar{width:6px;border-radius:1px 1px 0 0}
+</style>
+</head>
+<body>
+<h1>Data Quality — Layout Exploration</h1>
+<p class="page-sub">Three different approaches. The goal: clean, modern, targeted — user sees exactly what they need without scrolling past unrelated content.</p>
+
+<!-- ═══════ OPTION A: Card Dashboard ═══════ -->
+<div class="option-block">
+  <h2>Option A: Card-based Landing <span class="badge">Minimal</span></h2>
+  <p class="desc">Three large cards on the landing page — each a focus area with its hero metric. Click to drill in. The page stays clean because detail lives one click deeper. Like a dashboard home screen.</p>
+  <div class="mockup">
+    <div class="dash-header">
+      <h3>Data Quality</h3>
+      <div class="disclaimer"><span class="ic">&#9432;</span> Processed via Maintenance Composition</div>
+    </div>
+    <div class="dash-cards">
+      <!-- Card 1: Quality Ratio -->
+      <div class="dash-card green">
+        <div class="dash-card-icon">&#9685;</div>
+        <div class="dash-card-title">Quality Ratio</div>
+        <div class="dash-card-metric">75.2%</div>
+        <div class="dash-card-sub">Clean records today. 9,663 of 12,847 passed schema validation without errors.</div>
+        <div class="dash-card-footer">
+          <span>+4.1% vs yesterday</span>
+          <span class="arrow">&#8594;</span>
+        </div>
+      </div>
+      <!-- Card 2: Trend -->
+      <div class="dash-card purple">
+        <div class="dash-card-icon">&#9650;</div>
+        <div class="dash-card-title">14-Day Trend</div>
+        <div class="dash-card-metric">+22%</div>
+        <div class="dash-card-sub">Clean rate improvement over 14 days. Trending up consistently since May 8.</div>
+        <div class="dash-card-footer">
+          <span>53% → 75% clean</span>
+          <span class="arrow">&#8594;</span>
+        </div>
+      </div>
+      <!-- Card 3: Drift -->
+      <div class="dash-card yellow">
+        <div class="dash-card-icon">&#9733;</div>
+        <div class="dash-card-title">AI Drift Signals</div>
+        <div class="dash-card-metric">3</div>
+        <div class="dash-card-sub">Anomalies detected. 1 high severity — creditAcctNumber nulls spiked on MOBILE channel.</div>
+        <div class="dash-card-footer">
+          <span>1 high &middot; 2 medium</span>
+          <span class="arrow">&#8594;</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ OPTION B: Left Nav + Detail ═══════ -->
+<div class="option-block">
+  <h2>Option B: Vertical Nav + Detail Pane <span class="badge">Focused</span></h2>
+  <p class="desc">Left sidebar navigation within the tab. Only one section visible at a time — zero scroll, zero noise. Similar to a settings page. The left nav always shows key numbers as badges.</p>
+  <div class="mockup">
+    <div class="split-layout">
+      <div class="split-nav">
+        <div class="split-nav-item active">
+          <span class="nav-icon">&#9685;</span>
+          Quality Ratio
+        </div>
+        <div class="split-nav-item">
+          <span class="nav-icon">&#9650;</span>
+          Trend
+        </div>
+        <div class="split-nav-item">
+          <span class="nav-icon">&#9733;</span>
+          AI Drift
+          <span class="split-nav-badge">3</span>
+        </div>
+        <div class="split-nav-item">
+          <span class="nav-icon">&#9888;</span>
+          Field Breakdown
+        </div>
+      </div>
+      <div class="split-detail">
+        <h3>Quality Ratio</h3>
+        <div class="sub">Clean vs malformed records for the selected date range</div>
+        <div class="split-content">
+          <div class="split-donut">
+            <svg viewBox="0 0 100 100" style="width:120px;height:120px">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#304552" stroke-width="10"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="var(--fl-success)" stroke-width="10" stroke-dasharray="179 60" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="var(--fl-danger)" stroke-width="10" stroke-dasharray="60 179" stroke-dashoffset="-179" transform="rotate(-90 50 50)"/>
+              <text x="50" y="47" text-anchor="middle" fill="var(--tx-primary)" font-family="JetBrains Mono" font-size="14" font-weight="700">75.2%</text>
+              <text x="50" y="61" text-anchor="middle" fill="var(--tx-disabled)" font-family="Inter" font-size="8">clean</text>
+            </svg>
+          </div>
+          <div class="split-stats">
+            <div class="split-stat"><span class="split-stat-label">Total processed</span><span class="split-stat-val">12,847</span></div>
+            <div class="split-stat"><span class="split-stat-label">Clean records</span><span class="split-stat-val" style="color:var(--fl-success)">9,663</span></div>
+            <div class="split-stat"><span class="split-stat-label">Malformed records</span><span class="split-stat-val" style="color:var(--fl-danger)">3,184</span></div>
+            <div class="split-stat"><span class="split-stat-label">vs prior period</span><span class="split-stat-val" style="color:var(--fl-success)">+4.1%</span></div>
+            <div class="split-stat"><span class="split-stat-label">Fields with errors</span><span class="split-stat-val">8</span></div>
+          </div>
+        </div>
+        <div class="split-disclaimer"><span class="ic">&#9432;</span> Processed via Maintenance Composition to update Features and Profiles</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ OPTION C: Sub-tabs ═══════ -->
+<div class="option-block">
+  <h2>Option C: Horizontal Sub-tabs <span class="badge">Familiar</span></h2>
+  <p class="desc">Pill-style sub-tabs within the Data Quality tab. Each view is self-contained. Dot indicator on "AI Drift" draws attention when signals exist. Familiar pattern but with modern pill styling.</p>
+  <div class="mockup">
+    <div class="subtab-container">
+      <div class="subtab-bar">
+        <div class="subtab active">Metrics</div>
+        <div class="subtab">Trend</div>
+        <div class="subtab">AI Drift<span class="dot"></span></div>
+        <div class="subtab">Field Breakdown</div>
+      </div>
+      <div class="subtab-content">
+        <h3>Quality Metrics</h3>
+        <div class="sub">Schema validation results for selected composition and date range</div>
+        <div style="display:flex;align-items:center;gap:24px;margin-top:8px">
+          <div class="sm-donut">
+            <svg viewBox="0 0 80 80" style="width:90px;height:90px">
+              <circle cx="40" cy="40" r="30" fill="none" stroke="#304552" stroke-width="8"/>
+              <circle cx="40" cy="40" r="30" fill="none" stroke="var(--fl-success)" stroke-width="8" stroke-dasharray="142 46" stroke-dashoffset="0" transform="rotate(-90 40 40)"/>
+              <circle cx="40" cy="40" r="30" fill="none" stroke="var(--fl-danger)" stroke-width="8" stroke-dasharray="46 142" stroke-dashoffset="-142" transform="rotate(-90 40 40)"/>
+              <text x="40" y="38" text-anchor="middle" fill="var(--tx-primary)" font-family="JetBrains Mono" font-size="12" font-weight="700">75.2%</text>
+              <text x="40" y="49" text-anchor="middle" fill="var(--tx-disabled)" font-family="Inter" font-size="7">clean</text>
+            </svg>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:var(--fl-success)"></span><span style="font-size:12px;color:var(--tx-secondary)">Clean: <strong style="color:var(--tx-primary)">9,663</strong></span></div>
+            <div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:var(--fl-danger)"></span><span style="font-size:12px;color:var(--tx-secondary)">Malformed: <strong style="color:var(--tx-primary)">3,184</strong></span></div>
+            <div style="font-size:10px;color:var(--fl-success);font-weight:600;margin-top:4px">&#9650; +4.1% vs prior period</div>
+          </div>
+          <div style="margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+            <div style="font-family:'Inter',sans-serif;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled)">7-Day Trend</div>
+            <div class="mini-trend">
+              <div class="mini-trend-bar" style="height:50%;background:var(--fl-danger)"></div>
+              <div class="mini-trend-bar" style="height:55%;background:var(--fl-caution)"></div>
+              <div class="mini-trend-bar" style="height:60%;background:var(--fl-caution)"></div>
+              <div class="mini-trend-bar" style="height:65%;background:var(--fl-success)"></div>
+              <div class="mini-trend-bar" style="height:68%;background:var(--fl-success)"></div>
+              <div class="mini-trend-bar" style="height:72%;background:var(--fl-success)"></div>
+              <div class="mini-trend-bar" style="height:75%;background:var(--fl-success)"></div>
+            </div>
+          </div>
+        </div>
+        <!-- Drift teaser -->
+        <div class="drift-preview">
+          <div class="drift-preview-icon">&#9733;</div>
+          <div class="drift-preview-body">
+            <div class="drift-preview-title">3 drift signals detected — 1 high severity</div>
+            <div class="drift-preview-desc">creditAcctNumber null rate spiked 30x on MOBILE channel. Switch to <strong style="color:var(--tx-link)">AI Drift</strong> tab for details.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

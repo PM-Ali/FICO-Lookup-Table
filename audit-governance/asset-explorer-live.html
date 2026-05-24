@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Asset Store Explorer — Live</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal: #2EC4BB;
+  --peach: #F4956A;
+  --bg: #080c10;
+  --surface: #0d1318;
+  --card: #111a22;
+  --border: #1a2a38;
+  --text: #e2e8f0;
+  --muted: #5e7589;
+  --green: #34d399;
+  --red: #f87171;
+  --blue: #60a5fa;
+  --purple: #a78bfa;
+  --yellow: #fbbf24;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  background-image: radial-gradient(ellipse at 20% 0%, rgba(46,196,187,0.03) 0%, transparent 50%),
+                    radial-gradient(ellipse at 80% 100%, rgba(244,149,106,0.02) 0%, transparent 50%);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  padding: 28px 36px;
+  min-height: 100vh;
+}
+
+/* ─── HEADER ─── */
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--border);
+}
+.header-left h1 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22px; font-weight: 700; color: #fff;
+  display: flex; align-items: center; gap: 10px;
+}
+.header-left h1 span { color: var(--teal); }
+.header-left .subtitle { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.live-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: linear-gradient(135deg, #0a2a28, #0d2a2a); border: 1px solid #1a4a45;
+  border-radius: 24px; padding: 6px 14px; font-size: 12px; color: var(--teal);
+  font-family: 'JetBrains Mono', monospace; font-weight: 600;
+}
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); animation: blink 1.5s infinite; }
+@keyframes blink { 0%,100%{opacity:1;box-shadow:0 0 6px var(--teal)}50%{opacity:.3;box-shadow:none} }
+
+/* ─── STATS ─── */
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 28px; }
+.stat {
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px 18px; position: relative; overflow: hidden;
+  transition: border-color .2s, transform .2s;
+}
+.stat:hover { border-color: var(--teal); transform: translateY(-1px); }
+.stat::before {
+  content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%;
+  border-radius: 10px 0 0 10px;
+}
+.stat:nth-child(1)::before { background: var(--teal); }
+.stat:nth-child(2)::before { background: var(--green); }
+.stat:nth-child(3)::before { background: var(--blue); }
+.stat:nth-child(4)::before { background: var(--purple); }
+.stat:nth-child(5)::before { background: var(--peach); }
+.stat-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 700; color: #fff;
+}
+.stat-label { font-size: 11px; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: .05em; font-weight: 500; }
+
+/* ─── GRID ─── */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.full { grid-column: 1 / -1; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px;
+}
+.card-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; font-weight: 600; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .07em; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--teal); }
+
+/* ─── TABLE ─── */
+.table-wrap { overflow-x: auto; max-height: 500px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+thead { position: sticky; top: 0; z-index: 2; }
+th {
+  text-align: left; padding: 10px 12px; background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .06em; white-space: nowrap;
+}
+td { padding: 9px 12px; border-bottom: 1px solid #0a1218; vertical-align: middle; }
+tr { transition: background .15s; }
+tr:hover td { background: #0a1520; }
+.name-cell {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--teal);
+  max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tag {
+  display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px;
+  font-weight: 600; margin-right: 3px; letter-spacing: .02em;
+}
+.tag-global { background: #0a2220; color: var(--teal); border: 1px solid #1a3a35; }
+.tag-local { background: #1a0a2a; color: var(--purple); border: 1px solid #2a1a3a; }
+.tag-published { background: #0a2a1a; color: var(--green); border: 1px solid #1a3a2a; }
+.tag-active { background: #0a2218; color: var(--green); }
+.tag-inactive { background: #2a0a0a; color: var(--red); }
+.tag-immutable { background: #1a1a0a; color: var(--yellow); border: 1px solid #2a2a1a; }
+.mono { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #7a9ab8; }
+
+/* ─── FILTERS ─── */
+.filters { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+.filter-input {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 7px 14px; font-size: 12px; color: var(--text); font-family: 'Outfit', sans-serif;
+  outline: none; transition: border-color .2s; width: 220px;
+}
+.filter-input:focus { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(46,196,187,0.1); }
+.filter-btn {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 7px 14px; font-size: 11px; color: var(--muted); cursor: pointer;
+  font-family: 'JetBrains Mono', monospace; font-weight: 500; transition: all .2s;
+}
+.filter-btn:hover { border-color: var(--teal); color: var(--teal); }
+.filter-btn.active { border-color: var(--teal); color: var(--teal); background: #0a1a1a; }
+.count-badge { font-size: 10px; color: var(--muted); margin-left: 8px; font-family: 'JetBrains Mono', monospace; }
+
+/* ─── SOURCE ─── */
+.source-bar {
+  font-size: 11px; color: var(--muted); margin-top: 20px; padding: 14px 18px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+  font-family: 'JetBrains Mono', monospace; display: flex; justify-content: space-between;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1><span>//</span> Asset Store Explorer</h1>
+    <div class="subtitle">fico.platform.assetstore.v1beta2 · Feature Authoring · Hotlist Features</div>
+  </div>
+  <div class="live-badge"><div class="live-dot"></div>LIVE · 60 assets · nsci-0003</div>
+</div>
+
+<div class="stats" id="stats-row"></div>
+
+<div class="grid">
+  <div class="card full">
+    <div class="card-title">Asset Creation Timeline (Apr–May 2026)</div>
+    <div id="timeline" style="height:180px"></div>
+  </div>
+</div>
+
+<div class="grid-3">
+  <div class="card">
+    <div class="card-title">Business Term Sets</div>
+    <div id="bts-chart" style="height:260px"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Authors</div>
+    <div id="author-chart" style="height:260px"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Hotlist Type & Status</div>
+    <div id="type-chart" style="height:260px"></div>
+  </div>
+</div>
+
+<div class="card full" style="margin-bottom:20px">
+  <div class="card-title">Asset Inventory<span class="count-badge" id="count-badge">60 assets</span></div>
+  <div class="filters">
+    <input class="filter-input" id="search" placeholder="Search by name or description...">
+    <button class="filter-btn active" data-filter="all" onclick="setFilter('all',this)">All</button>
+    <button class="filter-btn" data-filter="GLOBAL" onclick="setFilter('GLOBAL',this)">Global</button>
+    <button class="filter-btn" data-filter="LOCAL" onclick="setFilter('LOCAL',this)">Local</button>
+    <button class="filter-btn" data-filter="active" onclick="setFilter('active',this)">Active</button>
+    <button class="filter-btn" data-filter="immutable" onclick="setFilter('immutable',this)">Immutable</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Display Name</th><th>Description</th><th>BTS</th><th>Entity IDs</th>
+        <th>Type</th><th>Version</th><th>Status</th><th>Created</th><th>Author</th>
+      </tr></thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="source-bar">
+  <span>gRPC: 100.64.1.25:443 · authority: au-asset-store-api-ausvc-auusw2-d-nsci-0003 · v1beta2/ListAssets</span>
+  <span>Fetched: 2026-05-13 · Filter: NOT user_tags:"perftest" AND featureType = "HOTLIST"</span>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════════
+// LIVE DATA — 60 Hotlist Features from Asset Store (fetched 2026-05-13)
+// ══════════════════════════════════════════════════════════════════════════════
+const ASSETS = [{"id": "00015f63-d259-4458-b274-506da2b956aa", "displayName": "HL_pix_terceiraidade_cpf_1776928123212", "description": "List of Customer ID (sender)", "version": "1.0.2", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-23T07:25:38.737Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-23T07:25:38.737Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "0011c771-7d46-4599-ae1e-00063d0e9126", "displayName": "HL_Cards_Autorizador_Negado_1778137526487", "description": "List of action codes denied by the Authorizer (SVQ), to raise awareness of Whats", "version": "1.0.0", "state": "PUBLISHED", "bts": "EFSTransaction_249562", "entityIds": ["efsTransactionRequest/cardTransactionExtensions/transaction/auth/actionCodeOriginal"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-05-07T07:05:33.716Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-05-07T07:06:03.555Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_249562", "immutable": true}, {"id": "00161a4d-107e-4a05-9fff-d23fb4c6389b", "displayName": "accountStatusExclusion", "description": "Containing all account status exclusion rules for fraud, bankrupt, closed and ot", "version": "1.0.2", "state": "PUBLISHED", "bts": "NBARequest", "entityIds": ["accountDetails/rvAccountStatus"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-03-20T13:28:00.181Z", "createUser": "a9263a61-8743-41fd-b1a7-9f1e092e4708", "updateTime": "2026-03-20T13:28:00.181Z", "updateUser": "a9263a61-8743-41fd-b1a7-9f1e092e4708", "tags": ["nova"], "btsName": "NBARequest", "immutable": true}, {"id": "001e62f9-1cec-4951-877b-59b44c285f00", "displayName": "HL_pix_terceiraidade_cpf_1776663196538", "description": "List of Customer ID (sender)", "version": "1.0.16", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-23T07:55:05.202Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-23T07:55:05.202Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "00246466-e624-42a1-87e3-2f300f9124aa", "displayName": "HL_Cards_Autorizador_Negado_1776929396359", "description": "List of action codes denied by the Authorizer (SVQ), to raise awareness of Whats", "version": "1.0.34", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsTransactionRequest/cardTransactionExtensions/transaction/auth/actionCodeOriginal"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-24T11:00:12.950Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-24T11:00:12.950Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "003187ab-253b-4cf5-ab0f-5d2af5c90bb4", "displayName": "HL_cards_seguranca_cpfs_spd_1776927714584", "description": "List of CPFs (Customer ID). Customers without biometrics in the SPD (Brazilian D", "version": "1.0.41", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-24T11:00:13.150Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-24T11:00:13.150Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "003520fd-c568-46fe-8e57-2e04f68870ab", "displayName": "HL_piloto_crt_deb_whatsapp_1777105404277", "description": "List of Customer Ids", "version": "1.0.18", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-05-06T12:35:54.946Z", "createUser": "bb0527a6-13c1-4fa2-8703-3af0440df3d2", "updateTime": "2026-05-06T12:35:54.946Z", "updateUser": "bb0527a6-13c1-4fa2-8703-3af0440df3d2", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "00480ccd-211f-4ed8-a780-29f7ba264306", "displayName": "HL_pix_terceiraidade_cpf_1776928123212", "description": "List of Customer ID (sender)", "version": "1.0.29", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-24T07:37:42.040Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-24T07:37:42.040Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "005bfb6b-2b62-4bae-9548-9240a89184b8", "displayName": "HL_cards_seguranca_cpfs_spd_1776663671488", "description": "List of CPFs (Customer ID). Customers without biometrics in the SPD (Brazilian D", "version": "1.0.48", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-25T08:24:12.933Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-25T08:24:12.933Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "0067a9c9-ec5e-41d1-9a12-6eaf97f1c67d", "displayName": "HL_cards_seguranca_cpfs_spd_1776948373774", "description": "List of CPFs (Customer ID). Customers without biometrics in the SPD (Brazilian D", "version": "1.0.1", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-23T13:34:48.900Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-23T13:34:48.900Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "006a7ed1-ddfa-4f13-ad7b-e23a84c3938b", "displayName": "CustomerWatchList_1774349335064", "description": "List of customers for enhanced detection and monitoring.", "version": "1.0.0", "state": "PUBLISHED", "bts": "retailTransaction_262234", "entityIds": ["retailPayload/debitCustomerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-03-24T10:48:58.923Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-03-24T10:49:04.083Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "retailTransaction_262234", "immutable": true}, {"id": "0074d200-d6da-47c2-ba7d-044374c16086", "displayName": "HL_cards_seguranca_cpfs_spd_1777283286948", "description": "List of CPFs (Customer ID). Customers without biometrics in the SPD (Brazilian D", "version": "1.0.12", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-05-06T12:35:54.046Z", "createUser": "bb0527a6-13c1-4fa2-8703-3af0440df3d2", "updateTime": "2026-05-06T12:35:54.046Z", "updateUser": "bb0527a6-13c1-4fa2-8703-3af0440df3d2", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "0089704d-8cc1-4733-810c-4d9d90ffd267", "displayName": "HL_pix_terceiraidade_cpf_1776662850107", "description": "List of Customer ID (sender)", "version": "1.0.65", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-28T05:25:25.096Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-28T05:25:25.096Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "0089b7d1-5350-4268-a99a-030a4e0570c8", "displayName": "FASHotlistFeature27042026190725455", "description": "123Description", "version": "1.0.0", "state": "PUBLISHED", "bts": "FASBTS27042026190639096", "entityIds": ["dtDateTime27042026190639097", "dtDate27042026190639097", "dtZonedDateTime27042026190639097"], "valueId": "dtZonedDateTime27042026190639097", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-27T19:07:27.051Z", "createUser": "feature-authoring-service-account", "updateTime": "2026-04-27T19:14:58.389Z", "updateUser": "feature-authoring-service-account", "tags": [], "btsName": "FASBTS27042026190639096", "immutable": true}, {"id": "008e60ed-a7b2-45d7-af1e-73d458f2f135", "displayName": "HL_cards_seguranca_cpfs_spd_1776928123204", "description": "List of CPFs (Customer ID). Customers without biometrics in the SPD (Brazilian D", "version": "1.0.20", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-24T05:49:51.156Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-24T05:49:51.156Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "0092286e-767c-4727-8cd6-f350c9e327c1", "displayName": "HL_pix_terceiraidade_cpf_1776928123212", "description": "List of Customer ID (sender)", "version": "1.0.49", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-27T09:48:57.119Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-27T09:48:57.119Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "00a38ce6-5005-4a8d-85a7-382e05b8dda7", "displayName": "HL_cards_seguranca_cpfs_spd_1776363634816", "description": "List of CPFs (Customer ID). Customers without biometrics in the SPD (Brazilian D", "version": "1.0.0", "state": "PUBLISHED", "bts": "EFSTransaction_577270", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-16T18:20:49.224Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-16T18:21:12.217Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_577270", "immutable": true}, {"id": "00a50b85-04e5-44bc-9e50-56ba8f4bc7d0", "displayName": "HL_cards_seguranca_cpfs_spd_1776927714584", "description": "List of CPFs (Customer ID). Customers without biometrics in the SPD (Brazilian D", "version": "1.0.27", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-24T06:33:32.035Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-24T06:33:32.035Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "00b2aa4c-0cb5-4489-be1a-cd61dd286c64", "displayName": "HL_piloto_crt_deb_whatsapp_1776929396368", "description": "List of Customer Ids", "version": "1.0.36", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-24T11:39:25.166Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-24T11:39:25.166Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "00b84147-576b-4532-b5ea-9c008567744c", "displayName": "HL_Cards_Autorizador_Negado_1776929396359", "description": "List of action codes denied by the Authorizer (SVQ), to raise awareness of Whats", "version": "1.0.59", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsTransactionRequest/cardTransactionExtensions/transaction/auth/actionCodeOriginal"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-05-06T12:39:35.783Z", "createUser": "bb0527a6-13c1-4fa2-8703-3af0440df3d2", "updateTime": "2026-05-06T12:39:35.783Z", "updateUser": "bb0527a6-13c1-4fa2-8703-3af0440df3d2", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "00b85add-ef19-46f7-8877-23c8f3a8c081", "displayName": "HL_cards_seguranca_cpfs_spd_1776928123204", "description": "List of CPFs (Customer ID). Customers without biometrics in the SPD (Brazilian D", "version": "1.0.24", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-24T06:33:31.926Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-24T06:33:31.926Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "00bb8c5b-40f2-435e-bb79-d245c3b894eb", "displayName": "HL_pix_terceiraidade_cpf_1776930610782", "description": "List of Customer ID (sender)", "version": "1.0.0", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-23T07:50:39.433Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-23T07:50:52.098Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "00e511b2-9bb2-4f25-89dc-8244f70d1dad", "displayName": "HL_piloto_crt_deb_whatsapp_1776930914005", "description": "List of Customer Ids", "version": "1.0.35", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-26T08:31:41.453Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-26T08:31:41.453Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "00f7f0fa-1a58-4fd2-b54c-fc2706f49e7f", "displayName": "HL_cards_seguranca_cpfs_spd_1777009803315", "description": "List of CPFs (Customer ID). Customers without biometrics in the SPD (Brazilian D", "version": "1.0.2", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-24T06:04:43.753Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-24T06:04:43.753Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "00fcd946-9726-4bb0-a1f1-4ed06905751b", "displayName": "HL_pix_terceiraidade_cpf_1776951299440", "description": "List of Customer ID (sender)", "version": "1.0.6", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-24T06:04:44.739Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-24T06:04:44.739Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "00ffed82-bcf4-4718-9e41-76d0cbb8fe34", "displayName": "HL_cards_seguranca_cpfs_spd_1776931538268", "description": "List of CPFs (Customer ID). Customers without biometrics in the SPD (Brazilian D", "version": "1.0.31", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-26T08:30:35.712Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-26T08:30:35.712Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "0100d8be-dd0c-4167-a6b6-f3690d3794fe", "displayName": "HL_piloto_crt_deb_whatsapp_1776662850102", "description": "List of Customer Ids", "version": "1.0.36", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-24T07:36:27.722Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-24T07:36:27.722Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "0102e8c3-9966-4feb-be95-414a482a5a7f", "displayName": "HL_pix_terceiraidade_cpf_1776348374768", "description": "List of Customer ID (sender)", "version": "1.0.73", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-05-06T12:35:55.166Z", "createUser": "bb0527a6-13c1-4fa2-8703-3af0440df3d2", "updateTime": "2026-05-06T12:35:55.166Z", "updateUser": "bb0527a6-13c1-4fa2-8703-3af0440df3d2", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "0112a6ed-2a60-45f8-aecd-48bd6c083cd2", "displayName": "HL_Cards_Autorizador_Negado_1776663196499", "description": "List of action codes denied by the Authorizer (SVQ), to raise awareness of Whats", "version": "1.0.9", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsTransactionRequest/cardTransactionExtensions/transaction/auth/actionCodeOriginal"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-23T07:25:38.730Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-23T07:25:38.730Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "01170771-89b6-4fa1-9126-9ecd9ca2e821", "displayName": "FASHotlistFeature30042026095446189", "description": "Hotlist Feature created for REST API Automation Testing", "version": "1.0.2", "state": "PUBLISHED", "bts": "FASBTS30042026095355111", "entityIds": ["dtBoolean30042026095355111", "dtDateTime30042026095355111", "dtString30042026095355111", "dtVoid30042026095355111"], "valueId": "dtVoid30042026095355111", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-30T09:55:20.359Z", "createUser": "feature-authoring-service-account", "updateTime": "2026-04-30T09:55:20.359Z", "updateUser": "feature-authoring-service-account", "tags": [], "btsName": "FASBTS30042026095355111", "immutable": true}, {"id": "0119bcbd-4952-4092-badf-6f68ac17735d", "displayName": "HL_pix_terceiraidade_cpf_1776663196538", "description": "List of Customer ID (sender)", "version": "1.0.23", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-23T13:34:49.331Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-23T13:34:49.331Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "011b69aa-2e07-48f9-864f-b2c73cb2f0ab", "displayName": "HL_Cards_Autorizador_Negado_1776929396359", "description": "List of action codes denied by the Authorizer (SVQ), to raise awareness of Whats", "version": "1.0.42", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsTransactionRequest/cardTransactionExtensions/transaction/auth/actionCodeOriginal"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-27T08:53:50.507Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-27T08:53:50.507Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "01232b53-022b-4a28-9ac0-adce8b75c927", "displayName": "HL_cards_seguranca_cpfs_spd_1777022169313", "description": "List of CPFs (Customer ID). Customers without biometrics in the SPD (Brazilian D", "version": "1.0.26", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-05-06T12:34:00.469Z", "createUser": "bb0527a6-13c1-4fa2-8703-3af0440df3d2", "updateTime": "2026-05-06T12:34:00.469Z", "updateUser": "bb0527a6-13c1-4fa2-8703-3af0440df3d2", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "0126f2a3-cff7-44b8-b842-655c41ac5577", "displayName": "HL_cards_seguranca_cpfs_spd_1777296399305", "description": "List of CPFs (Customer ID). Customers without biometrics in the SPD (Brazilian D", "version": "1.0.6", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-05-06T12:34:00.958Z", "createUser": "bb0527a6-13c1-4fa2-8703-3af0440df3d2", "updateTime": "2026-05-06T12:34:00.958Z", "updateUser": "bb0527a6-13c1-4fa2-8703-3af0440df3d2", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "01387d16-09f3-4aa4-98a0-232c1d035ff5", "displayName": "HL_piloto_crt_deb_whatsapp_1776766892347", "description": "List of Customer Ids", "version": "1.0.2", "state": "PUBLISHED", "bts": "EFSTransaction_472487", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-21T10:37:54.928Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-21T10:37:54.928Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_472487", "immutable": true}, {"id": "013cf148-c790-4945-a0e8-651b641e29f2", "displayName": "HL_piloto_crt_deb_whatsapp_1777023449900", "description": "List of Customer Ids", "version": "1.0.14", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-27T09:48:56.908Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-27T09:48:56.908Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "0140a9fd-d925-452b-9f22-3bbeefa0c814", "displayName": "HL_pix_terceiraidade_cpf_1777030786503", "description": "List of Customer ID (sender)", "version": "1.0.3", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-26T08:30:37.220Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-26T08:30:37.220Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "014b9033-0809-4702-b602-f87b458b6c21", "displayName": "FASHotlistFeature30042026095548437", "description": "Hotlist Feature FASHotlistFeature30042026095548437 created for GRPC API Automati", "version": "1.0.4", "state": "PUBLISHED", "bts": "FASBTS30042026095406106", "entityIds": ["dtDateTime30042026095406106", "dtVoid30042026095406106", "dtDate30042026095406106", "dtZonedDateTime30042026095406106"], "valueId": "dtZonedDateTime30042026095406106", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-30T09:56:48.403Z", "createUser": "feature-authoring-service-account", "updateTime": "2026-04-30T09:56:48.403Z", "updateUser": "feature-authoring-service-account", "tags": [], "btsName": "FASBTS30042026095406106", "immutable": true}, {"id": "016493db-7217-4981-a483-f04be8bb413b", "displayName": "HL_pix_terceiraidade_cpf_1777022169321", "description": "List of Customer ID (sender)", "version": "1.0.10", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-25T08:24:14.732Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-25T08:24:14.732Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "0168c40e-b805-4cc6-a760-13c3cbcd426d", "displayName": "HL_Cards_Autorizador_Negado_1776663196499", "description": "List of action codes denied by the Authorizer (SVQ), to raise awareness of Whats", "version": "1.0.3", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsTransactionRequest/cardTransactionExtensions/transaction/auth/actionCodeOriginal"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-23T07:01:47.445Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-23T07:01:47.445Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "0178183b-a1d7-433d-b230-7d90405b994a", "displayName": "HL_cards_seguranca_cpfs_spd_1776927714584", "description": "List of CPFs (Customer ID). Customers without biometrics in the SPD (Brazilian D", "version": "1.0.28", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-24T06:34:27.359Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-24T06:34:27.359Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "017f8927-0f89-472a-9a4b-00b67dd996f7", "displayName": "HL_pix_terceiraidade_cpf_1777028433903", "description": "List of Customer ID (sender)", "version": "1.0.16", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-28T05:24:13.432Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-28T05:24:13.432Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "0185ce0b-fda0-447c-82ec-cb2360948950", "displayName": "FASHotlistFeature27042026183532099", "description": "Hotlist Feature created for REST API Automation Testing", "version": "1.0.4", "state": "PUBLISHED", "bts": "FASBTS27042026183527985", "entityIds": ["dtString27042026183527986", "dtBoolean27042026183527986"], "valueId": "dtBoolean27042026183527986", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-27T18:36:24.738Z", "createUser": "feature-authoring-service-account", "updateTime": "2026-04-27T18:36:24.738Z", "updateUser": "feature-authoring-service-account", "tags": [], "btsName": "FASBTS27042026183527985", "immutable": true}, {"id": "0187ad1f-9ca9-4edd-adce-2a57a120ffa8", "displayName": "HL_cards_seguranca_cpfs_spd_1776930913993", "description": "List of CPFs (Customer ID). Customers without biometrics in the SPD (Brazilian D", "version": "1.0.31", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-24T11:40:59.655Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-24T11:40:59.655Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "01901ee7-7af7-4f22-be7f-4e7c3192f15f", "displayName": "HL_Cards_Autorizador_Negado_1776927714581", "description": "List of action codes denied by the Authorizer (SVQ), to raise awareness of Whats", "version": "1.0.12", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsTransactionRequest/cardTransactionExtensions/transaction/auth/actionCodeOriginal"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-23T07:55:04.824Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-23T07:55:04.824Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "0194f74e-a457-4f63-aaff-6850b33220df", "displayName": "HL_piloto_crt_deb_whatsapp_1776348374760", "description": "List of Customer Ids", "version": "1.0.9", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-23T07:02:32.613Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-23T07:02:32.613Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "01951dea-0fa1-4afa-886b-ea46f68b10da", "displayName": "HL_Cards_Autorizador_Negado_1776766501249", "description": "List of action codes denied by the Authorizer (SVQ), to raise awareness of Whats", "version": "1.0.5", "state": "PUBLISHED", "bts": "EFSTransaction_472487", "entityIds": ["efsTransactionRequest/cardTransactionExtensions/transaction/auth/actionCodeOriginal"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-21T10:41:04.526Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-21T10:41:04.526Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_472487", "immutable": true}, {"id": "019d5040-4093-440d-9eb4-1c1cba15e17e", "displayName": "HL_Cards_Autorizador_Negado_1777009803311", "description": "List of action codes denied by the Authorizer (SVQ), to raise awareness of Whats", "version": "1.0.33", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsTransactionRequest/cardTransactionExtensions/transaction/auth/actionCodeOriginal"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-27T18:37:58.111Z", "createUser": "feature-authoring-service-account", "updateTime": "2026-04-27T18:37:58.111Z", "updateUser": "feature-authoring-service-account", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "01ac6eac-e4b0-4986-bf9c-58d26f4c22cb", "displayName": "HL_pix_terceiraidade_cpf_1776948373780", "description": "List of Customer ID (sender)", "version": "1.0.5", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-24T05:49:52.040Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-24T05:49:52.040Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "01b3c2e6-ac80-4b8c-a4f4-567389611a48", "displayName": "HL_pix_terceiraidade_cpf_1777192252702", "description": "List of Customer ID (sender)", "version": "1.0.6", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-27T10:49:08.530Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-27T10:49:08.530Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "01bc1f77-1f12-4e39-ba47-3b27b693106e", "displayName": "HL_piloto_crt_deb_whatsapp_1776348374760", "description": "List of Customer Ids", "version": "1.0.17", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-23T07:35:12.334Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-23T07:35:12.334Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "01bca0f2-aeef-42dd-9e56-1ed10ee63cd9", "displayName": "CustomerWatchList_1774294031542", "description": "List of customers for enhanced detection and monitoring.", "version": "1.0.1", "state": "PUBLISHED", "bts": "retailTransaction_262234", "entityIds": ["retailPayload/debitCustomerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-03-24T06:03:57.443Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-03-24T06:03:57.443Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "retailTransaction_262234", "immutable": true}, {"id": "01ca1882-fc05-48bb-b2bd-9378bde779e3", "displayName": "HL_cards_seguranca_cpfs_spd_1777012424810", "description": "List of CPFs (Customer ID). Customers without biometrics in the SPD (Brazilian D", "version": "1.0.36", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-05-06T12:35:53.874Z", "createUser": "bb0527a6-13c1-4fa2-8703-3af0440df3d2", "updateTime": "2026-05-06T12:35:53.874Z", "updateUser": "bb0527a6-13c1-4fa2-8703-3af0440df3d2", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "01cf91ea-e52c-4e20-ba31-2400013b798b", "displayName": "HL_cards_seguranca_cpfs_spd_1777016153618", "description": "List of CPFs (Customer ID). Customers without biometrics in the SPD (Brazilian D", "version": "1.0.25", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-27T13:27:30.427Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-27T13:27:30.427Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "01cfa3ce-39f2-4577-8830-8b80c3e07c38", "displayName": "FASHotlistFeatureDupPubUpdTest28042026145642774", "description": "Hotlist Feature created for REST API Automation Testing", "version": "1.0.3", "state": "PUBLISHED", "bts": "FASBTS28042026145459236", "entityIds": ["dtDateTime28042026145459236", "dtCharacter28042026145459236", "dtString28042026145459236", "dtDouble28042026145459236"], "valueId": "dtDouble28042026145459236", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-28T14:58:13.079Z", "createUser": "feature-authoring-service-account", "updateTime": "2026-04-28T14:58:13.079Z", "updateUser": "feature-authoring-service-account", "tags": [], "btsName": "FASBTS28042026145459236", "immutable": true}, {"id": "01d2ed05-1b18-45e0-ac49-909db997ddb3", "displayName": "HL_piloto_crt_deb_whatsapp_1776929396368", "description": "List of Customer Ids", "version": "1.0.49", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-27T13:27:31.001Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-27T13:27:31.001Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "01d69de1-6bc5-4b09-bc28-d577438df5f1", "displayName": "HL_piloto_crt_deb_whatsapp_1776930610778", "description": "List of Customer Ids", "version": "1.0.20", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-24T07:36:56.245Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-24T07:36:56.245Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "01d7f50b-b6e7-4f7b-9c34-17f64faac3e7", "displayName": "HL_Cards_Autorizador_Negado_1776348374744", "description": "List of action codes denied by the Authorizer (SVQ), to raise awareness of Whats", "version": "1.0.56", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsTransactionRequest/cardTransactionExtensions/transaction/auth/actionCodeOriginal"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-26T08:31:39.955Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-26T08:31:39.955Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "01dfa667-9c86-4ee5-9541-e111673ca16f", "displayName": "HL_pix_terceiraidade_cpf_1776951299440", "description": "List of Customer ID (sender)", "version": "1.0.28", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-26T08:31:42.125Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-26T08:31:42.125Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}, {"id": "01e2e3f3-b69e-441c-9d7c-7619f0783a43", "displayName": "HL_pix_terceiraidade_cpf_1776929396422", "description": "List of Customer ID (sender)", "version": "1.0.12", "state": "PUBLISHED", "bts": "EFSTransaction_95689", "entityIds": ["efsHeader/customerId"], "valueId": "", "hotlistType": "GLOBAL", "active": true, "createTime": "2026-04-23T13:34:49.404Z", "createUser": "comp-ns-iam-user", "updateTime": "2026-04-23T13:34:49.404Z", "updateUser": "comp-ns-iam-user", "tags": [], "btsName": "EFSTransaction_95689", "immutable": true}];
+
+const TEAL='#2EC4BB',PEACH='#F4956A',BLUE='#60a5fa',GREEN='#34d399',RED='#f87171',PURPLE='#a78bfa',YELLOW='#fbbf24';
+
+// ── Stats ─────────────────────────────────────────────────────────────────
+const total = ASSETS.length;
+const activeCount = ASSETS.filter(a => a.active).length;
+const globalCount = ASSETS.filter(a => a.hotlistType === 'GLOBAL').length;
+const uniqueBTS = [...new Set(ASSETS.map(a => a.bts))].length;
+const uniqueAuthors = [...new Set(ASSETS.map(a => a.createUser))].length;
+
+const statsConfig = [
+  { val: total, label: 'Total Hotlist Assets' },
+  { val: activeCount, label: 'Active' },
+  { val: globalCount + ' / ' + (total - globalCount), label: 'Global / Local' },
+  { val: uniqueBTS, label: 'BTS Groups' },
+  { val: uniqueAuthors, label: 'Distinct Authors' },
+];
+document.getElementById('stats-row').innerHTML = statsConfig.map(s =>
+  `<div class="stat"><div class="stat-val">${s.val}</div><div class="stat-label">${s.label}</div></div>`
+).join('');
+
+// ── Timeline ──────────────────────────────────────────────────────────────
+const timeData = ASSETS.map(a => ({ time: a.createTime, name: a.displayName })).sort((a,b) => new Date(a.time) - new Date(b.time));
+const dailyCounts = {};
+timeData.forEach(d => { const day = d.time.slice(0,10); dailyCounts[day] = (dailyCounts[day]||0) + 1; });
+const days = Object.keys(dailyCounts).sort();
+
+echarts.init(document.getElementById('timeline')).setOption({
+  tooltip: { trigger: 'axis', formatter: p => `<b>${p[0].axisValue}</b><br>${p[0].value} assets created` },
+  grid: { top: 15, bottom: 30, left: 50, right: 20 },
+  xAxis: { type: 'category', data: days, axisLabel: { color: '#5e7589', fontSize: 10, rotate: 30 }, axisLine: { lineStyle: { color: '#1a2a38' } } },
+  yAxis: { type: 'value', axisLabel: { color: '#5e7589', fontSize: 10 }, splitLine: { lineStyle: { color: '#121e28' } } },
+  series: [{
+    type: 'bar', data: days.map(d => dailyCounts[d]),
+    itemStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{offset:0,color:TEAL},{offset:1,color:'#1a5a58'}] }, borderRadius: [4,4,0,0] },
+    barMaxWidth: 28
+  }]
+});
+
+// ── BTS Chart ─────────────────────────────────────────────────────────────
+const btsCounts = {};
+ASSETS.forEach(a => { btsCounts[a.bts] = (btsCounts[a.bts]||0) + 1; });
+const btsEntries = Object.entries(btsCounts).sort((a,b) => b[1]-a[1]).slice(0, 8);
+const btsColors = [TEAL, PEACH, BLUE, PURPLE, GREEN, YELLOW, RED, '#94a3b8'];
+
+echarts.init(document.getElementById('bts-chart')).setOption({
+  tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
+  series: [{
+    type: 'pie', radius: ['35%', '65%'], center: ['50%', '55%'],
+    data: btsEntries.map(([n,v],i) => ({ name: n.length > 20 ? n.slice(0,20)+'...' : n, value: v, itemStyle: { color: btsColors[i] } })),
+    label: { color: '#94a3b8', fontSize: 10, overflow: 'truncate', width: 80 },
+    emphasis: { itemStyle: { shadowBlur: 12, shadowColor: 'rgba(46,196,187,0.3)' } }
+  }]
+});
+
+// ── Author Chart ──────────────────────────────────────────────────────────
+const authorCounts = {};
+ASSETS.forEach(a => {
+  const label = a.createUser.length > 16 ? a.createUser.slice(0,8)+'...' : a.createUser;
+  authorCounts[label] = (authorCounts[label]||0) + 1;
+});
+const authorEntries = Object.entries(authorCounts).sort((a,b) => b[1]-a[1]);
+
+echarts.init(document.getElementById('author-chart')).setOption({
+  tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+  grid: { top: 10, bottom: 10, left: 110, right: 20 },
+  xAxis: { type: 'value', axisLabel: { color: '#5e7589', fontSize: 10 }, splitLine: { lineStyle: { color: '#121e28' } } },
+  yAxis: { type: 'category', data: authorEntries.map(e => e[0]), axisLabel: { color: '#94a3b8', fontSize: 10, fontFamily: 'JetBrains Mono' }, axisLine: { lineStyle: { color: '#1a2a38' } } },
+  series: [{ type: 'bar', data: authorEntries.map((e,i) => ({ value: e[1], itemStyle: { color: [TEAL,PEACH,BLUE,PURPLE][i]||'#5e7589', borderRadius: [0,4,4,0] } })), barMaxWidth: 20 }]
+});
+
+// ── Type & Status Chart ───────────────────────────────────────────────────
+echarts.init(document.getElementById('type-chart')).setOption({
+  tooltip: { trigger: 'item' },
+  legend: { bottom: 0, textStyle: { color: '#94a3b8', fontSize: 10 }, itemWidth: 10, itemHeight: 10 },
+  series: [{
+    type: 'pie', radius: ['30%', '55%'], center: ['50%', '45%'],
+    data: [
+      { name: 'Global/Active', value: ASSETS.filter(a => a.hotlistType==='GLOBAL' && a.active).length, itemStyle: { color: TEAL } },
+      { name: 'Global/Inactive', value: ASSETS.filter(a => a.hotlistType==='GLOBAL' && !a.active).length, itemStyle: { color: '#1a5a58' } },
+      { name: 'Local/Active', value: ASSETS.filter(a => a.hotlistType!=='GLOBAL' && a.active).length, itemStyle: { color: PURPLE } },
+      { name: 'Local/Inactive', value: ASSETS.filter(a => a.hotlistType!=='GLOBAL' && !a.active).length, itemStyle: { color: '#3a1a5a' } },
+    ].filter(d => d.value > 0),
+    label: { color: '#94a3b8', fontSize: 10 },
+  }]
+});
+
+// ── Table ─────────────────────────────────────────────────────────────────
+let currentFilter = 'all';
+function renderTable() {
+  const search = document.getElementById('search').value.toLowerCase();
+  let data = ASSETS;
+  if (currentFilter === 'GLOBAL') data = data.filter(a => a.hotlistType === 'GLOBAL');
+  if (currentFilter === 'LOCAL') data = data.filter(a => a.hotlistType !== 'GLOBAL');
+  if (currentFilter === 'active') data = data.filter(a => a.active);
+  if (currentFilter === 'immutable') data = data.filter(a => a.immutable);
+  if (search) data = data.filter(a => a.displayName.toLowerCase().includes(search) || a.description.toLowerCase().includes(search));
+
+  document.getElementById('count-badge').textContent = data.length + ' assets';
+  document.getElementById('table-body').innerHTML = data.map(a => {
+    const date = new Date(a.createTime).toLocaleDateString('en-US', { month:'short', day:'numeric' });
+    const author = a.createUser.length > 14 ? a.createUser.slice(0,10)+'...' : a.createUser;
+    const typeTag = a.hotlistType === 'GLOBAL' ? '<span class="tag tag-global">GLOBAL</span>' : '<span class="tag tag-local">LOCAL</span>';
+    const statusTags = (a.active ? '<span class="tag tag-active">Active</span>' : '<span class="tag tag-inactive">Inactive</span>') +
+      (a.immutable ? ' <span class="tag tag-immutable">Immutable</span>' : '');
+    return `<tr>
+      <td class="name-cell" title="${a.id}">${a.displayName}</td>
+      <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:#7a9ab8" title="${a.description}">${a.description}</td>
+      <td style="font-size:11px">${a.bts.length > 18 ? a.bts.slice(0,18)+'...' : a.bts}</td>
+      <td class="mono">${a.entityIds.map(e => e.split('/').pop()).join(', ')}</td>
+      <td>${typeTag}</td>
+      <td class="mono">${a.version}</td>
+      <td>${statusTags}</td>
+      <td style="white-space:nowrap;font-size:11px;color:#7a9ab8">${date}</td>
+      <td style="font-size:11px;color:#5e7589" title="${a.createUser}">${author}</td>
+    </tr>`;
+  }).join('');
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable();
+}
+document.getElementById('search').addEventListener('input', renderTable);
+renderTable();
+
+window.addEventListener('resize', () => {
+  ['timeline','bts-chart','author-chart','type-chart'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) echarts.getInstanceByDom(el)?.resize();
+  });
+});
+</script>
+</body>
+</html>

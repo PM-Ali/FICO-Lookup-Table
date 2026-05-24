@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Option A: Spider Web Mind Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#101b22;--surface:#16252f;--card:#1f323f;--border:#304552;
+--text1:#fbfbfb;--text2:#8a99a3;--text3:#5e707a;
+--acquire:#0a6de6;--manage:#00d49e;--protect:#ff704a;
+--lookup:#9288fd;--enrichment:#58e6e9;--reflist:#ffd600;
+--datamgmt:#79a7ff;--compmem:#00d49e;--credentials:#ff704a;
+}
+html{width:100%;background:var(--bg);color:var(--text1);font-family:'Inter',sans-serif}
+body{width:100%;margin:0;background:var(--bg);color:var(--text1);font-family:'Inter',sans-serif}
+#app{width:100%;height:100vh;position:relative;overflow:hidden}
+svg#web{position:absolute;top:0;left:0;width:100%;height:100%;z-index:1}
+.strand{stroke-linecap:round;fill:none;transition:opacity .3s}
+.strand-cross{stroke-dasharray:6 4}
+.node{position:absolute;border-radius:50%;cursor:pointer;z-index:10;display:flex;align-items:center;justify-content:center;
+  transition:transform .3s ease,opacity .3s ease,box-shadow .3s ease;opacity:0;transform:scale(0)}
+.node.visible{opacity:1;transform:scale(1)}
+.node:hover{transform:scale(1.12)!important}
+.node-center{width:120px;height:120px;background:radial-gradient(circle,#1f323f 60%,#101b22);border:2px solid var(--border);z-index:20;font-size:11px;text-align:center;padding:12px;font-weight:600;line-height:1.3}
+.node-pillar{width:90px;height:90px;font-size:11px;font-weight:600;text-align:center;padding:8px;line-height:1.2}
+.node-cap{width:60px;height:60px;font-size:9px;font-weight:500;text-align:center;padding:4px;line-height:1.2}
+.node-scenario{width:32px;height:32px;font-size:0;position:relative}
+.node-scenario .tip{position:absolute;bottom:110%;left:50%;transform:translateX(-50%);white-space:nowrap;
+  background:var(--card);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:10px;
+  color:var(--text1);pointer-events:none;opacity:0;transition:opacity .2s;z-index:30}
+.node-scenario:hover .tip{opacity:1}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 8px var(--glow)}50%{box-shadow:0 0 20px var(--glow)}}
+.node.expanded{animation:glowPulse 2s ease-in-out infinite}
+#header{position:fixed;top:0;left:0;right:0;padding:16px 24px;z-index:50;display:flex;align-items:baseline;gap:12px;
+  background:linear-gradient(180deg,var(--bg) 60%,transparent)}
+#header h1{font-size:18px;font-weight:700;color:var(--text1)}
+#header p{font-size:12px;color:var(--text3)}
+#legend{position:fixed;bottom:16px;left:16px;z-index:50;background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:14px 16px;font-size:11px;color:var(--text2);display:flex;flex-direction:column;gap:6px;max-width:220px}
+#legend h3{font-size:12px;color:var(--text1);margin-bottom:2px}
+.leg-row{display:flex;align-items:center;gap:8px}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+#legend .hint{color:var(--text3);font-size:10px;margin-top:4px;font-style:italic}
+#panel{position:fixed;top:0;right:-400px;width:380px;height:100%;z-index:60;background:var(--surface);
+  border-left:1px solid var(--border);transition:right .3s ease;overflow-y:auto;padding:24px}
+#panel.open{right:0}
+#panel .close{position:absolute;top:12px;right:12px;background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer}
+#panel h2{font-size:16px;font-weight:700;margin-bottom:12px}
+#panel .pills{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+#panel .pill{padding:3px 10px;border-radius:12px;font-size:10px;font-weight:600;color:#101b22}
+#panel .desc{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:16px}
+#panel h3{font-size:13px;font-weight:600;margin-bottom:8px;color:var(--text1)}
+#panel .what{font-size:12px;color:var(--text3);line-height:1.6;margin-bottom:16px}
+#panel .jtbd{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:16px}
+#panel .jtbd-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+#panel .jtbd-text{font-size:12px;color:var(--text2);line-height:1.6}
+#panel .jtbd-text strong{color:var(--text1)}
+#panel .estimates{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:16px}
+#panel .est-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+#panel .est-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#panel .est-item{display:flex;flex-direction:column;gap:2px}
+#panel .est-key{font-size:10px;color:var(--text3);font-weight:600}
+#panel .est-val{font-size:13px;color:var(--text2);font-family:'JetBrains Mono',monospace}
+.node.dragging{cursor:grabbing!important;z-index:100!important;opacity:.85}
+.node{cursor:grab}
+@media(prefers-reduced-motion:reduce){.node,.strand,#panel{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="header"><h1>Option A: Spider Web Mind Map</h1><p>Click nodes to expand the web</p></div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- CORE PROBLEM SECTION                                       -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<style>
+.core-problem{background:var(--bg);padding:0 40px 60px;max-width:1100px;margin:0 auto}
+.core-problem .cp-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.core-problem .cp-gradient-bar{height:4px;background:linear-gradient(90deg,#0a6de6,#00d49e,#ff704a);border-radius:4px 4px 0 0}
+.core-problem .cp-header{padding:32px 32px 0;display:flex;align-items:flex-start;gap:14px}
+.core-problem .cp-header-icon{width:40px;height:40px;border-radius:10px;background:rgba(10,109,230,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.core-problem .cp-header-icon svg{width:22px;height:22px}
+.core-problem .cp-header-text h2{font-size:20px;font-weight:700;color:var(--text1);margin:0 0 4px}
+.core-problem .cp-header-text p{font-size:13px;color:var(--text3);margin:0}
+.core-problem .cp-svg-wrap{display:flex;justify-content:center;padding:32px 32px 24px}
+.core-problem .cp-arrows{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:0 32px 28px}
+.core-problem .cp-arrow{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 22px;display:flex;gap:16px;align-items:flex-start}
+.core-problem .cp-arrow-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;font-weight:800}
+.core-problem .cp-arrow-icon.purple{background:rgba(146,136,253,.15);color:#9288fd}
+.core-problem .cp-arrow-icon.yellow{background:rgba(255,214,0,.15);color:#ffd600}
+.core-problem .cp-arrow-icon.teal{background:rgba(88,230,233,.15);color:#58e6e9}
+.core-problem .cp-arrow-icon.green{background:rgba(0,212,158,.15);color:#00d49e}
+.core-problem .cp-arrow-body h4{font-size:14px;font-weight:700;margin:0 0 4px}
+.core-problem .cp-arrow-body h4.purple{color:#9288fd}
+.core-problem .cp-arrow-body h4.yellow{color:#ffd600}
+.core-problem .cp-arrow-body h4.teal{color:#58e6e9}
+.core-problem .cp-arrow-body h4.green{color:#00d49e}
+.core-problem .cp-arrow-body p{font-size:13px;color:var(--text2);line-height:1.6;margin:0}
+.core-problem .cp-callout{margin:0 32px 32px;background:var(--surface);border:1px solid var(--border);border-left:3px solid #0a6de6;border-radius:8px;padding:20px 24px;font-size:13px;color:var(--text2);line-height:1.7;font-style:italic}
+.core-problem .cp-callout strong{color:var(--text1);font-style:normal}
+</style>
+
+<section class="core-problem">
+  <div class="cp-card">
+    <div class="cp-gradient-bar"></div>
+    <div class="cp-header">
+      <div class="cp-header-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0a6de6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+      </div>
+      <div class="cp-header-text">
+        <h2>The Core Problem: Everything Is Converging</h2>
+        <p>Capabilities that were once distinct are bleeding into each other</p>
+      </div>
+    </div>
+
+    <div class="cp-svg-wrap">
+      <svg width="520" height="320" viewBox="0 0 520 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Dashed axes -->
+        <line x1="260" y1="20" x2="260" y2="300" stroke="rgba(255,255,255,0.12)" stroke-width="1" stroke-dasharray="6 4"/>
+        <line x1="40" y1="160" x2="480" y2="160" stroke="rgba(255,255,255,0.12)" stroke-width="1" stroke-dasharray="6 4"/>
+        <!-- Axis labels -->
+        <text x="260" y="14" text-anchor="middle" fill="#5e707a" font-family="Inter" font-size="10" font-weight="600">LOGIC</text>
+        <text x="260" y="316" text-anchor="middle" fill="#5e707a" font-family="Inter" font-size="10" font-weight="600">DATA</text>
+        <text x="32" y="164" text-anchor="end" fill="#5e707a" font-family="Inter" font-size="10" font-weight="600">DATA</text>
+        <text x="488" y="164" text-anchor="start" fill="#5e707a" font-family="Inter" font-size="10" font-weight="600">ACTION</text>
+        <!-- Center convergence zone -->
+        <circle cx="260" cy="160" r="60" fill="rgba(255,112,74,0.06)" stroke="rgba(255,112,74,0.25)" stroke-width="1.5" stroke-dasharray="5 3"/>
+        <text x="260" y="155" text-anchor="middle" fill="#ff704a" font-family="JetBrains Mono" font-size="9" font-weight="600">CONVERGENCE</text>
+        <text x="260" y="170" text-anchor="middle" fill="#ff704a" font-family="JetBrains Mono" font-size="9" font-weight="600">ZONE</text>
+        <!-- Node: Decision Table (top-left) -->
+        <circle cx="120" cy="60" r="28" fill="rgba(255,214,0,0.12)" stroke="#ffd600" stroke-width="1.5"/>
+        <text x="120" y="56" text-anchor="middle" fill="#ffd600" font-family="Inter" font-size="9" font-weight="600">Decision</text>
+        <text x="120" y="68" text-anchor="middle" fill="#ffd600" font-family="Inter" font-size="9" font-weight="600">Table</text>
+        <!-- Arrow from Decision Table to center -->
+        <line x1="143" y1="80" x2="220" y2="135" stroke="#ffd600" stroke-width="1.5" marker-end="url(#arrowYellow)"/>
+        <!-- Node: Composition Memory (top-right) -->
+        <circle cx="400" cy="60" r="28" fill="rgba(0,212,158,0.12)" stroke="#00d49e" stroke-width="1.5"/>
+        <text x="400" y="56" text-anchor="middle" fill="#00d49e" font-family="Inter" font-size="9" font-weight="600">Composition</text>
+        <text x="400" y="68" text-anchor="middle" fill="#00d49e" font-family="Inter" font-size="9" font-weight="600">Memory</text>
+        <!-- Arrow from Composition Memory to center -->
+        <line x1="377" y1="80" x2="300" y2="135" stroke="#00d49e" stroke-width="1.5" marker-end="url(#arrowGreen)"/>
+        <!-- Node: Lookup Table (bottom-left) -->
+        <circle cx="120" cy="260" r="28" fill="rgba(146,136,253,0.12)" stroke="#9288fd" stroke-width="1.5"/>
+        <text x="120" y="256" text-anchor="middle" fill="#9288fd" font-family="Inter" font-size="9" font-weight="600">Lookup</text>
+        <text x="120" y="268" text-anchor="middle" fill="#9288fd" font-family="Inter" font-size="9" font-weight="600">Table</text>
+        <!-- Arrow from Lookup Table to center -->
+        <line x1="143" y1="240" x2="220" y2="185" stroke="#9288fd" stroke-width="1.5" marker-end="url(#arrowPurple)"/>
+        <!-- Node: Reference List (bottom-right) -->
+        <circle cx="400" cy="260" r="28" fill="rgba(88,230,233,0.12)" stroke="#58e6e9" stroke-width="1.5"/>
+        <text x="400" y="256" text-anchor="middle" fill="#58e6e9" font-family="Inter" font-size="9" font-weight="600">Reference</text>
+        <text x="400" y="268" text-anchor="middle" fill="#58e6e9" font-family="Inter" font-size="9" font-weight="600">List</text>
+        <!-- Arrow from Reference List to center -->
+        <line x1="377" y1="240" x2="300" y2="185" stroke="#58e6e9" stroke-width="1.5" marker-end="url(#arrowTeal)"/>
+        <!-- Arrow markers -->
+        <defs>
+          <marker id="arrowYellow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#ffd600"/></marker>
+          <marker id="arrowGreen" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#00d49e"/></marker>
+          <marker id="arrowPurple" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#9288fd"/></marker>
+          <marker id="arrowTeal" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#58e6e9"/></marker>
+        </defs>
+      </svg>
+    </div>
+
+    <div class="cp-arrows">
+      <div class="cp-arrow">
+        <div class="cp-arrow-icon purple">&#9650;</div>
+        <div class="cp-arrow-body">
+          <h4 class="purple">Lookup Tables climbing UP</h4>
+          <p>Adding expressions, IF/THEN logic, conditional filtering. The dictionary is learning to think.</p>
+        </div>
+      </div>
+      <div class="cp-arrow">
+        <div class="cp-arrow-icon yellow">&#9660;</div>
+        <div class="cp-arrow-body">
+          <h4 class="yellow">Decision Tables climbing DOWN</h4>
+          <p>Adding data depth &mdash; thousands of event types, predefined values. The judge is becoming a library.</p>
+        </div>
+      </div>
+      <div class="cp-arrow">
+        <div class="cp-arrow-icon teal">&#9654;</div>
+        <div class="cp-arrow-body">
+          <h4 class="teal">Reference Lists moving RIGHT</h4>
+          <p>Pulling from external sources (IP lists, device IDs, phone numbers). The list is reaching outward.</p>
+        </div>
+      </div>
+      <div class="cp-arrow">
+        <div class="cp-arrow-icon green">&#9664;</div>
+        <div class="cp-arrow-body">
+          <h4 class="green">Enrichment moving LEFT</h4>
+          <p>Caching responses, becoming internal data stores. The external call is settling in.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cp-callout">
+      The question is no longer <strong>&ldquo;what can it do?&rdquo;</strong> &mdash; it&rsquo;s <strong>&ldquo;what should it do?&rdquo;</strong> Intent defines the category. Governance defines the boundary. Output reveals the truth.
+    </div>
+  </div>
+</section>
+
+<div id="app"><svg id="web"></svg></div>
+<div id="legend">
+  <h3>Pillars</h3>
+  <div class="leg-row"><div class="leg-dot" style="background:var(--acquire)"></div>Acquire</div>
+  <div class="leg-row"><div class="leg-dot" style="background:var(--manage)"></div>Manage</div>
+  <div class="leg-row"><div class="leg-dot" style="background:var(--protect)"></div>Protect</div>
+  <h3 style="margin-top:6px">Capabilities</h3>
+  <div class="leg-row"><div class="leg-dot" style="background:var(--lookup)"></div>Lookup</div>
+  <div class="leg-row"><div class="leg-dot" style="background:var(--enrichment)"></div>Enrichment</div>
+  <div class="leg-row"><div class="leg-dot" style="background:var(--reflist)"></div>Reference List</div>
+  <div class="leg-row"><div class="leg-dot" style="background:var(--datamgmt)"></div>Data Mgmt</div>
+  <div class="leg-row"><div class="leg-dot" style="background:var(--compmem)"></div>Comp Memory</div>
+  <div class="leg-row"><div class="leg-dot" style="background:var(--credentials)"></div>Credentials</div>
+  <h3 style="margin-top:6px">Sizes</h3>
+  <div class="leg-row" style="gap:10px">
+    <div class="leg-dot" style="width:14px;height:14px;background:var(--border)"></div>
+    <div class="leg-dot" style="width:10px;height:10px;background:var(--border)"></div>
+    <div class="leg-dot" style="width:7px;height:7px;background:var(--border)"></div>
+    <div class="leg-dot" style="width:4px;height:4px;background:var(--border)"></div>
+    <span style="font-size:9px">Center / Pillar / Cap / Scenario</span>
+  </div>
+  <div class="hint">Click to expand | Click again to collapse</div>
+</div>
+<div id="panel">
+  <button class="close" onclick="closePanel()">&times;</button>
+  <h2 id="p-name"></h2>
+  <div class="pills" id="p-pills"></div>
+  <h3>What It Does</h3>
+  <div class="what" id="p-what"></div>
+  <div class="jtbd" id="p-jtbd">
+    <div class="jtbd-label">Job To Be Done</div>
+    <div class="jtbd-text" id="p-jtbd-text"></div>
+  </div>
+  <div class="estimates" id="p-estimates">
+    <div class="est-label">Estimates</div>
+    <div class="est-grid">
+      <div class="est-item"><div class="est-key">Dev Effort</div><div class="est-val" id="p-est-dev">&mdash;</div></div>
+      <div class="est-item"><div class="est-key">Priority</div><div class="est-val" id="p-est-priority">&mdash;</div></div>
+      <div class="est-item"><div class="est-key">Complexity</div><div class="est-val" id="p-est-complexity">&mdash;</div></div>
+      <div class="est-item"><div class="est-key">Dependencies</div><div class="est-val" id="p-est-deps">&mdash;</div></div>
+    </div>
+  </div>
+</div>
+<script>
+const COLORS={acquire:'#0a6de6',manage:'#00d49e',protect:'#ff704a',
+Lookup:'#9288fd',Enrichment:'#58e6e9','Ref List':'#ffd600','Data Mgmt':'#79a7ff','Comp Memory':'#00d49e',Credentials:'#ff704a'};
+
+const DESC={
+'Credit Score to Risk Grade':'Maps bureau score ranges to internal risk grades that drive pricing and approval thresholds',
+'Product Eligibility':'Determines which products a customer qualifies for based on risk, income, and relationship depth',
+'DTI Thresholds':'Debt-to-income ratio limits by product type that gate approval decisions',
+'LTV Limits':'Loan-to-value ceilings by property type and risk tier',
+'Pricing Matrix':'Rate sheets mapping risk grade, term, and product to offered APR',
+'Geographic Limits':'Lending footprint rules restricting origination by state or MSA',
+'Doc Requirements':'Document checklist by loan type, amount tier, and verification level',
+'CDD/EDD Routing':'Routes applications to standard or enhanced due diligence based on risk signals',
+'Offer Codes':'Promotional pricing and offer identifiers tied to campaign targeting',
+'Channel Preference':'Customer preferred contact channel for origination communications',
+'CLV Tiers':'Customer lifetime value segmentation driving relationship pricing',
+'Bureau Pull':'Retrieves credit bureau data for underwriting and risk assessment',
+'Income Verification':'Validates stated income via payroll or tax transcript services',
+'AVM':'Automated valuation model for property collateral assessment',
+'Bank Statements':'Analyzes cash flow patterns from connected bank accounts',
+'App Fraud Score':'Real-time fraud probability score on the application itself',
+'ID Verification':'Identity document authentication and liveness detection',
+'Address Verification':'Confirms residential address via postal and utility databases',
+'Life Events':'Detects major life changes (marriage, job change) from bureau triggers',
+'Behavioral Triggers':'Monitors digital behavior signals indicating purchase intent',
+'Employer Whitelist':'Approved employers for payroll-verified lending programs',
+'Prohibited Industry':'Industries excluded from commercial lending eligibility',
+'Appraiser Panel':'Approved appraisers by geography and property type',
+'Pre-Approved List':'Customers pre-qualified for targeted product offers',
+'Marketing Suppression':'Customers opted out of marketing communications',
+'Do-Not-Bank List':'Entities permanently excluded from banking relationship',
+'Fraud Ring List':'Known fraud ring identifiers for application cross-referencing',
+'BIC Directory':'SWIFT/BIC codes for international payment routing',
+'Payment Rules':'Cutoff times, value limits, and routing logic by payment rail',
+'FX Rates':'Foreign exchange rates for multi-currency transactions',
+'Holiday Calendar':'Banking holidays by country affecting settlement dates',
+'Delinquency Strategy':'Treatment paths by days-past-due bucket and segment',
+'Contact Priority':'Optimal contact sequence for collections outreach',
+'Hardship Eligibility':'Criteria for customer hardship program enrollment',
+'Write-Off Thresholds':'Balance and aging thresholds triggering charge-off',
+'Beneficiary Validation':'Confirms payee identity and account ownership',
+'Payment Fraud Score':'Real-time fraud probability score on payment transactions',
+'Updated Bureau':'Refreshed credit data for portfolio risk monitoring',
+'Skip Tracing':'Locates customers with outdated contact information',
+'Propensity-to-Pay':'Predicts likelihood of payment for collections prioritization',
+'Trusted Payee':'Verified recurring payees exempt from additional screening',
+'Payment Limits':'Transaction amount limits by channel and customer segment',
+'Bankruptcy List':'Customers with active bankruptcy filings',
+'Deceased List':'Confirmed deceased customers for account disposition',
+'TCPA List':'Telephone Consumer Protection Act consent and opt-out records',
+'SCRA List':'Servicemembers Civil Relief Act eligible active duty personnel',
+'Bureau Cache':'Cached bureau responses to reduce pull costs and latency',
+'KYC Cache':'Stored KYC verification results for reuse within validity window',
+'Open Banking Cache':'Cached open banking data for session continuity',
+'Screening Cache':'Stored screening results to avoid redundant checks',
+'Bureau File Date':'Tracks freshness of cached bureau data',
+'Score Version':'Active scoring model version by product and segment',
+'Score Provider':'Maps score types to bureau or model provider endpoints',
+'Provider SLA':'Service level thresholds triggering fallback providers',
+'Health Registry':'Monitors upstream service health for routing decisions',
+'Fallback Table':'Defines fallback logic when primary services are unavailable',
+'Champion-Challenger':'A/B routing for model and strategy testing',
+'Version Routing':'Directs traffic to specific service versions for canary releases',
+'Circuit Breaker':'Automatic service isolation when error rates exceed thresholds',
+'Segment Routing':'Routes requests to segment-specific processing pipelines',
+'Feature Toggles':'Runtime feature flags for controlled rollouts',
+'API Vault':'Secure storage and retrieval of API keys and tokens',
+'Connection Registry':'Service endpoint URLs and connection parameters',
+'Rate Limits':'API call rate limits by provider and time window',
+'Rotation Schedule':'Credential rotation timelines and automation rules',
+'Env Credentials':'Environment-specific credential sets for dev/staging/prod',
+'MCC Risk':'Merchant category code risk ratings for transaction scoring',
+'Country Risk':'Country-level risk ratings for AML and sanctions screening',
+'BIN Table':'Card BIN ranges mapped to issuer, network, and card type',
+'Velocity':'Transaction velocity thresholds triggering fraud alerts',
+'Device Reputation':'Device fingerprint risk scores from consortium data',
+'AML Country':'AML high-risk country classifications per FATF guidance',
+'Customer Risk':'Composite customer risk rating aggregating multiple signals',
+'Industry Risk':'Industry-level risk classifications for commercial accounts',
+'Txn Type Risk':'Risk ratings by transaction type (wire, ACH, card-present)',
+'Structuring':'Thresholds detecting potential currency transaction structuring',
+'Regulatory Thresholds':'Reportable amounts triggering CTR and SAR filings',
+'Tax Withholding':'Backup withholding rates by account type and status',
+'Usury Table':'State-level maximum interest rate limits',
+'Capital Risk-Weight':'Basel risk-weight mappings for capital adequacy calculations',
+'Geolocation':'IP and device geolocation for transaction risk assessment',
+'Device Intel':'Enhanced device intelligence including emulator and proxy detection',
+'Email/Phone Rep':'Email and phone number reputation scores from consortium',
+'Consortium Fraud':'Shared fraud intelligence from cross-institution consortium',
+'Beneficial Ownership':'Ultimate beneficial owner identification for entity customers',
+'Adverse Media':'Negative news screening for KYC and ongoing monitoring',
+'PEP Network':'Politically exposed person relationship network mapping',
+'Census/FIPS':'Geographic demographic data for fair lending analysis',
+'FATCA/CRS':'Foreign account tax compliance classification and reporting',
+'OFAC SDN':'Screens against US Treasury Specially Designated Nationals list - match freezes transaction',
+'EU/UN Sanctions':'European Union and United Nations consolidated sanctions lists',
+'PEP List':'Politically exposed persons database for enhanced due diligence',
+'Fraud Hotlist':'Known fraudulent accounts, cards, and identifiers',
+'Compromised Cards':'Cards confirmed compromised in data breaches',
+'Mule Watchlist':'Suspected money mule accounts from consortium intelligence',
+'IP Blocklist':'IP addresses associated with fraud, botnets, or anonymizers',
+'Embargo Countries':'Countries under comprehensive trade embargo restrictions',
+'Suspicious Entity':'Entities flagged by internal investigations pending resolution',
+'OFAC Batch':'Scheduled batch rescreening against updated OFAC lists',
+'314(a) List':'FinCEN 314(a) subject list for law enforcement lookups',
+'Reg O Insiders':'Regulation O insiders requiring special lending oversight',
+'FATCA Accounts':'Accounts requiring FATCA reporting to the IRS',
+'Customer Data':'Searches existing customer records to detect reapplications with inflated income, changed addresses, or altered identity information. Enables cross-referencing prior applications and accounts to identify suspicious patterns.'
+};
+
+const DATA={
+  acquire:{label:'ACQUIRE',color:COLORS.acquire,caps:{
+    Lookup:['Credit Score to Risk Grade','Product Eligibility','DTI Thresholds','LTV Limits','Pricing Matrix','Geographic Limits','Doc Requirements','CDD/EDD Routing','Offer Codes','Channel Preference','CLV Tiers'],
+    Enrichment:['Bureau Pull','Income Verification','AVM','Bank Statements','App Fraud Score','ID Verification','Address Verification','Life Events','Behavioral Triggers'],
+    'Ref List':['Employer Whitelist','Prohibited Industry','Appraiser Panel','Pre-Approved List','Marketing Suppression','Do-Not-Bank List','Fraud Ring List','Customer Data']}},
+  manage:{label:'MANAGE',color:COLORS.manage,caps:{
+    Lookup:['BIC Directory','Payment Rules','FX Rates','Holiday Calendar','Delinquency Strategy','Contact Priority','Hardship Eligibility','Write-Off Thresholds'],
+    Enrichment:['Beneficiary Validation','Payment Fraud Score','Updated Bureau','Skip Tracing','Propensity-to-Pay'],
+    'Ref List':['Trusted Payee','Payment Limits','Bankruptcy List','Deceased List','TCPA List','SCRA List'],
+    'Data Mgmt':['Bureau Cache','KYC Cache','Open Banking Cache','Screening Cache','Bureau File Date','Score Version','Score Provider','Provider SLA'],
+    'Comp Memory':['Health Registry','Fallback Table','Champion-Challenger','Version Routing','Circuit Breaker','Segment Routing','Feature Toggles'],
+    Credentials:['API Vault','Connection Registry','Rate Limits','Rotation Schedule','Env Credentials']}},
+  protect:{label:'PROTECT',color:COLORS.protect,caps:{
+    Lookup:['MCC Risk','Country Risk','BIN Table','Velocity','Device Reputation','AML Country','Customer Risk','Industry Risk','Txn Type Risk','Structuring','Regulatory Thresholds','Tax Withholding','Usury Table','Capital Risk-Weight'],
+    Enrichment:['Geolocation','Device Intel','Email/Phone Rep','Consortium Fraud','Beneficial Ownership','Adverse Media','PEP Network','Census/FIPS','FATCA/CRS'],
+    'Ref List':['OFAC SDN','EU/UN Sanctions','PEP List','Fraud Hotlist','Compromised Cards','Mule Watchlist','IP Blocklist','Embargo Countries','Suspicious Entity','OFAC Batch','314(a) List','Reg O Insiders','FATCA Accounts']}}
+};
+
+// ── ENGINE ──
+const svg = document.getElementById('web');
+const app = document.getElementById('app');
+const CX = window.innerWidth / 2, CY = window.innerHeight / 2;
+const nodes = []; // {el, x, y, id, type, parent, expanded, children}
+const strands = []; // {el, from, to}
+let idCounter = 0;
+
+function makeId(){ return 'n'+(idCounter++); }
+
+function createStrand(x1,y1,x2,y2,color,cls){
+  const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+  line.setAttribute('x1',x1); line.setAttribute('y1',y1);
+  line.setAttribute('x2',x2); line.setAttribute('y2',y2);
+  line.setAttribute('stroke',color||'rgba(255,255,255,0.08)');
+  line.setAttribute('stroke-width', cls==='cross'?'0.5':'1.5');
+  line.classList.add('strand');
+  if(cls==='cross') line.classList.add('strand-cross');
+  // Animate draw-in
+  const len = Math.hypot(x2-x1,y2-y1);
+  line.setAttribute('stroke-dasharray',len);
+  line.setAttribute('stroke-dashoffset',len);
+  line.style.transition='stroke-dashoffset .4s ease, opacity .3s';
+  svg.appendChild(line);
+  requestAnimationFrame(()=>{ line.setAttribute('stroke-dashoffset','0'); });
+  return line;
+}
+
+function removeStrand(el){
+  const len = el.getTotalLength ? el.getTotalLength() : 200;
+  el.setAttribute('stroke-dashoffset',len);
+  el.style.opacity='0';
+  setTimeout(()=>el.remove(),400);
+}
+
+function createNode(x,y,type,label,color,parent){
+  const id = makeId();
+  const el = document.createElement('div');
+  el.className = 'node node-'+type;
+  el.style.setProperty('--glow',color);
+  if(type==='center'){
+    el.style.left=(x-60)+'px'; el.style.top=(y-60)+'px';
+  } else if(type==='pillar'){
+    el.style.left=(x-45)+'px'; el.style.top=(y-45)+'px';
+    el.style.background='radial-gradient(circle,'+color+'33 0%,'+color+'11 100%)';
+    el.style.border='2px solid '+color;
+  } else if(type==='cap'){
+    el.style.left=(x-30)+'px'; el.style.top=(y-30)+'px';
+    el.style.background='radial-gradient(circle,'+color+'44 0%,'+color+'11 100%)';
+    el.style.border='1.5px solid '+color;
+  } else {
+    el.style.left=(x-16)+'px'; el.style.top=(y-16)+'px';
+    el.style.background=color;
+    el.style.border='none';
+    const tip = document.createElement('span');
+    tip.className='tip'; tip.textContent=label;
+    el.appendChild(tip);
+  }
+  if(type!=='scenario'){
+    const txt = document.createElement('span');
+    txt.textContent=label; txt.style.color=type==='center'?'#fbfbfb':color;
+    if(type==='cap') txt.style.color='#fbfbfb';
+    el.appendChild(txt);
+  }
+  app.appendChild(el);
+  requestAnimationFrame(()=>el.classList.add('visible'));
+  const node = {el,x,y,id,type,label,color,parent,expanded:false,children:[],strands:[]};
+  nodes.push(node);
+  // Make draggable — use mousedown with a timer to distinguish drag from click
+  let dragTimer=null, didDrag=false;
+  el.addEventListener('mousedown',function(e){
+    if(e.button!==0) return;
+    didDrag=false;
+    dragTimer=setTimeout(function(){
+      didDrag=true;
+      startDrag(node,e);
+    },150);
+  });
+  el.addEventListener('mouseup',function(){
+    clearTimeout(dragTimer);
+  });
+  el.addEventListener('click',function(e){
+    if(didDrag){e.stopPropagation();e.preventDefault();}
+  },true);
+  return node;
+}
+
+function getNodeCenter(n){
+  if(n.type==='center') return {x:n.x, y:n.y};
+  if(n.type==='pillar') return {x:n.x, y:n.y};
+  if(n.type==='cap') return {x:n.x, y:n.y};
+  return {x:n.x, y:n.y};
+}
+
+function connectNodes(a,b,color,cls){
+  const pa=getNodeCenter(a), pb=getNodeCenter(b);
+  const el=createStrand(pa.x,pa.y,pb.x,pb.y,color,cls);
+  const s={el,from:a.id,to:b.id};
+  a.strands.push(s); b.strands.push(s);
+  strands.push(s);
+  return s;
+}
+
+function removeNodeTree(node){
+  node.children.forEach(c=>removeNodeTree(c));
+  // Remove cross-connections involving this node
+  const myStrands=[...node.strands];
+  myStrands.forEach(s=>{
+    removeStrand(s.el);
+    const idx=strands.indexOf(s);
+    if(idx>-1) strands.splice(idx,1);
+    // Clean from other node
+    nodes.forEach(n=>{
+      const si=n.strands.indexOf(s);
+      if(si>-1) n.strands.splice(si,1);
+    });
+  });
+  node.strands=[];
+  node.el.classList.remove('visible');
+  setTimeout(()=>node.el.remove(),300);
+  const idx=nodes.indexOf(node);
+  if(idx>-1) nodes.splice(idx,1);
+  node.children=[];
+}
+
+function collapseNode(node){
+  node.children.forEach(c=>removeNodeTree(c));
+  node.children=[];
+  node.expanded=false;
+  node.el.classList.remove('expanded');
+}
+
+function spreadAngles(count,centerAngle,spread){
+  const angles=[];
+  if(count===1) return [centerAngle];
+  const step=spread/(count-1);
+  const start=centerAngle-spread/2;
+  for(let i=0;i<count;i++) angles.push(start+step*i);
+  return angles;
+}
+
+function expandPillar(pillarNode, pillarKey){
+  const pillar=DATA[pillarKey];
+  const capNames=Object.keys(pillar.caps);
+  const baseAngle=Math.atan2(pillarNode.y-CY, pillarNode.x-CX);
+  const angles=spreadAngles(capNames.length, baseAngle, Math.PI*0.8);
+  const R=130;
+  capNames.forEach((capName,i)=>{
+    const a=angles[i];
+    const cx=pillarNode.x+R*Math.cos(a);
+    const cy=pillarNode.y+R*Math.sin(a);
+    const capColor=COLORS[capName]||'#ffffff';
+    const capNode=createNode(cx,cy,'cap',capName,capColor,pillarNode.id);
+    connectNodes(pillarNode,capNode,capColor+'66');
+    pillarNode.children.push(capNode);
+    // Click handler for cap
+    capNode.el.addEventListener('click',(e)=>{
+      e.stopPropagation();
+      if(capNode.expanded){ collapseNode(capNode); drawCrossLinks(); return; }
+      expandCap(capNode,pillarKey,capName);
+      drawCrossLinks();
+    });
+  });
+  pillarNode.expanded=true;
+  pillarNode.el.classList.add('expanded');
+}
+
+function expandCap(capNode, pillarKey, capName){
+  const scenarios=DATA[pillarKey].caps[capName];
+  const baseAngle=Math.atan2(capNode.y-CY, capNode.x-CX);
+  const angles=spreadAngles(scenarios.length, baseAngle, Math.min(Math.PI*0.7, scenarios.length*0.18));
+  const R=80+scenarios.length*2;
+  const capColor=COLORS[capName]||'#ffffff';
+  scenarios.forEach((sc,i)=>{
+    const a=angles[i];
+    const sx=capNode.x+R*Math.cos(a);
+    const sy=capNode.y+R*Math.sin(a);
+    const sNode=createNode(sx,sy,'scenario',sc,capColor+'cc',capNode.id);
+    connectNodes(capNode,sNode,capColor+'33');
+    capNode.children.push(sNode);
+    sNode.el.addEventListener('click',(e)=>{
+      e.stopPropagation();
+      showPanel(sc,capName,pillarKey);
+    });
+  });
+  capNode.expanded=true;
+  capNode.el.classList.add('expanded');
+}
+
+function drawCrossLinks(){
+  // Remove old cross links
+  strands.filter(s=>s.el.classList.contains('strand-cross')).forEach(s=>{
+    removeStrand(s.el);
+    const idx=strands.indexOf(s);
+    if(idx>-1) strands.splice(idx,1);
+  });
+  // Find caps with same name across pillars
+  const capsByName={};
+  nodes.filter(n=>n.type==='cap').forEach(n=>{
+    if(!capsByName[n.label]) capsByName[n.label]=[];
+    capsByName[n.label].push(n);
+  });
+  Object.values(capsByName).forEach(group=>{
+    if(group.length<2) return;
+    for(let i=0;i<group.length-1;i++){
+      for(let j=i+1;j<group.length;j++){
+        const color=COLORS[group[i].label]||'#ffffff';
+        connectNodes(group[i],group[j],color+'22','cross');
+      }
+    }
+  });
+}
+
+// ── JTBD Data ──
+const JTBD={
+'Credit Score to Risk Grade':'When I am <strong>underwriting a loan application</strong>, I want to <strong>translate a raw bureau score into an internal risk grade</strong>, so I can <strong>apply consistent pricing and approval thresholds</strong> without manual interpretation.',
+'Product Eligibility':'When I am <strong>onboarding a new customer</strong>, I want to <strong>automatically determine which products they qualify for</strong>, so I can <strong>present only relevant offers and reduce application abandonment</strong>.',
+'DTI Thresholds':'When I am <strong>evaluating debt capacity</strong>, I want to <strong>check debt-to-income ratios against product-specific limits</strong>, so I can <strong>gate approvals consistently across channels</strong>.',
+'Bureau Pull':'When I am <strong>assessing creditworthiness</strong>, I want to <strong>retrieve fresh bureau data in real-time</strong>, so I can <strong>make underwriting decisions on current information</strong>.',
+'App Fraud Score':'When I am <strong>processing an application</strong>, I want to <strong>score fraud probability in real-time</strong>, so I can <strong>stop fraudulent applications before they enter the pipeline</strong>.',
+'OFAC SDN':'When I am <strong>screening a transaction or customer</strong>, I want to <strong>check against the OFAC SDN list</strong>, so I can <strong>block sanctioned entities and maintain regulatory compliance</strong>.',
+'Fraud Hotlist':'When I am <strong>processing a transaction</strong>, I want to <strong>check against known fraud identifiers</strong>, so I can <strong>block confirmed fraudsters immediately</strong>.',
+'MCC Risk':'When I am <strong>scoring a card transaction</strong>, I want to <strong>look up the merchant category risk rating</strong>, so I can <strong>factor merchant risk into the fraud decision</strong>.',
+'Customer Data':'When I am <strong>processing a new application</strong>, I want to <strong>search existing customer records for the same applicant</strong>, so I can <strong>detect reapplications with inflated income, changed addresses, or altered identity information</strong>.',
+};
+
+// ── Panel ──
+function showPanel(scenario, capName, pillarKey){
+  const pillar=DATA[pillarKey];
+  document.getElementById('p-name').textContent=scenario;
+  const pills=document.getElementById('p-pills');
+  pills.innerHTML='';
+  const capPill=document.createElement('span');
+  capPill.className='pill'; capPill.textContent=capName;
+  capPill.style.background=COLORS[capName]||'#fff';
+  pills.appendChild(capPill);
+  const pillarPill=document.createElement('span');
+  pillarPill.className='pill'; pillarPill.textContent=pillar.label;
+  pillarPill.style.background=pillar.color;
+  pills.appendChild(pillarPill);
+  const desc=DESC[scenario]||'Banking decisioning scenario for '+pillar.label.toLowerCase()+' workflows.';
+  document.getElementById('p-what').textContent=desc;
+  // JTBD
+  var jtbdText=JTBD[scenario]||'When I am <strong>executing a '+pillar.label.toLowerCase()+' workflow</strong>, I want to <strong>access '+scenario.toLowerCase()+' data</strong>, so I can <strong>make accurate, automated decisions in real-time</strong>.';
+  document.getElementById('p-jtbd-text').innerHTML=jtbdText;
+  // Reset estimates (blank)
+  document.getElementById('p-est-dev').innerHTML='&mdash;';
+  document.getElementById('p-est-priority').innerHTML='&mdash;';
+  document.getElementById('p-est-complexity').innerHTML='&mdash;';
+  document.getElementById('p-est-deps').innerHTML='&mdash;';
+  document.getElementById('panel').classList.add('open');
+}
+function closePanel(){ document.getElementById('panel').classList.remove('open'); }
+
+// ── Background gradient ──
+function drawBg(){
+  const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+  const rg=document.createElementNS('http://www.w3.org/2000/svg','radialGradient');
+  rg.id='bgGrad';
+  const s1=document.createElementNS('http://www.w3.org/2000/svg','stop');
+  s1.setAttribute('offset','0%'); s1.setAttribute('stop-color','#1a2e3a'); s1.setAttribute('stop-opacity','0.5');
+  const s2=document.createElementNS('http://www.w3.org/2000/svg','stop');
+  s2.setAttribute('offset','100%'); s2.setAttribute('stop-color','#101b22'); s2.setAttribute('stop-opacity','0');
+  rg.appendChild(s1); rg.appendChild(s2); defs.appendChild(rg); svg.appendChild(defs);
+  const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  circle.setAttribute('cx',CX); circle.setAttribute('cy',CY);
+  circle.setAttribute('r',Math.max(CX,CY)*0.8);
+  circle.setAttribute('fill','url(#bgGrad)');
+  svg.appendChild(circle);
+}
+
+// ── Draggable Nodes ──
+let dragNode=null, dragOffX=0, dragOffY=0;
+function startDrag(node, e){
+  e.preventDefault(); e.stopPropagation();
+  dragNode=node;
+  const rect=node.el.getBoundingClientRect();
+  const cx=rect.left+rect.width/2;
+  const cy=rect.top+rect.height/2;
+  dragOffX=e.clientX-cx;
+  dragOffY=e.clientY-cy;
+  node.el.classList.add('dragging');
+}
+document.addEventListener('mousemove',function(e){
+  if(!dragNode) return;
+  const nx=e.clientX-dragOffX;
+  const ny=e.clientY-dragOffY;
+  dragNode.x=nx; dragNode.y=ny;
+  var hw=dragNode.el.offsetWidth/2;
+  var hh=dragNode.el.offsetHeight/2;
+  dragNode.el.style.left=(nx-hw)+'px';
+  dragNode.el.style.top=(ny-hh)+'px';
+  // Update strands connected to this node
+  dragNode.strands.forEach(function(s){
+    var fromN=nodes.find(function(n){return n.id===s.from});
+    var toN=nodes.find(function(n){return n.id===s.to});
+    if(fromN&&toN){
+      s.el.setAttribute('x1',fromN.x); s.el.setAttribute('y1',fromN.y);
+      s.el.setAttribute('x2',toN.x); s.el.setAttribute('y2',toN.y);
+    }
+  });
+  // Also update strands of children
+  dragNode.children.forEach(function(child){
+    child.strands.forEach(function(s){
+      var fromN=nodes.find(function(n){return n.id===s.from});
+      var toN=nodes.find(function(n){return n.id===s.to});
+      if(fromN&&toN){
+        s.el.setAttribute('x1',fromN.x); s.el.setAttribute('y1',fromN.y);
+        s.el.setAttribute('x2',toN.x); s.el.setAttribute('y2',toN.y);
+      }
+    });
+  });
+});
+document.addEventListener('mouseup',function(){
+  if(dragNode){dragNode.el.classList.remove('dragging');dragNode=null;}
+});
+function makeDraggable(node){
+  node.el.addEventListener('mousedown',function(e){
+    // Only drag on left click, and allow click-through for expand
+    startDrag(node,e);
+  });
+}
+
+// ── Init ──
+function init(){
+  svg.setAttribute('width',window.innerWidth);
+  svg.setAttribute('height',window.innerHeight);
+  drawBg();
+  // Center node
+  const center=createNode(CX,CY,'center','Retail Banking\nDecisioning','#304552',null);
+  // Pillar nodes at 120 degree spacing
+  const pillarKeys=['acquire','manage','protect'];
+  const pillarAngles=[-Math.PI/2, -Math.PI/2+2*Math.PI/3, -Math.PI/2+4*Math.PI/3];
+  const PR=200;
+  pillarKeys.forEach((key,i)=>{
+    const a=pillarAngles[i];
+    const px=CX+PR*Math.cos(a);
+    const py=CY+PR*Math.sin(a);
+    const p=createNode(px,py,'pillar',DATA[key].label,DATA[key].color,center.id);
+    connectNodes(center,p,DATA[key].color+'44');
+    center.children.push(p);
+    // Cross strands between pillars (triangular web)
+    if(i>0){
+      const prev=center.children[i-1];
+      connectNodes(prev,p,'rgba(255,255,255,0.06)');
+    }
+    if(i===2){
+      connectNodes(center.children[0],p,'rgba(255,255,255,0.06)');
+    }
+    p.el.addEventListener('click',(e)=>{
+      e.stopPropagation();
+      if(p.expanded){ collapseNode(p); drawCrossLinks(); return; }
+      expandPillar(p,key);
+      drawCrossLinks();
+    });
+  });
+}
+
+// Close panel on bg click
+document.getElementById('app').addEventListener('click',(e)=>{
+  if(e.target===app||e.target===svg) closePanel();
+});
+
+init();
+
+</script>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- REFERENCE DATA DEEP DIVE SECTION                          -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<style>
+#deep-dive{background:var(--bg);padding:60px 40px 80px;max-width:1100px;margin:0 auto}
+#deep-dive .section-header{display:flex;align-items:center;gap:16px;margin-bottom:32px}
+#deep-dive .section-header h2{font-size:13px;font-weight:700;letter-spacing:2px;color:var(--text3);white-space:nowrap;margin:0}
+#deep-dive .section-header .line{flex:1;height:1px;background:var(--border)}
+.dd-tabs{display:flex;background:var(--surface);border-radius:10px 10px 0 0;overflow:hidden}
+.dd-tab{flex:1;padding:14px 20px;font-size:13px;font-weight:600;color:var(--text3);background:transparent;border:none;
+  cursor:pointer;text-align:center;border-bottom:3px solid transparent;transition:color .2s,border-color .2s}
+.dd-tab:hover{color:var(--text2)}
+.dd-tab.active{color:var(--text1);border-bottom-color:#0a6de6}
+.dd-content{background:var(--card);border:1px solid var(--border);border-top:none;border-radius:0 0 16px 16px;padding:32px;min-height:300px}
+.dd-pane{display:none}
+.dd-pane.active{display:block}
+
+/* Tab 1: Capability table */
+.cap-table{width:100%;border-collapse:collapse}
+.cap-table thead th{background:var(--surface);text-transform:uppercase;font-size:11px;font-weight:600;letter-spacing:1px;
+  color:var(--text3);padding:12px 16px;text-align:left;border-bottom:1px solid var(--border)}
+.cap-table tbody td{padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6}
+.cap-table .cap-name{font-weight:700;color:var(--text1);width:200px}
+.cap-table .cap-def{color:var(--text2)}
+.cap-table .sub-row .cap-name{color:#79a7ff;font-weight:600;padding-left:24px;border-left:3px solid #79a7ff}
+
+/* Tab 2: Comparison table */
+.cmp-table{width:100%;border-collapse:collapse}
+.cmp-table thead th{padding:12px 16px;font-size:12px;font-weight:700;text-align:left;text-transform:uppercase;letter-spacing:1px;
+  border-bottom:1px solid var(--border)}
+.cmp-table thead th:nth-child(1){background:var(--surface);color:var(--text3);width:160px}
+.cmp-table thead th:nth-child(2){background:#9288fd18;color:#9288fd}
+.cmp-table thead th:nth-child(3){background:#ffd60018;color:#ffd600}
+.cmp-table tbody td{padding:14px 16px;border-bottom:1px solid var(--border);font-size:13px;line-height:1.6;vertical-align:top}
+.cmp-table tbody td:nth-child(1){font-weight:600;color:var(--text1)}
+.cmp-table tbody td:nth-child(2){color:var(--text2)}
+.cmp-table tbody td:nth-child(3){color:var(--text2)}
+
+/* Tab 3: Blur cards */
+.blur-top-bar{height:4px;border-radius:4px;background:linear-gradient(90deg,#9288fd,#ffd600);margin-bottom:28px}
+.blur-cards{display:flex;gap:24px;align-items:stretch}
+.blur-card{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px;position:relative}
+.blur-card.purple{border-top:3px solid #9288fd}
+.blur-card.yellow{border-top:3px solid #ffd600}
+.blur-card h4{font-size:14px;font-weight:700;margin-bottom:16px}
+.blur-card.purple h4{color:#9288fd}
+.blur-card.yellow h4{color:#ffd600}
+.blur-card .classic,.blur-card .now{margin-bottom:14px}
+.blur-card .lbl{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.blur-card .classic p,.blur-card .now p{font-size:13px;color:var(--text2);line-height:1.6}
+.blur-vs{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:48px}
+.blur-vs span{font-size:14px;font-weight:800;color:var(--text3);letter-spacing:2px}
+.blur-footer{margin-top:28px;font-size:13px;color:var(--text3);line-height:1.7;font-style:italic;text-align:center;max-width:800px;margin-left:auto;margin-right:auto}
+</style>
+
+<div id="deep-dive">
+  <div class="section-header">
+    <h2>REFERENCE DATA DEEP DIVE</h2>
+    <div class="line"></div>
+  </div>
+
+  <div class="dd-tabs">
+    <button class="dd-tab active" onclick="deepDiveSwitchTab(0)">Capability Definitions</button>
+    <button class="dd-tab" onclick="deepDiveSwitchTab(1)">Decision Table vs Lookup Table</button>
+    <button class="dd-tab" onclick="deepDiveSwitchTab(2)">Where the Line Blurs</button>
+  </div>
+
+  <div class="dd-content">
+    <!-- ── Tab 1: Capability Definitions ── -->
+    <div class="dd-pane active" id="dd-pane-0">
+      <table class="cap-table">
+        <thead><tr><th>Capability</th><th>Definition</th><th style="width:110px">Invocation</th></tr></thead>
+        <tbody>
+          <tr><td class="cap-name">Lookup</td><td class="cap-def">Pre-loaded key-value table that maps an input to an output at decision time. Now supports expressions &mdash; embedded logic that evaluates, transforms, and calculates. No external call; internally maintained.</td><td class="cap-def" style="text-align:center"><span style="background:#9288fd22;color:#9288fd;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600">Explicit</span></td></tr>
+          <tr><td class="cap-name">Enrichment</td><td class="cap-def">Real-time call to an external or internal source that appends new attributes to a record mid-decision. The payload goes in thin and comes out enriched with data the engine did not originally have.</td><td class="cap-def" style="text-align:center"><span style="background:#58e6e922;color:#58e6e9;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600">Explicit</span></td></tr>
+          <tr><td class="cap-name">Reference List</td><td class="cap-def">Curated list of entities &mdash; people, accounts, devices, countries &mdash; used for match/no-match screening. A hit triggers an immediate action: block, escalate, suppress, or route.</td><td class="cap-def" style="text-align:center"><span style="background:#ffd60022;color:#ffd600;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600">Explicit</span></td></tr>
+          <tr><td class="cap-name">Customer Data</td><td class="cap-def">Query existing customer records to check if an applicant already exists in internal systems. Detects reapplications with inflated income, changed addresses, altered identity information, or suspicious behavioral patterns across prior applications.</td><td class="cap-def" style="text-align:center"><span style="background:#ff704a22;color:#ff704a;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600">Implicit</span></td></tr>
+          <tr><td class="cap-name">Data Management</td><td class="cap-def">Versioned cache of external provider responses combined with metadata about the data itself. Broken into three sub-categories:</td><td class="cap-def" style="text-align:center"><span style="background:#79a7ff22;color:#79a7ff;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600">Implicit</span></td></tr>
+          <tr class="sub-row"><td class="cap-name">&mdash; Data Config</td><td class="cap-def">Configuration of external data sources and their cached responses. Governs what data enters the decisioning engine &mdash; source identity, storage format, versioning, and freshness rules.</td><td class="cap-def" style="text-align:center"><span style="font-size:10px;color:var(--text3)">Implicit</span></td></tr>
+          <tr class="sub-row"><td class="cap-name">&mdash; Feature Config</td><td class="cap-def">Configuration of derived variables and calculated attributes. Governs what you compute from raw data before it reaches a decision component &mdash; transformations, aggregations, expression-based lookups.</td><td class="cap-def" style="text-align:center"><span style="font-size:10px;color:var(--text3)">Implicit</span></td></tr>
+          <tr class="sub-row"><td class="cap-name">&mdash; Pipeline Config</td><td class="cap-def">Configuration of the decision execution pipeline. Governs how decisions execute &mdash; component routing, health monitoring, failover paths, and third-party connector credentials.</td><td class="cap-def" style="text-align:center"><span style="font-size:10px;color:var(--text3)">Implicit</span></td></tr>
+          <tr><td class="cap-name">Composition Memory</td><td class="cap-def">The system&rsquo;s memory of component health, fallback paths, and routing state. If a Ruleset is unavailable, route to a Decision Tree. Enables circuit breakers, champion-challenger testing, version control, and segment-based routing without redeployment.</td><td class="cap-def" style="text-align:center"><span style="background:#00d49e22;color:#00d49e;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600">Implicit</span></td></tr>
+          <tr><td class="cap-name">Credential Management</td><td class="cap-def">Secure storage and lifecycle of authentication credentials for third-party connectors &mdash; API keys, OAuth tokens, certificates. Tracks rotation, rate limits, quotas, and environment isolation.</td><td class="cap-def" style="text-align:center"><span style="background:#ff704a22;color:#ff704a;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600">Implicit</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── Tab 2: Decision Table vs Lookup Table ── -->
+    <div class="dd-pane" id="dd-pane-1">
+      <table class="cmp-table">
+        <thead><tr><th>Dimension</th><th>Lookup Table</th><th>Decision Table</th></tr></thead>
+        <tbody>
+          <tr><td>Analogy</td><td>A <strong>dictionary</strong> &mdash; look up a word, get the definition</td><td>A <strong>judge</strong> &mdash; hear the evidence, render a verdict</td></tr>
+          <tr><td>Thinking</td><td>&ldquo;What is the risk tier for this MCC code?&rdquo;</td><td>&ldquo;Given all these risk factors, should we block this transaction?&rdquo;</td></tr>
+          <tr><td>Contains</td><td><strong>Data</strong></td><td><strong>Logic</strong></td></tr>
+          <tr><td>Alone, it can</td><td>Return a value</td><td>Make a decision</td></tr>
+          <tr><td>It cannot</td><td>Make a decision by itself</td><td>Decide without data &mdash; it needs values to evaluate, often from lookups</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── Tab 3: Where the Line Blurs ── -->
+    <div class="dd-pane" id="dd-pane-2">
+      <div class="blur-top-bar"></div>
+
+      <!-- Table 1: Every Capability vs Decision Table -->
+      <h3 style="font-size:15px;font-weight:700;color:var(--text1);margin-bottom:20px">Every Capability vs Decision Table &mdash; Side by Side</h3>
+      <table class="blur-compare-table" style="width:100%;border-collapse:collapse;margin-bottom:48px">
+        <thead>
+          <tr>
+            <th style="background:var(--surface);padding:12px 16px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);text-align:left;border-bottom:1px solid var(--border);width:140px">Capability</th>
+            <th style="background:var(--surface);padding:12px 16px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);text-align:left;border-bottom:1px solid var(--border)">How It Differs from a Decision Table</th>
+            <th style="background:var(--surface);padding:12px 16px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);text-align:left;border-bottom:1px solid var(--border)">Where It Blurs</th>
+            <th style="background:var(--surface);padding:12px 16px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);text-align:left;border-bottom:1px solid var(--border);width:180px">The Litmus Test</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;font-weight:700"><span style="color:#9288fd">Lookup Table</span></td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text2)">Returns a value (tier, rate, code). Decision Table returns a verdict (approve, decline, route). Lookup feeds the decision; it doesn&rsquo;t make one.</td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text2)">Lookup now supports expressions with IF/THEN logic. Example: <em>&ldquo;IF corporate customer AND txn &gt; $100, return authorized country list.&rdquo;</em> The expression filters, but the output is still data (a list of countries), not a decision.</td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text1);font-weight:600;font-style:italic">Does the output decide or inform?</td>
+          </tr>
+          <tr>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;font-weight:700"><span style="color:#ffd600">Reference List</span></td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text2)">Performs match/no-match screening against a curated entity list. Decision Table evaluates multiple conditions across multiple columns. Reference List has one question: <em>&ldquo;is this entity on my list?&rdquo;</em></td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text2)">Reference Lists now pull from external feeds (IP reputation, device IDs, phone numbers). Feels like enrichment. But once loaded internally, the operation is still screening &mdash; the operation pattern defines it, not the data source.</td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text1);font-weight:600;font-style:italic">Is the operation screening or evaluating?</td>
+          </tr>
+          <tr>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;font-weight:700"><span style="color:#58e6e9">Enrichment</span></td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text2)">Makes a real-time external call to append data. Decision Table works with internal, pre-loaded data. Enrichment brings in what you don&rsquo;t have; Decision Table evaluates what you already have.</td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text2)">Enrichment responses get cached (Data Management), becoming internal data. A cached bureau score feels static &mdash; like a lookup value. But the lifecycle differs: enrichment is fetched, cached, expired, re-fetched.</td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text1);font-weight:600;font-style:italic">Is the data fetched live or pre-loaded?</td>
+          </tr>
+          <tr>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;font-weight:700"><span style="color:#79a7ff">Data Management</span></td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text2)">Stores and governs external provider responses + metadata (score version, file date). Decision Table contains authored business logic. Data Management holds no logic &mdash; it&rsquo;s a governed data layer.</td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text2)">Decision Tables now hold vast data depth (1000s of event types: Bill Pay, Add Payee, Cancel&hellip;). These are predefined, structured guardrails. The data lives inside the decision as reference context, not as a separate managed store.</td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text1);font-weight:600;font-style:italic">Is the data governed separately or embedded in logic?</td>
+          </tr>
+          <tr>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;font-weight:700"><span style="color:#00d49e">Composition Memory</span></td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text2)">Routes between decision components (Ruleset, Tree, Model). Decision Table routes between business outcomes (approve, decline). Composition Memory decides <em>how</em> to decide; Decision Table decides <em>what</em> to decide.</td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text2)">A Decision Table could include a rule like <em>&ldquo;IF model_service = DOWN THEN use_fallback_score.&rdquo;</em> That&rsquo;s system routing disguised as business logic. System health belongs in Composition Memory, not in business rules.</td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text1);font-weight:600;font-style:italic">Is the decision about the customer or the system?</td>
+          </tr>
+          <tr>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;font-weight:700"><span style="color:#ff704a">Credential Mgmt</span></td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text2)">Manages authentication to third-party providers. Decision Table manages business outcomes. Credentials have no role in decisioning logic &mdash; they enable the plumbing.</td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text2)">Minimal blur. Credentials are infrastructure. The only overlap: a Decision Table might reference a provider name, but it should never store or manage the credential itself.</td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text1);font-weight:600;font-style:italic">Is it business logic or infrastructure?</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Table 2: Key Banking Examples -->
+      <h3 style="font-size:15px;font-weight:700;color:var(--text1);margin-bottom:20px">Key Banking Examples &mdash; Where the Line Gets Crossed</h3>
+      <table class="blur-compare-table" style="width:100%;border-collapse:collapse;margin-bottom:24px">
+        <thead>
+          <tr>
+            <th style="background:var(--surface);padding:12px 16px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);text-align:left;border-bottom:1px solid var(--border)">Scenario</th>
+            <th style="background:var(--surface);padding:12px 16px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);text-align:left;border-bottom:1px solid var(--border)">What Happens</th>
+            <th style="background:var(--surface);padding:12px 16px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);text-align:left;border-bottom:1px solid var(--border);width:120px">Feels Like&hellip;</th>
+            <th style="background:var(--surface);padding:12px 16px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);text-align:left;border-bottom:1px solid var(--border);width:140px">Actually Is&hellip;</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;font-weight:600;color:var(--text1)">Event type decisioning<br><span style="font-weight:400;color:var(--text3);font-size:11px">(Bill Pay, Add Payee, Deposit, Cancel&hellip;)</span></td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text2)">Bank has 100s&ndash;1000s of predefined event types. Decision table holds all event types and applies rules.</td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6"><span style="display:inline-block;background:#9288fd22;color:#9288fd;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600">Lookup</span></td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6"><span style="display:inline-block;background:#ffd60022;color:#ffd600;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600">Decision Table</span><br><span style="font-size:11px;color:var(--text3)">Event types are structured guardrails within the decision.</span></td>
+          </tr>
+          <tr>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;font-weight:600;color:var(--text1)">Conditional country list<br><span style="font-weight:400;color:var(--text3);font-size:11px">&ldquo;IF corporate AND txn &gt; $100 &rarr; return authorized countries&rdquo;</span></td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text2)">Expression filters inbound data, returns 200+ authorized countries.</td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6"><span style="display:inline-block;background:#ffd60022;color:#ffd600;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600">Decision Table</span></td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6"><span style="display:inline-block;background:#9288fd22;color:#9288fd;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600">Lookup</span><br><span style="font-size:11px;color:var(--text3)">Output is a list of countries (data), not a verdict. Compliance maintains it.</span></td>
+          </tr>
+          <tr>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;font-weight:600;color:var(--text1)">Lookup expression<br><span style="font-weight:400;color:var(--text3);font-size:11px">&ldquo;IF score &lt; 600 THEN DECLINE&rdquo;</span></td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text2)">Expression inside lookup directly approves or declines.</td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6"><span style="display:inline-block;background:#9288fd22;color:#9288fd;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600">Lookup</span></td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6"><span style="display:inline-block;background:#ffd60022;color:#ffd600;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600">Decision Table</span><br><span style="font-size:11px;color:var(--text3)">Output is a decision. Crossed the line. Move to Decision Table.</span></td>
+          </tr>
+          <tr>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;font-weight:600;color:var(--text1)">Decision table with 500K MCC rows + rules</td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6;color:var(--text2)">Massive table maps merchant codes to risk AND applies fraud rules.</td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6"><span style="display:inline-block;background:#ffd60022;color:#ffd600;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600">Decision Table</span></td>
+            <td style="padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;line-height:1.6"><span style="display:inline-block;background:#ff704a22;color:#ff704a;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600">Split It</span><br><span style="font-size:11px;color:var(--text3)">MCC mapping is reference data (Lookup), fraud rules are logic (Decision Table). Separate them.</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="blur-footer">The question is no longer &ldquo;what can it do?&rdquo; &mdash; it&rsquo;s &ldquo;what <em>should</em> it do?&rdquo; Intent defines the category. Governance defines the boundary. Output reveals the truth.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Deep Dive Tab Switcher (namespaced to avoid conflicts) ──
+function deepDiveSwitchTab(idx){
+  var tabs=document.querySelectorAll('.dd-tab');
+  var panes=document.querySelectorAll('.dd-pane');
+  for(var i=0;i<tabs.length;i++){
+    tabs[i].classList.toggle('active',i===idx);
+    panes[i].classList.toggle('active',i===idx);
+  }
+}
+</script>
+</body>
+</html>

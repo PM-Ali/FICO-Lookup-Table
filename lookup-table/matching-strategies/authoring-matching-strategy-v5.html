@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Author Table Definition</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:fds-icons;src:url("fds-icons.woff2") format("woff2")}
+[class^=fi-],[class*=" fi-"]{font-family:fds-icons,serif!important;font-style:normal;-webkit-font-smoothing:antialiased}
+.fi-notifications:before{content:"\ea81"}.fi-search:before{content:"\ea97"}.fi-home:before{content:"\ea61"}
+.fi-task:before{content:"\eaa7"}.fi-arrow_forward:before{content:"\ea0c"}.fi-arrow_back:before{content:"\ea08"}
+.fi-settings:before{content:"\ea9b"}.fi-add:before{content:"\ea02"}.fi-close:before{content:"\ea28"}
+.fi-check:before{content:"\ea21"}.fi-check_circle:before{content:"\ea23"}.fi-approval:before{content:"\ea06"}
+.fi-deployed_code:before{content:"\ea35"}.fi-grid_view:before{content:"\ea5b"}.fi-list_alt:before{content:"\ea6f"}
+.fi-diamond:before{content:"\ea39"}.fi-dataset:before{content:"\ea31"}.fi-description:before{content:"\ea37"}
+.fi-shield:before{content:"\ea9f"}.fi-shield_fill:before{content:"\eaa0"}.fi-policy:before{content:"\ea8b"}
+.fi-warning:before{content:"\eab4"}.fi-flag:before{content:"\ea50"}.fi-light_mode:before{content:"\ea6b"}
+.fi-dark_mode:before{content:"\ea2f"}.fi-arrow_menu_close:before{content:"\ea0e"}.fi-arrow_menu_open:before{content:"\ea0f"}
+.fi-person:before{content:"\ea89"}.fi-business_composability:before{content:"\ea19"}.fi-database:before{content:"\ea2d"}
+.fi-mode_heat:before{content:"\ea79"}.fi-upload:before{content:"\eaae"}.fi-download:before{content:"\ea3e"}
+.fi-edit:before{content:"\ea44"}.fi-timelapse:before{content:"\eaab"}.fi-play_circle:before{content:"\ea8d"}.fi-intelligent_decisions:before{content:"\ea65"}
+.fi-tune:before{content:"\eaac"}.fi-info:before{content:"\ea63"}.fi-visibility:before{content:"\eab0"}
+.fi-refresh:before{content:"\ea91"}.fi-delete:before{content:"\ea33"}.fi-rocket_launch:before{content:"\ea93"}
+.fi-pie_chart:before{content:"\ea8c"}.fi-open_in_new:before{content:"\ea83"}.fi-lock:before{content:"\ea73"}.fi-calendar_today:before{content:"\ea1b"}
+:root,:root[data-theme="dark"]{--sf:#101b22;--sfc:#16252f;--sfr:#1c2e3d;--sfh:#1a3a5c;--sfd:#304552;--tp:#fbfbfb;--ts:#d0d6da;--td:#5e707a;--tl:#79a7ff;--sk:#5e707a;--skf:#aac5fb;--gs:#66e5c5;--gi:#b5acff;--gd:#ffa5a9;--gc:#ffde33;--nb:#101b22;--nbo:#5e707a;--nab:#1a3a5c;--nat:#79a7ff;--rh:rgba(28,46,61,.6)}
+:root[data-theme="light"]{--sf:#f8f8f8;--sfc:#ffffff;--sfr:#e7eaec;--sfh:#e9f0fe;--sfd:#e7eaec;--tp:#0c1013;--ts:#5e707a;--td:#8a99a3;--tl:#0a6de6;--sk:#b9c2c8;--skf:#79a7ff;--gs:#00855d;--gi:#695ecc;--gd:#c94a51;--gc:#8a7300;--nb:#ffffff;--nbo:#b9c2c8;--nab:#e9f0fe;--nat:#0a6de6;--rh:rgba(0,0,0,.04)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf);color:var(--tp);font-family:'Inter',Arial,sans-serif;font-size:14px;line-height:20px;min-height:100vh;display:flex}
+.sb{width:220px;min-height:100vh;background:var(--nb);border-right:1px solid var(--nbo);position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:100;overflow:hidden}
+.sb-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 12px}
+.sb-logo{font-size:14px;font-weight:600;color:var(--tp)}
+.ng{padding:0 0 8px}.ng-l{padding:8px 16px 4px;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--td)}
+.ni{display:flex;align-items:center;gap:10px;padding:0 16px;height:34px;font-size:14px;color:var(--ts);cursor:pointer;transition:background .1s;text-decoration:none;border-left:3px solid transparent;white-space:nowrap}
+.ni:hover{background:var(--sfr);color:var(--tp)}.ni.act{background:var(--nab);color:var(--nat);border-left-color:#0a6de6;font-weight:600}
+.ni i{width:18px;text-align:center;font-size:14px;flex-shrink:0}
+.sb-bt{margin-top:auto;border-top:1px solid var(--nbo);padding:8px 0}
+.ua{width:26px;height:26px;border-radius:50%;background:#0a6de6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+.mn{margin-left:220px;flex:1;padding:24px 32px;max-width:1200px}
+.pg-bk{font-size:12px;color:var(--tl);text-decoration:none;display:inline-flex;align-items:center;gap:4px;margin-bottom:12px}.pg-bk:hover{text-decoration:underline}
+.pg-t{font-size:20px;font-weight:600;line-height:26px;margin-bottom:4px;display:flex;align-items:center;gap:12px}
+.pg-s{font-size:12px;color:var(--ts);margin-bottom:24px}
+.bdg{display:inline-flex;padding:2px 9px;border-radius:999px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;text-transform:uppercase}
+.bdg-d{background:rgba(181,172,255,.12);color:var(--gi)}.bdg-p{background:rgba(102,229,197,.12);color:var(--gs)}
+.stp{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;position:relative;padding:0 16px}
+.stp::before{content:'';position:absolute;top:18px;left:56px;right:56px;height:2px;background:var(--sk);z-index:0}
+.st{display:flex;flex-direction:column;align-items:center;gap:6px;z-index:1;cursor:pointer;min-width:80px}
+.st-n{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;border:2px solid var(--sk);background:var(--sf);color:var(--td);transition:all .2s}
+.st.on .st-n{background:#0a6de6;border-color:#0a6de6;color:#fff}
+.st.ok .st-n{background:#00855d;border-color:#00855d;color:#fff}
+.st-l{font-size:11px;color:var(--td);text-align:center;font-weight:500}.st.on .st-l{color:var(--tp);font-weight:600}.st.ok .st-l{color:var(--gs)}
+.pn{display:none}.pn.on{display:block}
+.cd{background:var(--sfc);border:1px solid var(--sk);border-radius:8px;padding:20px;margin-bottom:16px}
+.cd-t{font-size:14px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}.cd-t i{color:var(--tl)}
+.fr{display:flex;gap:16px;margin-bottom:12px}.fg{flex:1;display:flex;flex-direction:column;gap:4px}
+.fl{font-size:12px;font-weight:600;color:var(--ts)}.fl .rq{color:var(--gd)}
+.fi,.fs,.ft{background:var(--sfr);border:1px solid var(--sk);border-radius:6px;color:var(--tp);font-family:inherit;font-size:14px;padding:8px 12px;outline:none;transition:border-color .12s;width:100%}
+.fi:focus,.fs:focus,.ft:focus{border-color:var(--skf)}.ft{resize:vertical;min-height:60px}.fs{cursor:pointer}
+.tcs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.tc{background:var(--sfc);border:2px solid var(--sk);border-radius:8px;padding:20px;cursor:pointer;transition:all .15s;text-align:center}
+.tc:hover{border-color:var(--tl);background:var(--sfr)}.tc.sel{border-color:#0a6de6;background:var(--sfh)}
+.tc-i{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 12px}
+.tc-t{font-size:14px;font-weight:600;margin-bottom:4px}.tc-d{font-size:12px;color:var(--ts);line-height:16px}
+.lbr{display:none;margin-top:12px;gap:8px;justify-content:center;flex-wrap:wrap}.lbr.sh{display:flex}
+.lb{padding:4px 12px;border-radius:999px;border:1px solid var(--sk);background:transparent;color:var(--ts);font-size:12px;cursor:pointer;font-family:'JetBrains Mono',monospace;transition:all .12s}
+.lb:hover{border-color:var(--skf)}.lb.on{background:var(--sfh);border-color:var(--skf);color:var(--tp)}
+.tg{display:inline-flex;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;font-family:'JetBrains Mono',monospace}
+.tg-b{background:rgba(10,109,230,.12);color:var(--tl)}.tg-g{background:rgba(102,229,197,.12);color:var(--gs)}
+.tg-r{background:rgba(255,165,169,.12);color:var(--gd)}.tg-p{background:rgba(181,172,255,.12);color:var(--gi)}
+.tg-y{background:rgba(255,222,51,.12);color:var(--gc)}.tg-n{background:rgba(94,112,122,.12);color:var(--td)}
+.dt{width:100%;border-collapse:collapse}.dt thead tr{border-bottom:1px solid var(--sk)}
+.dt th{padding:8px 12px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--td);text-align:left}
+.dt tbody tr{border-bottom:1px solid var(--sk);transition:background .1s}.dt tbody tr:hover{background:var(--rh)}
+.dt td{padding:10px 12px;font-size:14px;vertical-align:middle}.dt .mn2{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ts)}
+.cb{width:18px;height:18px;accent-color:#0a6de6;cursor:pointer}
+.uz{border:2px dashed var(--sk);border-radius:8px;padding:32px;text-align:center;cursor:pointer;transition:border-color .15s}
+.uz:hover{border-color:var(--tl)}.uz i{font-size:32px;color:var(--td);display:block;margin-bottom:8px}
+.mr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(94,112,122,.2)}
+.mr-f{flex:1;font-size:14px;font-weight:500}.mr-a{color:var(--td);font-size:16px}
+.sl{display:flex;align-items:center;gap:12px;padding:8px 0}
+.sl-l{width:120px;font-size:13px;font-weight:500}
+.sl-t{flex:1;height:6px;background:var(--sfr);border-radius:3px;overflow:hidden}
+.sl-f{height:100%;background:#0a6de6;border-radius:3px}
+.sl-v{width:50px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--tl)}
+.tb{height:24px;border-radius:12px;display:flex;overflow:hidden;margin:12px 0}
+.tb-g{background:linear-gradient(90deg,#00855d,#33ddb1);flex:4}
+.tb-y{background:linear-gradient(90deg,#ccab00,#ffde33);flex:4}
+.tb-r{background:linear-gradient(90deg,#c94a51,#ff6970);flex:2}
+.tb-lb{display:flex;justify-content:space-between;font-size:11px;color:var(--td);font-family:'JetBrains Mono',monospace}
+.tw{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(94,112,122,.2)}
+.tw-i{display:flex;flex-direction:column;gap:2px}.tw-t{font-size:14px;font-weight:500}.tw-d{font-size:12px;color:var(--td)}
+.tgl{width:40px;height:22px;background:var(--sfd);border-radius:11px;position:relative;cursor:pointer;transition:background .15s;border:none;flex-shrink:0}
+.tgl.on{background:#0a6de6}.tgl::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .15s}.tgl.on::after{transform:translateX(18px)}
+.rs{display:flex;align-items:center;gap:16px;padding:16px;background:var(--sfr);border-radius:8px;margin-bottom:16px}
+.sc{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;font-family:'JetBrains Mono',monospace}
+.sc-a{background:rgba(201,74,81,.15);color:var(--gd);border:2px solid var(--gd)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:6px;border:none;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .12s}
+.btn-p{background:#0a6de6;color:#fff}.btn-p:hover{background:#6395f8}
+.btn-g{background:transparent;color:var(--ts);border:1px solid var(--sk)}.btn-g:hover{background:var(--sfr);color:var(--tp)}
+.btn-s{background:#00855d;color:#fff}.btn-s:hover{background:#33ddb1;color:#003b2c}
+.br{display:flex;justify-content:space-between;margin-top:24px;padding-top:16px;border-top:1px solid var(--sk)}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sc2{background:var(--sfr);border-radius:8px;padding:16px}
+.sc2-h{font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.sc2-r{display:flex;justify-content:space-between;padding:4px 0;font-size:13px}.sc2-l{color:var(--ts)}.sc2-v{color:var(--tp);font-weight:500}
+.pt{display:flex;gap:4px;margin-bottom:16px}.ptb{padding:6px 14px;border-radius:999px;border:1px solid var(--sk);background:transparent;color:var(--ts);font-size:13px;font-weight:500;cursor:pointer;transition:all .12s;font-family:inherit}
+.ptb:hover{border-color:var(--skf)}.ptb.on{background:#0a6de6;border-color:#0a6de6;color:#fff}
+.ni-exp{position:relative}
+.ni-exp .ni-sub{display:none;position:absolute;left:100%;top:0;background:var(--sfc);border:1px solid var(--sk);border-radius:8px;min-width:180px;padding:6px 0;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.ni-exp:hover .ni-sub{display:block}
+.ni-si{display:block;padding:8px 16px;font-size:13px;color:var(--ts);cursor:pointer;transition:background .1s}
+.ni-si:hover{background:var(--sfr);color:var(--tp)}
+.ni .ni-ext{margin-left:auto;font-size:10px;color:var(--td)}
+.col-btn{background:none;border:none;color:var(--td);cursor:pointer;font-size:14px;padding:8px 16px;width:100%;text-align:left;transition:color .1s}
+.col-btn:hover{color:var(--tp)}
+.thm-btn{display:flex;align-items:center;gap:10px;padding:0 16px;height:34px;font-size:14px;color:var(--ts);cursor:pointer;border:none;background:none;width:100%;font-family:inherit;transition:background .1s}
+.thm-btn:hover{background:var(--sfr);color:var(--tp)}
+.sb.collapsed .sb-logo,.sb.collapsed .ng-l,.sb.collapsed .ni span:not(.ua),.sb.collapsed .ni-ext,.sb.collapsed #thLabel{display:none}
+.sb.collapsed .ni{justify-content:center;padding:0;height:38px}
+.sb.collapsed .sb-hd{justify-content:center;padding:12px 8px}
+.sb.collapsed .sb-hd i{display:none}
+.sb.collapsed .col-btn{text-align:center;padding:8px}
+.sb.collapsed .thm-btn{justify-content:center;padding:0}
+.sb.collapsed div[style*="padding:0 12px"]{display:none}
+@media(max-width:768px){.sb{display:none}.mn{margin-left:0!important;padding:16px}.tcs{grid-template-columns:1fr}.sg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="sb">
+<div class="sb-hd"><a href="iris-tables-summary-v8.html" class="sb-logo" style="text-decoration:none;color:inherit">FICO Platform</a><i class="fi-notifications" style="color:var(--td);cursor:pointer"></i></div>
+<div style="padding:0 12px 12px"><div style="position:relative"><i class="fi-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--td);font-size:13px;pointer-events:none"></i><input type="text" placeholder="Search" autocomplete="off" style="width:100%;background:var(--sfr);border:1px solid var(--sk);border-radius:6px;color:var(--tp);font-family:inherit;font-size:13px;padding:7px 10px 7px 30px;outline:none"></div></div>
+<div style="padding:0 12px 16px"><button style="width:100%;background:#0a6de6;color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:13px;font-weight:600;padding:9px 0;cursor:pointer">+ Create</button></div>
+<div class="ng"><div class="ng-l">Your Work</div>
+<a class="ni" href="iris-tables-summary-v8.html"><i class="fi-home"></i>My Work</a>
+<a class="ni"><i class="fi-task"></i>Assigned Tasks</a></div>
+<div class="ng"><div class="ng-l">List Management</div>
+<a class="ni" href="iris-tables-summary-v8.html"><i class="fi-list_alt"></i>Reference Tables</a></div>
+<div class="ng"><div class="ng-l">Compositions</div>
+<a class="ni"><i class="fi-intelligent_decisions"></i>Transactional</a>
+<a class="ni"><i class="fi-approval"></i>Approvals</a>
+<a class="ni"><i class="fi-deployed_code"></i>Deployments</a></div>
+<div class="ng"><div class="ng-l">Data and Composition Asset</div>
+<a class="ni"><i class="fi-grid_view"></i>Explore All Assets</a>
+<div class="ni-exp"><a class="ni"><i class="fi-database"></i>Data Asset, Schemas <span class="ni-ext">&#9656;</span></a>
+<div class="ni-sub"><a class="ni-si">Schemas</a><a class="ni-si">Data Transformations</a><a class="ni-si">Endpoints</a><a class="ni-si">API Connectors</a><a class="ni-si">Task Definitions</a></div></div>
+<div class="ni-exp"><a class="ni"><i class="fi-dataset"></i>Logic Assets <span class="ni-ext">&#9656;</span></a>
+<div class="ni-sub"><a class="ni-si">Rulesets</a><a class="ni-si">Expressions</a><a class="ni-si">Aggregations</a></div></div>
+<a class="ni act"><i class="fi-shield"></i>Fraud Watchlist</a>
+<div class="ni-exp"><a class="ni"><i class="fi-pie_chart"></i>Feature Management <span class="ni-ext">&#9656;</span></a>
+<div class="ni-sub"><a class="ni-si">Business Term Sets</a><a class="ni-si">Primitives</a><a class="ni-si">Hotlists</a></div></div></div>
+<div class="ng"><div class="ng-l">Monitor, Improve and Learn</div>
+<a class="ni"><i class="fi-description"></i>Test Cases</a>
+<a class="ni"><i class="fi-rocket_launch"></i>Test Executions</a></div>
+<div class="ng"><div class="ng-l">Solutions</div>
+<a class="ni"><i class="fi-shield"></i>Fraud Solution <span class="ni-ext">&#8599;</span></a></div>
+<div class="sb-bt">
+<button class="col-btn" onclick="toggleSidebar()" id="colBtn"><i class="fi-arrow_menu_close"></i> Collapse</button>
+<a class="ni"><i class="fi-settings"></i>Settings</a>
+<button class="thm-btn" onclick="toggleTheme()"><i class="fi-dark_mode" id="thIcon" style="width:18px;text-align:center;font-size:14px"></i><span id="thLabel">Light Mode</span></button>
+<a class="ni"><span class="ua">AK</span>Ali Khan</a>
+</div>
+</nav>
+<div class="mn">
+<a class="pg-bk" href="iris-tables-summary-v8.html"><i class="fi-arrow_back"></i> Back to Reference Tables</a>
+<div class="pg-t">Authoring Matching Strategy <span class="bdg bdg-d">Draft</span></div>
+<div class="pg-s">Define screening rules for incoming applications against the Fraud Watchlist</div>
+
+<div class="stp" id="stepper">
+<div class="st on" onclick="go(1)"><div class="st-n">1</div><div class="st-l">Overview & Watchlist</div></div>
+<div class="st" onclick="go(2)"><div class="st-n">2</div><div class="st-l">Field Mapping</div></div>
+<div class="st" onclick="go(3)"><div class="st-n">3</div><div class="st-l">Matching Rules</div></div>
+<div class="st" onclick="go(4)"><div class="st-n">4</div><div class="st-l">Review</div></div>
+</div>
+
+<!-- STEP 1: Overview & Watchlist -->
+<div class="pn on" id="p1">
+<div class="cd">
+<div class="cd-t"><i class="fi-edit"></i> Strategy Details</div>
+<div class="fr"><div class="fg"><div class="fl">Strategy Name <span class="rq">*</span></div><input class="fi" value="Fraud Watchlist Screening"></div>
+<div class="fg"><div class="fl">Owner</div><input class="fi" value="Ali Khan"></div></div>
+<div class="fg" style="margin-bottom:16px"><div class="fl">Description</div><textarea class="ft">Screen incoming applications against known fraud entities in the Fraud Watchlist using fuzzy matching, transposition rules, and configurable thresholds.</textarea></div>
+
+<div style="border-top:1px solid var(--sk);padding-top:16px;margin-top:4px">
+<div class="fl" style="margin-bottom:10px">Screening Type <span class="rq">*</span></div>
+<label style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;cursor:pointer;transition:background .1s;background:var(--sfh);border:1px solid var(--skf);margin-bottom:8px">
+<input type="checkbox" class="cb" checked> <span style="font-size:14px;font-weight:500">Real-time Screening</span> <span style="font-size:12px;color:var(--td);margin-left:auto">Screen each new application as it arrives</span>
+</label>
+<label style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;cursor:pointer;transition:background .1s;border:1px solid var(--sk);margin-bottom:8px">
+<input type="checkbox" class="cb"> <span style="font-size:14px;font-weight:500">Retrospective Screening</span> <span style="font-size:12px;color:var(--td);margin-left:auto">Screen historical applications against latest watchlist</span>
+</label>
+<label style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;cursor:pointer;transition:background .1s;border:1px solid var(--sk);margin-bottom:8px">
+<input type="checkbox" class="cb"> <span style="font-size:14px;font-weight:500">Batch Screening</span> <span style="font-size:12px;color:var(--td);margin-left:auto">Process bulk application files on a scheduled basis</span>
+</label>
+<label style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;cursor:pointer;transition:background .1s;border:1px solid var(--sk);margin-bottom:8px">
+<input type="checkbox" class="cb"> <span style="font-size:14px;font-weight:500">Consortium Sharing</span> <span style="font-size:12px;color:var(--td);margin-left:auto">Share and receive fraud data across consortium members</span>
+</label>
+</div>
+
+<div style="border-top:1px solid var(--sk);padding-top:16px;margin-top:16px">
+<div class="fl" style="margin-bottom:10px">Tags</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<span class="tg tg-b">fraud-screening</span>
+<span class="tg tg-r">high-risk</span>
+<span class="tg tg-g">real-time</span>
+<span class="tg tg-p">watchlist</span>
+<span class="tg tg-y">compliance</span>
+<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;border:1px dashed var(--sk);font-size:11px;color:var(--td);cursor:pointer"><i class="fi-add" style="font-size:10px"></i> Add tag</span>
+</div>
+</div>
+</div>
+
+<div style="height:1px;background:var(--sk);margin:24px 0;opacity:.4"></div>
+
+<div class="cd"><div class="cd-t"><i class="fi-shield"></i> Fraud Watchlist</div>
+<div style="display:flex;gap:24px;font-size:12px;color:var(--ts);margin-bottom:16px">
+<span>Last updated: <strong style="color:var(--tp)">Today, 09:41</strong></span>
+<span>Total accounts: <strong style="color:var(--tp);font-family:'JetBrains Mono',monospace">15,600</strong></span>
+<span>Status: <span class="tg tg-g">Active</span></span>
+</div>
+<div style="font-size:13px;color:var(--ts);margin-bottom:16px;line-height:20px">Consolidated fraud entity records sourced from external uploads and Case Manager sync. Used for real-time and retrospective screening of incoming applications.</div>
+</div>
+
+<div class="cd"><div class="cd-t"><i class="fi-upload"></i> Upload External Fraud Data File <span class="tg tg-y" style="margin-left:8px">To be confirmed</span></div>
+<div style="font-size:12px;color:var(--ts);margin-bottom:12px">Upload fraud data from external sources. Records will be staged for review before merging into the watchlist.</div>
+<div class="uz" style="margin-bottom:12px">
+<i class="fi-upload"></i>
+<div style="font-size:14px;color:var(--ts)">Drag CSV or Excel file here to upload</div>
+<div style="font-size:12px;color:var(--td);margin-top:4px">or <span style="color:var(--tl);cursor:pointer">browse files</span></div>
+</div>
+</div>
+
+<div class="cd"><div class="cd-t"><i class="fi-database"></i> Sync Fraud Files from Case Manager <span class="tg tg-g" style="margin-left:8px">Confirmed</span></div>
+<div style="font-size:12px;color:var(--ts);margin-bottom:16px">Pull known and confirmed fraud records directly from Case Manager. These are verified fraud entities that have been investigated and confirmed through the case workflow.</div>
+<div style="display:flex;gap:8px;margin-bottom:16px">
+<button class="btn btn-p ptb on" id="cmFico" onclick="setCM('fico')" style="border-radius:999px;padding:6px 16px;font-size:13px">FICO Case Manager</button>
+<button class="btn btn-g ptb" id="cmExt" onclick="setCM('ext')" style="border-radius:999px;padding:6px 16px;font-size:13px">External Case Manager</button>
+</div>
+<div id="cmFicoFields">
+<div style="background:var(--sfr);border-radius:8px;padding:16px;margin-bottom:12px">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><i class="fi-check_circle" style="color:var(--gs)"></i><span style="font-size:13px;font-weight:600">Auto-configured</span></div>
+<div style="font-size:12px;color:var(--ts);line-height:18px">Connection details have been automatically populated from the FICO Case Manager environment.</div>
+</div>
+<div class="fr"><div class="fg"><div class="fl">Host</div><input class="fi" value="casemanager.fico.internal" readonly style="opacity:.7"></div>
+<div class="fg"><div class="fl">Port</div><input class="fi" value="5432" readonly style="opacity:.7"></div>
+<div class="fg"><div class="fl">Database</div><input class="fi" value="fraud_watchlist_db" readonly style="opacity:.7"></div></div>
+<div class="fr"><div class="fg"><div class="fl">Schema</div><input class="fi" value="public" readonly style="opacity:.7"></div>
+<div class="fg"><div class="fl">Table / View</div><input class="fi" value="watchlist_entries" readonly style="opacity:.7"></div>
+<div class="fg"><div class="fl">Sync Frequency</div><select class="fs"><option>Real-time</option><option selected>Every 15 min</option><option>Hourly</option><option>Daily</option></select></div></div>
+</div>
+<div id="cmExtFields" style="display:none">
+<div style="background:rgba(255,222,51,.08);border-radius:8px;padding:16px;margin-bottom:12px;border:1px solid rgba(255,222,51,.2)">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><i class="fi-warning" style="color:var(--gc)"></i><span style="font-size:13px;font-weight:600">Manual Configuration Required</span></div>
+<div style="font-size:12px;color:var(--ts);line-height:18px">Enter your external Case Manager connection details below. Contact your system administrator for credentials.</div>
+</div>
+<div class="fr"><div class="fg"><div class="fl">Host / Endpoint <span class="rq">*</span></div><input class="fi" placeholder="cm.client.example.com"></div>
+<div class="fg"><div class="fl">Port <span class="rq">*</span></div><input class="fi" placeholder="5432"></div>
+<div class="fg"><div class="fl">Database Name <span class="rq">*</span></div><input class="fi" placeholder="fraud_db"></div></div>
+<div class="fr"><div class="fg"><div class="fl">Schema</div><input class="fi" placeholder="public"></div>
+<div class="fg"><div class="fl">Table / View <span class="rq">*</span></div><input class="fi" placeholder="watchlist_entries"></div>
+<div class="fg"><div class="fl">Auth Method</div><select class="fs"><option>Service Account</option><option>OAuth 2.0</option><option>API Key</option></select></div></div>
+<div class="fr"><div class="fg"><div class="fl">Username <span class="rq">*</span></div><input class="fi" placeholder="svc_user"></div>
+<div class="fg"><div class="fl">Password <span class="rq">*</span></div><input class="fi" type="password" placeholder="••••••••"></div>
+<div class="fg"><div class="fl">Sync Frequency</div><select class="fs"><option>Real-time</option><option selected>Every 15 min</option><option>Hourly</option><option>Daily</option></select></div></div>
+</div>
+<button class="btn btn-p" style="margin-top:8px"><i class="fi-refresh"></i> Test Connection</button>
+<div style="margin-top:8px;font-size:12px;color:var(--gs);display:flex;align-items:center;gap:4px"><i class="fi-check_circle"></i> Connected — 15,600 records available</div>
+</div>
+
+<div class="cd"><div class="cd-t"><i class="fi-list_alt"></i> Preview (Recent Records)</div>
+<table class="dt"><thead><tr><th>Name</th><th>DOB</th><th>Country</th><th>ID</th><th>Risk</th><th>Added</th></tr></thead>
+<tbody>
+<tr><td><strong>James Morrison</strong></td><td class="mn2">1985-03-22</td><td>US</td><td class="mn2">B98765432</td><td><span class="tg tg-r">High</span></td><td class="mn2">Today</td></tr>
+<tr><td><strong>Maria Garcia</strong></td><td class="mn2">1992-11-08</td><td>MX</td><td class="mn2">CURP78921</td><td><span class="tg tg-r">High</span></td><td class="mn2">Yesterday</td></tr>
+<tr><td><strong>Viktor Petrov</strong></td><td class="mn2">1978-06-15</td><td>RU</td><td class="mn2">RU4412890</td><td><span class="tg tg-y">Medium</span></td><td class="mn2">Mar 27</td></tr>
+<tr><td><strong>Chen Wei</strong></td><td class="mn2">1990-01-30</td><td>CN</td><td class="mn2">CN33098712</td><td><span class="tg tg-r">High</span></td><td class="mn2">Mar 25</td></tr>
+<tr><td><strong>Abdul Rahman</strong></td><td class="mn2">1988-09-14</td><td>AE</td><td class="mn2">AE7845123</td><td><span class="tg tg-y">Medium</span></td><td class="mn2">Mar 22</td></tr>
+</tbody></table>
+</div>
+<div class="br"><div></div><button class="btn btn-p" onclick="go(2)">Next: Field Mapping <i class="fi-arrow_forward"></i></button></div>
+</div>
+
+<!-- STEP 2: Field Mapping -->
+<div class="pn" id="p2">
+<div class="cd"><div class="cd-t"><i class="fi-dataset"></i> BTS Field Mapping</div>
+<div style="font-size:12px;color:var(--ts);margin-bottom:16px">Map incoming application fields (Business Term Set) to Fraud Watchlist columns</div>
+<div style="display:flex;padding:8px 0;border-bottom:2px solid var(--sk);margin-bottom:4px">
+<div style="flex:1;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;letter-spacing:.06em">BTS Term (Incoming)</div>
+<div style="width:40px"></div>
+<div style="flex:1;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;letter-spacing:.06em">Watchlist Field</div>
+<div style="width:80px;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;text-align:center;letter-spacing:.06em">Required</div>
+<div style="width:60px;font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;text-align:center;letter-spacing:.06em">Type</div>
+</div>
+<div class="mr"><div class="mr-f">First Name</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>given_name</option><option>full_name</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb" checked></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Last Name</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>surname</option><option>full_name</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb" checked></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Date of Birth</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>date_of_birth</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-p">Date</span></div></div>
+<div class="mr"><div class="mr-f">Address Line 1</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>address</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Country</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>country</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-g">Enum</span></div></div>
+<div class="mr"><div class="mr-f">ID Card</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>id_number</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Phone</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>phone</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr"><div class="mr-f">Email</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>email</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-b">Text</span></div></div>
+<div class="mr" style="border:none"><div class="mr-f">Nationality</div><div class="mr-a"><i class="fi-arrow_forward"></i></div><select class="fs" style="flex:1"><option>nationality</option><option>country</option><option>—</option></select><div style="width:80px;text-align:center"><input type="checkbox" class="cb"></div><div style="width:60px;text-align:center"><span class="tg tg-g">Enum</span></div></div>
+</div>
+<div class="br"><button class="btn btn-g" onclick="go(1)"><i class="fi-arrow_back"></i> Back</button><button class="btn btn-p" onclick="go(3)">Next: Matching Rules <i class="fi-arrow_forward"></i></button></div>
+</div>
+
+<!-- STEP 3: Matching Rules -->
+<div class="pn" id="p3">
+<div class="cd"><div class="cd-t"><i class="fi-tune"></i> Algorithm &amp; Weights</div>
+<table class="dt"><thead><tr><th>Field</th><th>Algorithm</th><th>Weight</th><th style="width:60px">%</th></tr></thead>
+<tbody>
+<tr><td><strong>Last Name</strong></td><td><select class="fs" style="width:180px"><option>Jaro-Winkler</option><option>Exact</option><option>Levenshtein</option><option>Soundex</option><option>Double Metaphone</option><option>N-Gram</option></select></td><td><div class="sl-t" style="height:6px;background:var(--sfr);border-radius:3px;overflow:hidden"><div class="sl-f" style="height:100%;width:25%;background:#0a6de6;border-radius:3px"></div></div></td><td class="mn2" style="text-align:right;color:var(--tl)">25%</td></tr>
+<tr><td><strong>First Name</strong></td><td><select class="fs" style="width:180px"><option>Soundex</option><option>Exact</option><option>Jaro-Winkler</option><option>Levenshtein</option><option>Double Metaphone</option></select></td><td><div class="sl-t" style="height:6px;background:var(--sfr);border-radius:3px;overflow:hidden"><div class="sl-f" style="height:100%;width:15%;background:#0a6de6;border-radius:3px"></div></div></td><td class="mn2" style="text-align:right;color:var(--tl)">15%</td></tr>
+<tr><td><strong>DOB</strong></td><td><select class="fs" style="width:180px"><option>Exact</option><option>Levenshtein</option></select></td><td><div class="sl-t" style="height:6px;background:var(--sfr);border-radius:3px;overflow:hidden"><div class="sl-f" style="height:100%;width:20%;background:#0a6de6;border-radius:3px"></div></div></td><td class="mn2" style="text-align:right;color:var(--tl)">20%</td></tr>
+<tr><td><strong>Address</strong></td><td><select class="fs" style="width:180px"><option>Levenshtein</option><option>Exact</option><option>N-Gram</option><option>Cosine</option></select></td><td><div class="sl-t" style="height:6px;background:var(--sfr);border-radius:3px;overflow:hidden"><div class="sl-f" style="height:100%;width:10%;background:#0a6de6;border-radius:3px"></div></div></td><td class="mn2" style="text-align:right;color:var(--tl)">10%</td></tr>
+<tr><td><strong>ID Number</strong></td><td><select class="fs" style="width:180px"><option>Exact</option></select></td><td><div class="sl-t" style="height:6px;background:var(--sfr);border-radius:3px;overflow:hidden"><div class="sl-f" style="height:100%;width:20%;background:#0a6de6;border-radius:3px"></div></div></td><td class="mn2" style="text-align:right;color:var(--tl)">20%</td></tr>
+<tr><td><strong>Country</strong></td><td><select class="fs" style="width:180px"><option>Exact</option></select></td><td><div class="sl-t" style="height:6px;background:var(--sfr);border-radius:3px;overflow:hidden"><div class="sl-f" style="height:100%;width:10%;background:#0a6de6;border-radius:3px"></div></div></td><td class="mn2" style="text-align:right;color:var(--tl)">10%</td></tr>
+</tbody></table>
+<div style="text-align:right;font-size:12px;color:var(--gs);font-family:'JetBrains Mono',monospace;margin-top:8px">Total: 100%</div>
+</div>
+
+<div class="cd"><div class="cd-t"><i class="fi-refresh"></i> Transposition Rules</div>
+<div class="tw"><div class="tw-i"><div class="tw-t">DOB: DD/MM Swap</div><div class="tw-d">Treat 05/15/1990 same as 15/05/1990</div></div><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+<div class="tw"><div class="tw-i"><div class="tw-t">DOB: &plusmn;2 Days Tolerance</div><div class="tw-d">Allow fuzzy date matching within 2 days</div></div><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+<div class="tw"><div class="tw-i"><div class="tw-t">DOB: Year Transposition</div><div class="tw-d">Detect digit swaps in year (1990 vs 1909)</div></div><button class="tgl" onclick="this.classList.toggle('on')"></button></div>
+<div class="tw"><div class="tw-i"><div class="tw-t">Name: First/Last Swap</div><div class="tw-d">"John Smith" matches "Smith John"</div></div><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+<div class="tw"><div class="tw-i"><div class="tw-t">Name: Initial Matching</div><div class="tw-d">"J. Smith" matches "John Smith"</div></div><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+<div class="tw" style="border:none"><div class="tw-i"><div class="tw-t">Address: Abbreviation Expansion</div><div class="tw-d">St&rarr;Street, Ave&rarr;Avenue, Blvd&rarr;Boulevard</div></div><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+</div>
+
+<div class="cd"><div class="cd-t"><i class="fi-visibility"></i> Match Cardinality</div>
+<div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+<div style="font-size:13px;font-weight:500">Minimum fields to match:</div>
+<select class="fs" style="width:80px"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+</div>
+<div style="display:flex;gap:16px;font-size:12px">
+<div style="background:rgba(204,171,0,.1);padding:8px 12px;border-radius:6px;color:var(--gc);flex:1"><strong>1 field match</strong> &rarr; Review Queue</div>
+<div style="background:rgba(201,74,81,.1);padding:8px 12px;border-radius:6px;color:var(--gd);flex:1"><strong>2+ field match</strong> &rarr; Alert Queue</div>
+</div>
+</div>
+
+<div class="cd"><div class="cd-t"><i class="fi-flag"></i> Threshold Zones</div>
+<div class="tb"><div class="tb-g"></div><div class="tb-y"></div><div class="tb-r"></div></div>
+<div class="tb-lb"><span>0% — Dismiss</span><span>40% — Review</span><span>80% — Alert</span><span>100%</span></div>
+<div style="display:flex;gap:16px;margin-top:12px;font-size:12px">
+<div style="flex:1"><div style="color:var(--gs);font-weight:600;margin-bottom:2px">Dismiss (&lt;40%)</div><div style="color:var(--td)">Auto-clear, no action needed</div></div>
+<div style="flex:1"><div style="color:var(--gc);font-weight:600;margin-bottom:2px">Review (40-80%)</div><div style="color:var(--td)">Routed to analyst for manual review</div></div>
+<div style="flex:1"><div style="color:var(--gd);font-weight:600;margin-bottom:2px">Alert (&gt;80%)</div><div style="color:var(--td)">Auto-flagged as potential match</div></div>
+</div>
+</div>
+
+<div class="cd"><div class="cd-t"><i class="fi-close"></i> Stop Words</div>
+<div class="tw"><div class="tw-i"><div class="tw-t">Titles</div><div class="tw-d">Mr, Mrs, Ms, Dr, Prof, Sir, Lord</div></div><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+<div class="tw"><div class="tw-i"><div class="tw-t">Legal Suffixes</div><div class="tw-d">Ltd, Inc, LLC, GmbH, Corp, PLC, SA</div></div><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+<div class="tw" style="border:none"><div class="tw-i"><div class="tw-t">Common Words</div><div class="tw-d">The, Of, And, For, In, At, To</div></div><button class="tgl" onclick="this.classList.toggle('on')"></button></div>
+<div style="margin-top:12px"><div class="fl">Custom Stop Words</div><textarea class="ft" style="margin-top:4px" placeholder="Enter comma-separated words..."></textarea></div>
+<div style="margin-top:12px;background:var(--sfr);border-radius:6px;padding:12px;font-size:12px">
+<div style="color:var(--td);margin-bottom:4px">Preview:</div>
+<div><span style="color:var(--gd);text-decoration:line-through">Mr.</span> John Smith <span style="color:var(--gd);text-decoration:line-through">Jr.</span> &rarr; <strong>John Smith</strong></div>
+</div>
+</div>
+<div class="br"><button class="btn btn-g" onclick="go(2)"><i class="fi-arrow_back"></i> Back</button><button class="btn btn-p" onclick="go(4)">Next: Review <i class="fi-arrow_forward"></i></button></div>
+</div>
+<!-- STEP 4: Review & Deploy -->
+<div class="pn" id="p4">
+<div class="sg">
+<div class="sc2"><div class="sc2-h"><i class="fi-tune" style="margin-right:4px"></i> Strategy</div>
+<div class="sc2-r"><span class="sc2-l">Name</span><span class="sc2-v">Fraud Watchlist Screening</span></div>
+<div class="sc2-r"><span class="sc2-l">Type</span><span class="sc2-v">Real-time Screening</span></div>
+<div class="sc2-r"><span class="sc2-l">Owner</span><span class="sc2-v">Ali Khan</span></div>
+<div class="sc2-r"><span class="sc2-l">Status</span><span class="bdg bdg-d">Draft</span></div>
+</div>
+<div class="sc2"><div class="sc2-h"><i class="fi-shield" style="margin-right:4px"></i> Watchlist</div>
+<div class="sc2-r"><span class="sc2-l">Name</span><span class="sc2-v">Fraud Watchlist</span></div>
+<div class="sc2-r"><span class="sc2-l">Records</span><span class="sc2-v" style="font-family:'JetBrains Mono',monospace">15,600</span></div>
+<div class="sc2-r"><span class="sc2-l">Last Updated</span><span class="sc2-v">Today, 09:41</span></div>
+</div>
+<div class="sc2"><div class="sc2-h"><i class="fi-dataset" style="margin-right:4px"></i> Field Mapping</div>
+<div class="sc2-r"><span class="sc2-l">Mapped Fields</span><span class="sc2-v">9 of 9</span></div>
+<div class="sc2-r"><span class="sc2-l">Required</span><span class="sc2-v">First Name, Last Name</span></div>
+<div class="sc2-r"><span class="sc2-l">BTS Source</span><span class="sc2-v">Application BTS</span></div>
+</div>
+<div class="sc2"><div class="sc2-h"><i class="fi-visibility" style="margin-right:4px"></i> Matching Rules</div>
+<div class="sc2-r"><span class="sc2-l">Algorithms</span><span class="sc2-v">Jaro-Winkler, Soundex, Exact, Levenshtein</span></div>
+<div class="sc2-r"><span class="sc2-l">Min Fields</span><span class="sc2-v">2</span></div>
+<div class="sc2-r"><span class="sc2-l">Thresholds</span><span class="sc2-v">Dismiss &lt;40% | Review 40-80% | Alert &gt;80%</span></div>
+<div class="sc2-r"><span class="sc2-l">Stop Words</span><span class="sc2-v">Titles ON, Legal ON, Common OFF</span></div>
+</div>
+</div>
+
+<div class="cd" style="margin-top:16px"><div class="cd-t"><i class="fi-info"></i> Transposition Rules Active</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<span class="tg tg-g">DOB DD/MM Swap</span>
+<span class="tg tg-g">DOB &plusmn;2 Days</span>
+<span class="tg tg-g">Name First/Last Swap</span>
+<span class="tg tg-g">Initial Matching</span>
+<span class="tg tg-g">Address Abbreviations</span>
+<span class="tg tg-n">Year Transposition OFF</span>
+<span class="tg tg-n">Common Stop Words OFF</span>
+</div>
+</div>
+
+<div class="br">
+<button class="btn btn-g" onclick="go(3)"><i class="fi-arrow_back"></i> Back</button>
+<div style="display:flex;gap:8px">
+<button class="btn btn-g"><i class="fi-download"></i> Export JSON</button>
+<button class="btn btn-g"><i class="fi-edit"></i> Draft</button>
+<button class="btn btn-s"><i class="fi-rocket_launch"></i> Publish</button>
+</div>
+</div>
+</div>
+
+</div><!-- end .mn -->
+
+<script>
+let cur=1;
+function go(n){
+  const steps=document.querySelectorAll('.st');
+  const panels=document.querySelectorAll('.pn');
+  // Mark completed
+  steps.forEach((s,i)=>{
+    s.classList.remove('on','ok');
+    if(i+1<n) s.classList.add('ok');
+    if(i+1===n) s.classList.add('on');
+  });
+  panels.forEach((p,i)=>{
+    p.classList.remove('on');
+    if(i+1===n) p.classList.add('on');
+  });
+  // Update done icons
+  steps.forEach((s,i)=>{
+    if(s.classList.contains('ok')){
+      s.querySelector('.st-n').innerHTML='<i class="fi-check"></i>';
+    } else {
+      s.querySelector('.st-n').textContent=i+1;
+    }
+  });
+  cur=n;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+// Checkbox highlight
+document.querySelectorAll('.cb').forEach(cb=>{
+  cb.addEventListener('change',function(){
+    const lbl=this.closest('label');
+    if(this.checked){lbl.style.background='var(--sfh)';lbl.style.borderColor='var(--skf)';}
+    else{lbl.style.background='transparent';lbl.style.borderColor='var(--sk)';}
+  });
+});
+function toggleTheme(){
+  const h=document.documentElement;
+  const d=h.getAttribute('data-theme')==='dark';
+  h.setAttribute('data-theme',d?'light':'dark');
+  document.getElementById('thIcon').className=d?'fi-light_mode fico-icon':'fi-dark_mode fico-icon';
+  document.getElementById('thLabel').textContent=d?'Dark Mode':'Light Mode';
+}
+function toggleSidebar(){
+  const sb=document.querySelector('.sb');
+  const mn=document.querySelector('.mn');
+  sb.classList.toggle('collapsed');
+  const c=sb.classList.contains('collapsed');
+  sb.style.width=c?'52px':'220px';
+  mn.style.marginLeft=c?'52px':'220px';
+  document.getElementById('colBtn').innerHTML=c?'<i class="fi-arrow_menu_open"></i>':'<i class="fi-arrow_menu_close"></i> Collapse';
+}
+function setCM(type){
+  document.getElementById('cmFico').className=type==='fico'?'btn btn-p ptb on':'btn btn-g ptb';
+  document.getElementById('cmExt').className=type==='ext'?'btn btn-p ptb on':'btn btn-g ptb';
+  document.getElementById('cmFicoFields').style.display=type==='fico'?'block':'none';
+  document.getElementById('cmExtFields').style.display=type==='ext'?'block':'none';
+}
+</script>
+</body>
+</html>

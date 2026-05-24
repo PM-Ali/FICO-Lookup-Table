@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920">
+<title>Option D: Card Constellation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#101b22;--surface:#16252f;--card:#1f323f;--border:#304552;
+  --text-primary:#fbfbfb;--text-secondary:#8a99a3;--text-tertiary:#5e707a;
+  --acquire:#0a6de6;--acquire-light:#79a7ff;
+  --manage:#00d49e;
+  --protect:#ff704a;
+  --cap-lookup:#9288fd;--cap-enrichment:#58e6e9;--cap-reflist:#ffd600;
+  --cap-datamgmt:#79a7ff;--cap-compmem:#00d49e;--cap-creds:#ff704a;
+  --radius:8px;--radius-sm:6px;--radius-xs:4px;
+  --transition:0.25s cubic-bezier(.4,0,.2,1);
+}
+html{font-size:14px}
+body{
+  font-family:'Inter',sans-serif;background:var(--bg);color:var(--text-primary);
+  min-height:100vh;overflow-x:hidden;
+}
+
+/* ── Page Header ── */
+.page-header{
+  padding:24px 40px 0;max-width:1880px;margin:0 auto;
+}
+.page-title{
+  font-size:1.75rem;font-weight:700;letter-spacing:-0.02em;margin-bottom:4px;
+}
+.page-subtitle{
+  font-size:0.875rem;color:var(--text-secondary);margin-bottom:16px;
+}
+
+/* ── Legend ── */
+.legend{
+  display:flex;align-items:center;gap:24px;padding:10px 20px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  margin-bottom:20px;flex-wrap:wrap;
+}
+.legend-title{font-size:0.75rem;font-weight:600;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.06em;margin-right:8px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--text-secondary)}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.legend-sep{width:1px;height:18px;background:var(--border)}
+
+/* ── Layout ── */
+.constellation-wrapper{
+  position:relative;max-width:1880px;margin:0 auto;padding:0 40px 40px;
+}
+.columns{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px;
+  position:relative;z-index:2;
+}
+
+/* ── SVG Lines Layer ── */
+.svg-lines{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  z-index:1;pointer-events:none;
+}
+.conn-line{
+  stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 4;
+  opacity:0.35;transition:all var(--transition);
+}
+.conn-line.glow{
+  opacity:1;stroke-width:2.5;filter:drop-shadow(0 0 6px currentColor);
+  stroke-dasharray:none;
+}
+
+/* ── Column ── */
+.column{display:flex;flex-direction:column;gap:12px}
+
+/* ── Pillar Header ── */
+.pillar-header{
+  position:sticky;top:0;z-index:10;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px 20px;display:flex;align-items:center;gap:14px;
+  backdrop-filter:blur(12px);
+}
+.pillar-accent{width:4px;height:36px;border-radius:2px;flex-shrink:0}
+.pillar-name{font-size:1.1rem;font-weight:700;letter-spacing:0.04em}
+.pillar-count{
+  margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:0.85rem;
+  color:var(--text-secondary);
+}
+
+/* ── Capability Card ── */
+.cap-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;transition:all var(--transition);cursor:pointer;
+}
+.cap-card:hover{border-color:color-mix(in srgb,var(--cap-color) 50%,transparent)}
+.cap-card.highlight{
+  border-color:var(--cap-color);
+  box-shadow:0 0 16px color-mix(in srgb,var(--cap-color) 25%,transparent);
+}
+.cap-card-header{
+  padding:14px 16px;display:flex;align-items:center;gap:12px;
+  user-select:none;
+}
+.cap-pill{
+  font-size:0.7rem;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;
+  padding:3px 10px;border-radius:12px;white-space:nowrap;
+  background:color-mix(in srgb,var(--cap-color) 18%,transparent);
+  color:var(--cap-color);border:1px solid color-mix(in srgb,var(--cap-color) 30%,transparent);
+}
+.cap-count{
+  font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:var(--text-secondary);
+  margin-left:auto;white-space:nowrap;
+}
+.cap-bar-wrap{
+  width:60px;height:4px;background:color-mix(in srgb,var(--cap-color) 12%,transparent);
+  border-radius:2px;overflow:hidden;
+}
+.cap-bar{height:100%;border-radius:2px;background:var(--cap-color);transition:width 0.4s ease}
+.cap-expand-icon{
+  font-size:0.7rem;color:var(--text-tertiary);transition:transform var(--transition);
+  margin-left:4px;
+}
+.cap-card.open .cap-expand-icon{transform:rotate(180deg)}
+
+/* ── Scenario Panel ── */
+.cap-scenarios{
+  max-height:0;overflow:hidden;transition:max-height 0.4s cubic-bezier(.4,0,.2,1);
+}
+.cap-card.open .cap-scenarios{max-height:600px}
+.cap-scenarios-inner{
+  padding:0 16px 14px;display:flex;flex-wrap:wrap;gap:6px;
+}
+.scenario-chip{
+  font-size:0.7rem;padding:4px 10px;border-radius:var(--radius-xs);
+  background:color-mix(in srgb,var(--cap-color) 10%,transparent);
+  color:var(--text-secondary);border:1px solid color-mix(in srgb,var(--cap-color) 15%,transparent);
+  font-family:'JetBrains Mono',monospace;white-space:nowrap;
+  transition:all var(--transition);
+}
+.scenario-chip:hover{
+  background:color-mix(in srgb,var(--cap-color) 22%,transparent);
+  color:var(--text-primary);
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ── Section Divider ── */
+.section-divider{
+  display:flex;align-items:center;gap:16px;
+  max-width:1880px;margin:48px auto 24px;padding:0 40px;
+}
+.section-divider-text{
+  font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;
+  color:var(--text-tertiary);white-space:nowrap;
+}
+.section-divider-line{
+  flex:1;height:1px;background:var(--border);
+}
+
+/* ── Tabs Container ── */
+.deep-dive{
+  max-width:1880px;margin:0 auto;padding:0 40px 60px;
+}
+.tab-bar{
+  display:flex;gap:0;background:var(--surface);border-radius:var(--radius) var(--radius) 0 0;
+  border-bottom:1px solid var(--border);overflow:hidden;
+}
+.tab-btn{
+  padding:14px 28px;font-family:'Inter',sans-serif;font-size:0.85rem;font-weight:500;
+  color:var(--text-tertiary);background:transparent;border:none;cursor:pointer;
+  border-bottom:2px solid transparent;transition:all var(--transition);
+  white-space:nowrap;
+}
+.tab-btn:hover{color:var(--text-secondary)}
+.tab-btn.active{
+  color:var(--text-primary);border-bottom-color:#0a6de6;
+}
+.tab-content{
+  display:none;background:var(--card);border:1px solid var(--border);border-top:none;
+  border-radius:0 0 16px 16px;padding:28px 32px;
+}
+.tab-content.active{display:block}
+
+/* ── Tab 1: Capability Definitions Table ── */
+.def-table{width:100%;border-collapse:collapse}
+.def-table thead th{
+  background:var(--surface);color:var(--text-tertiary);font-size:0.7rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:0.08em;padding:10px 16px;text-align:left;
+}
+.def-table tbody tr{border-bottom:1px solid var(--border);transition:background var(--transition)}
+.def-table tbody tr:last-child{border-bottom:none}
+.def-table tbody tr:hover{background:rgba(255,255,255,0.02)}
+.def-table td{padding:14px 16px;vertical-align:top}
+.def-table .cap-name{
+  font-weight:600;color:var(--text-primary);width:200px;white-space:nowrap;
+}
+.def-table .cap-def{color:var(--text-secondary);line-height:1.6}
+.def-table .nested-row .cap-name{
+  padding-left:32px;font-weight:500;color:var(--acquire-light);
+  border-left:2px solid var(--acquire-light);
+}
+
+/* ── Tab 2: Comparison Table ── */
+.cmp-table{width:100%;border-collapse:collapse}
+.cmp-table thead th{
+  background:var(--surface);color:var(--text-tertiary);font-size:0.7rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:0.08em;padding:10px 16px;text-align:left;
+}
+.cmp-table thead th.col-lookup{
+  color:#9288fd;border-bottom:2px solid rgba(146,136,253,0.4);
+}
+.cmp-table thead th.col-decision{
+  color:#ffd600;border-bottom:2px solid rgba(255,214,0,0.4);
+}
+.cmp-table tbody tr{border-bottom:1px solid var(--border);transition:background var(--transition)}
+.cmp-table tbody tr:last-child{border-bottom:none}
+.cmp-table tbody tr:hover{background:rgba(255,255,255,0.02)}
+.cmp-table td{padding:14px 16px;vertical-align:top;color:var(--text-secondary);line-height:1.6}
+.cmp-table .dim-name{font-weight:600;color:var(--text-primary);width:140px}
+.cmp-table td strong{color:var(--text-primary);font-weight:600}
+
+/* ── Tab 3: Where the Line Blurs ── */
+.blur-section{position:relative}
+.blur-gradient-bar{
+  height:3px;border-radius:2px;
+  background:linear-gradient(90deg,#9288fd,#ffd600);margin-bottom:28px;
+}
+.blur-cards{
+  display:grid;grid-template-columns:1fr auto 1fr;gap:24px;align-items:stretch;
+}
+.blur-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:24px;position:relative;overflow:hidden;
+}
+.blur-card.purple{border-top:3px solid #9288fd}
+.blur-card.yellow{border-top:3px solid #ffd600}
+.blur-card-title{
+  font-size:0.95rem;font-weight:700;color:var(--text-primary);margin-bottom:16px;
+}
+.blur-card .classic{
+  font-style:italic;color:var(--text-tertiary);margin-bottom:12px;line-height:1.6;
+  font-size:0.875rem;
+}
+.blur-card .now{
+  color:var(--text-secondary);line-height:1.6;font-size:0.875rem;
+}
+.blur-card .now strong{color:var(--text-primary);font-weight:600}
+.blur-card .now em{font-style:italic;color:var(--text-tertiary)}
+.blur-vs{
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;font-weight:700;color:var(--text-tertiary);
+  padding:0 8px;
+}
+.blur-footer{
+  margin-top:28px;padding-top:20px;border-top:1px solid var(--border);
+  color:var(--text-secondary);font-size:0.875rem;line-height:1.7;
+}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="page-title">Option D: Card Constellation</div>
+  <div class="page-subtitle">Interactive capability mapping across product pillars &mdash; click cards to expand, hover to trace connections</div>
+  <div class="legend">
+    <span class="legend-title">Capabilities</span>
+    <div class="legend-item"><span class="legend-dot" style="background:#9288fd"></span>Lookup</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#58e6e9"></span>Enrichment</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#ffd600"></span>Ref List</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#79a7ff"></span>Data Mgmt</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#00d49e"></span>Comp Memory</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#ff704a"></span>Credentials</div>
+    <span class="legend-sep"></span>
+    <span class="legend-title">Pillars</span>
+    <div class="legend-item"><span class="legend-dot" style="background:#0a6de6"></span>Acquire</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#00d49e"></span>Manage</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#ff704a"></span>Protect</div>
+    <span class="legend-sep"></span>
+    <div class="legend-item" style="color:var(--text-tertiary)">
+      <svg width="30" height="10"><line x1="0" y1="5" x2="30" y2="5" stroke="#5e707a" stroke-width="1.5" stroke-dasharray="4 3"/></svg>
+      Cross-pillar connection
+    </div>
+  </div>
+</div>
+
+<div class="constellation-wrapper">
+  <svg class="svg-lines" id="svgLines"></svg>
+  <div class="columns" id="columns"></div>
+</div>
+
+<script>
+// ── Data ──
+const DATA = {
+  acquire: {
+    name: 'ACQUIRE', color: '#0a6de6', lightColor: '#79a7ff',
+    capabilities: {
+      lookup: { scenarios: ['Credit Score → Risk Grade','Product Eligibility','DTI Thresholds','LTV Limits','Pricing Matrix','Geographic Limits','Doc Requirements','CDD/EDD Routing','Offer Codes','Channel Preference','CLV Tiers'] },
+      enrichment: { scenarios: ['Bureau Pull','Income Verification','AVM','Bank Statements','App Fraud Score','ID Verification','Address Verification','Life Events','Behavioral Triggers'] },
+      reflist: { scenarios: ['Employer Whitelist','Prohibited Industry','Appraiser Panel','Pre-Approved List','Marketing Suppression','Do-Not-Bank','Fraud Ring List'] },
+    }
+  },
+  manage: {
+    name: 'MANAGE', color: '#00d49e', lightColor: '#00d49e',
+    capabilities: {
+      lookup: { scenarios: ['BIC Directory','Payment Rules','FX Rates','Holiday Calendar','Delinquency Strategy','Contact Priority','Hardship Eligibility','Write-Off Thresholds'] },
+      enrichment: { scenarios: ['Beneficiary Validation','Payment Fraud Score','Updated Bureau','Skip Tracing','Propensity-to-Pay'] },
+      reflist: { scenarios: ['Trusted Payee','Payment Limits','Bankruptcy List','Deceased List','TCPA List','SCRA List'] },
+      datamgmt: { scenarios: ['Bureau Cache','KYC Cache','Open Banking Cache','Screening Cache','Bureau File Date','Score Version','Score Provider','Provider SLA'] },
+      compmem: { scenarios: ['Health Registry','Fallback Table','Champion-Challenger','Version Routing','Circuit Breaker','Segment Routing','Feature Toggles'] },
+      credentials: { scenarios: ['API Vault','Connection Registry','Rate Limits','Rotation Schedule','Env Credentials'] },
+    }
+  },
+  protect: {
+    name: 'PROTECT', color: '#ff704a', lightColor: '#ff704a',
+    capabilities: {
+      lookup: { scenarios: ['MCC Risk','Country Risk','BIN Table','Velocity','Device Rep','AML Country','Customer Risk','Industry Risk','Txn Type Risk','Structuring','Regulatory Thresholds','Tax Withholding','Usury Table','Capital Risk-Weight'] },
+      enrichment: { scenarios: ['Geolocation','Device Intel','Email/Phone Rep','Consortium Fraud','Beneficial Ownership','Adverse Media','PEP Network','Census/FIPS','FATCA/CRS'] },
+      reflist: { scenarios: ['OFAC SDN','EU/UN Sanctions','PEP List','Fraud Hotlist','Compromised Cards','Mule Watchlist','IP Blocklist','Embargo Countries','Suspicious Entity','OFAC Batch','314(a) List','Reg O Insiders','FATCA Accounts'] },
+    }
+  }
+};
+
+const CAP_META = {
+  lookup:     { label: 'Lookup',      color: '#9288fd' },
+  enrichment: { label: 'Enrichment',  color: '#58e6e9' },
+  reflist:    { label: 'Ref List',    color: '#ffd600' },
+  datamgmt:   { label: 'Data Mgmt',   color: '#79a7ff' },
+  compmem:    { label: 'Comp Memory', color: '#00d49e' },
+  credentials:{ label: 'Credentials', color: '#ff704a' },
+};
+
+// Max scenario count across all cards (for progress bar scaling)
+let maxScenarios = 0;
+Object.values(DATA).forEach(p => Object.values(p.capabilities).forEach(c => {
+  if (c.scenarios.length > maxScenarios) maxScenarios = c.scenarios.length;
+}));
+
+const columnsEl = document.getElementById('columns');
+const pillars = ['acquire','manage','protect'];
+
+// Build columns
+pillars.forEach(pillarKey => {
+  const pillar = DATA[pillarKey];
+  const col = document.createElement('div');
+  col.className = 'column';
+
+  // Total scenarios
+  const total = Object.values(pillar.capabilities).reduce((s,c) => s + c.scenarios.length, 0);
+
+  // Header
+  col.innerHTML = `
+    <div class="pillar-header">
+      <div class="pillar-accent" style="background:${pillar.color}"></div>
+      <div>
+        <div class="pillar-name" style="color:${pillar.lightColor || pillar.color}">${pillar.name}</div>
+      </div>
+      <div class="pillar-count">${total} scenarios</div>
+    </div>
+  `;
+
+  // Cards
+  const capOrder = ['lookup','enrichment','reflist','datamgmt','compmem','credentials'];
+  capOrder.forEach(capKey => {
+    if (!pillar.capabilities[capKey]) return;
+    const cap = pillar.capabilities[capKey];
+    const meta = CAP_META[capKey];
+    const pct = Math.round((cap.scenarios.length / maxScenarios) * 100);
+
+    const card = document.createElement('div');
+    card.className = 'cap-card';
+    card.dataset.cap = capKey;
+    card.dataset.pillar = pillarKey;
+    card.style.setProperty('--cap-color', meta.color);
+
+    card.innerHTML = `
+      <div class="cap-card-header">
+        <span class="cap-pill">${meta.label}</span>
+        <div class="cap-bar-wrap"><div class="cap-bar" style="width:${pct}%"></div></div>
+        <span class="cap-count">${cap.scenarios.length}</span>
+        <span class="cap-expand-icon">&#9662;</span>
+      </div>
+      <div class="cap-scenarios">
+        <div class="cap-scenarios-inner">
+          ${cap.scenarios.map(s => `<span class="scenario-chip">${s}</span>`).join('')}
+        </div>
+      </div>
+    `;
+
+    // Click to expand
+    card.querySelector('.cap-card-header').addEventListener('click', () => {
+      card.classList.toggle('open');
+      // Redraw lines after animation
+      setTimeout(drawLines, 420);
+    });
+
+    // Hover highlight
+    card.addEventListener('mouseenter', () => highlightCap(capKey, true));
+    card.addEventListener('mouseleave', () => highlightCap(capKey, false));
+
+    col.appendChild(card);
+  });
+
+  columnsEl.appendChild(col);
+});
+
+// ── Highlight ──
+function highlightCap(capKey, on) {
+  document.querySelectorAll(`.cap-card[data-cap="${capKey}"]`).forEach(c => {
+    c.classList.toggle('highlight', on);
+  });
+  document.querySelectorAll(`.conn-line[data-cap="${capKey}"]`).forEach(l => {
+    l.classList.toggle('glow', on);
+  });
+}
+
+// ── SVG Connection Lines ──
+const svgEl = document.getElementById('svgLines');
+
+function drawLines() {
+  svgEl.innerHTML = '';
+  const wrapRect = document.querySelector('.constellation-wrapper').getBoundingClientRect();
+
+  const capOrder = ['lookup','enrichment','reflist','datamgmt','compmem','credentials'];
+  capOrder.forEach(capKey => {
+    // Find all cards of this capability
+    const cards = [...document.querySelectorAll(`.cap-card[data-cap="${capKey}"]`)];
+    if (cards.length < 2) return;
+
+    const meta = CAP_META[capKey];
+
+    for (let i = 0; i < cards.length - 1; i++) {
+      const a = cards[i];
+      const b = cards[i + 1];
+      const aRect = a.getBoundingClientRect();
+      const bRect = b.getBoundingClientRect();
+
+      // Connect from right edge of left card to left edge of right card, vertically centered on header
+      const headerH = 48; // approx header height
+      const x1 = aRect.right - wrapRect.left;
+      const y1 = aRect.top - wrapRect.top + headerH / 2;
+      const x2 = bRect.left - wrapRect.left;
+      const y2 = bRect.top - wrapRect.top + headerH / 2;
+
+      const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1', x1);
+      line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2);
+      line.setAttribute('y2', y2);
+      line.setAttribute('data-cap', capKey);
+      line.classList.add('conn-line');
+      line.style.stroke = meta.color;
+      svgEl.appendChild(line);
+    }
+  });
+
+  // Resize SVG to match wrapper
+  const wrap = document.querySelector('.constellation-wrapper');
+  svgEl.setAttribute('width', wrap.scrollWidth);
+  svgEl.setAttribute('height', wrap.scrollHeight);
+  svgEl.style.width = wrap.scrollWidth + 'px';
+  svgEl.style.height = wrap.scrollHeight + 'px';
+}
+
+// Initial draw + resize handler
+window.addEventListener('load', () => setTimeout(drawLines, 100));
+window.addEventListener('resize', drawLines);
+</script>
+
+<!-- ── Reference Data Deep Dive ── -->
+<div class="section-divider">
+  <span class="section-divider-text">Reference Data Deep Dive</span>
+  <div class="section-divider-line"></div>
+</div>
+
+<div class="deep-dive">
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="tab-defs">Capability Definitions</button>
+    <button class="tab-btn" data-tab="tab-compare">Decision Table vs Lookup Table</button>
+    <button class="tab-btn" data-tab="tab-blur">Where the Line Blurs</button>
+  </div>
+
+  <!-- Tab 1: Capability Definitions -->
+  <div class="tab-content active" id="tab-defs">
+    <table class="def-table">
+      <thead><tr><th>Capability</th><th>Definition</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="cap-name">Lookup</td>
+          <td class="cap-def">Pre-loaded key-value table that maps an input to an output at decision time. Now supports expressions &mdash; embedded logic that evaluates, transforms, and calculates. No external call; internally maintained.</td>
+        </tr>
+        <tr>
+          <td class="cap-name">Enrichment</td>
+          <td class="cap-def">Real-time call to an external or internal source that appends new attributes to a record mid-decision. The payload goes in thin and comes out enriched with data the engine did not originally have.</td>
+        </tr>
+        <tr>
+          <td class="cap-name">Reference List</td>
+          <td class="cap-def">Curated list of entities &mdash; people, accounts, devices, countries &mdash; used for match/no-match screening. A hit triggers an immediate action: block, escalate, suppress, or route.</td>
+        </tr>
+        <tr>
+          <td class="cap-name">Data Management</td>
+          <td class="cap-def">Versioned cache of external provider responses combined with metadata about the data itself. Broken into three sub-categories:</td>
+        </tr>
+        <tr class="nested-row">
+          <td class="cap-name">&mdash; Data Config</td>
+          <td class="cap-def">Configuration of external data sources and their cached responses. Governs what data enters the decisioning engine &mdash; source identity, storage format, versioning, and freshness rules.</td>
+        </tr>
+        <tr class="nested-row">
+          <td class="cap-name">&mdash; Feature Config</td>
+          <td class="cap-def">Configuration of derived variables and calculated attributes. Governs what you compute from raw data before it reaches a decision component &mdash; transformations, aggregations, expression-based lookups.</td>
+        </tr>
+        <tr class="nested-row">
+          <td class="cap-name">&mdash; Pipeline Config</td>
+          <td class="cap-def">Configuration of the decision execution pipeline. Governs how decisions execute &mdash; component routing, health monitoring, failover paths, and third-party connector credentials.</td>
+        </tr>
+        <tr>
+          <td class="cap-name">Composition Memory</td>
+          <td class="cap-def">The system's memory of component health, fallback paths, and routing state. If a Ruleset is unavailable, route to a Decision Tree. Enables circuit breakers, champion-challenger testing, version control, and segment-based routing without redeployment.</td>
+        </tr>
+        <tr>
+          <td class="cap-name">Credential Management</td>
+          <td class="cap-def">Secure storage and lifecycle of authentication credentials for third-party connectors &mdash; API keys, OAuth tokens, certificates. Tracks rotation, rate limits, quotas, and environment isolation.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Tab 2: Decision Table vs Lookup Table -->
+  <div class="tab-content" id="tab-compare">
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th class="col-lookup">Lookup Table</th>
+          <th class="col-decision">Decision Table</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="dim-name">Analogy</td>
+          <td>A <strong>dictionary</strong> &mdash; look up a word, get the definition</td>
+          <td>A <strong>judge</strong> &mdash; hear the evidence, render a verdict</td>
+        </tr>
+        <tr>
+          <td class="dim-name">Thinking</td>
+          <td>&ldquo;What is the risk tier for this MCC code?&rdquo;</td>
+          <td>&ldquo;Given all these risk factors, should we block this transaction?&rdquo;</td>
+        </tr>
+        <tr>
+          <td class="dim-name">Contains</td>
+          <td><strong>Data</strong></td>
+          <td><strong>Logic</strong></td>
+        </tr>
+        <tr>
+          <td class="dim-name">Alone, it can</td>
+          <td>Return a value</td>
+          <td>Make a decision</td>
+        </tr>
+        <tr>
+          <td class="dim-name">It cannot</td>
+          <td>Make a decision by itself</td>
+          <td>Decide without data &mdash; it needs values to evaluate, often from lookups</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Tab 3: Where the Line Blurs -->
+  <div class="tab-content" id="tab-blur">
+    <div class="blur-section">
+      <div class="blur-gradient-bar"></div>
+      <div class="blur-cards">
+        <div class="blur-card purple">
+          <div class="blur-card-title">Lookup Table</div>
+          <div class="classic">Classic: &ldquo;Traditionally a passive dictionary &mdash; key in, value out, no logic.&rdquo;</div>
+          <div class="now">Now: &ldquo;Now supports <strong>Expressions</strong> &mdash; embedded logic that evaluates conditions, transforms values, and applies calculations at lookup time. <em>The lookup can think.</em>&rdquo;</div>
+        </div>
+        <div class="blur-vs">vs</div>
+        <div class="blur-card yellow">
+          <div class="blur-card-title">Decision Table</div>
+          <div class="classic">Classic: &ldquo;Traditionally pure logic &mdash; IF-THEN rules that evaluate conditions and fire actions.&rdquo;</div>
+          <div class="now">Now: &ldquo;Now supports <strong>depth of data</strong> &mdash; can hold vast volumes of structured reference data inline. <em>The decision table doubles as a data store.</em>&rdquo;</div>
+        </div>
+      </div>
+      <div class="blur-footer">As Lookup Tables gain expressions and Decision Tables gain data depth, the boundary between reference data and decision logic is converging &mdash; a spectrum, not a line.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Tab Switching ──
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

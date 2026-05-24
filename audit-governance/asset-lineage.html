@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Asset Lineage — HotlistBlockedCountries</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0f1923; color: #e2e8f0; font-family: Inter, sans-serif; padding: 24px; }
+
+  .header { margin-bottom: 20px; }
+  .header h1 { font-size: 17px; font-weight: 600; color: #fff; }
+  .header .sub { font-size: 12px; color: #64748b; margin-top: 4px; }
+
+  .pills { display: flex; gap: 10px; margin: 14px 0; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 500;
+  }
+  .pill-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .full { grid-column: 1 / -1; }
+  .card { background: #151f2e; border: 1px solid #1e2d40; border-radius: 10px; padding: 18px; }
+  .card-title { font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 12px; }
+
+  .stat-row { display: flex; gap: 24px; margin-bottom: 16px; }
+  .stat { background: #151f2e; border: 1px solid #1e2d40; border-radius: 8px; padding: 12px 18px; }
+  .stat-val { font-size: 22px; font-weight: 700; color: #2EC4BB; }
+  .stat-label { font-size: 11px; color: #64748b; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Asset Lineage — <span style="color:#2EC4BB">HotlistBlockedCountries</span></h1>
+  <div class="sub">29 audit events · Apr 28–29 2026 · 2 actors · hotlist entry type</div>
+</div>
+
+<div class="stat-row">
+  <div class="stat"><div class="stat-val">29</div><div class="stat-label">Total Events</div></div>
+  <div class="stat"><div class="stat-val">2</div><div class="stat-label">Distinct Actors</div></div>
+  <div class="stat"><div class="stat-val">8</div><div class="stat-label">Create→Update→Delete Cycles</div></div>
+  <div class="stat"><div class="stat-val" style="color:#F4956A">0</div><div class="stat-label">Failed Operations</div></div>
+</div>
+
+<div class="pills">
+  <div class="pill" style="background:#0d2a2a"><div class="pill-dot" style="background:#2EC4BB"></div>hotlist-resiliency-test</div>
+  <div class="pill" style="background:#2a1a0d"><div class="pill-dot" style="background:#F4956A"></div>feature-authoring-svc-account</div>
+</div>
+
+<div class="grid">
+
+  <!-- SWIM LANE TIMELINE -->
+  <div class="card full">
+    <div class="card-title">Event Timeline — Who touched it and when</div>
+    <div id="timeline" style="height:260px"></div>
+  </div>
+
+  <!-- OPERATION SEQUENCE -->
+  <div class="card">
+    <div class="card-title">Operation Breakdown per Actor</div>
+    <div id="ops-bar" style="height:220px"></div>
+  </div>
+
+  <!-- CYCLE PATTERN -->
+  <div class="card">
+    <div class="card-title">Lifecycle Cycle Pattern (Sankey)</div>
+    <div id="cycle" style="height:220px"></div>
+  </div>
+
+</div>
+
+<script>
+const TEAL  = '#2EC4BB';
+const PEACH = '#F4956A';
+const BLUE  = '#3b82f6';
+const GREEN = '#34d399';
+const RED   = '#f87171';
+
+// ── Raw events ────────────────────────────────────────────────────────
+// Format: [timestamp_ms, actor_index, operation]
+// actor 0 = hotlist-resiliency-test, actor 1 = feature-authoring-svc-account
+const ACTORS = ['hotlist-resiliency-test', 'feat-authoring-svc'];
+const OPS    = ['Read', 'Create', 'Update', 'Delete'];
+const OP_COLOR = { Read: BLUE, Create: GREEN, Update: TEAL, Delete: RED };
+
+const events = [
+  // Apr 28
+  ['2026-04-28 04:28', 0, 'Read'],
+  ['2026-04-28 04:28', 0, 'Read'],
+  ['2026-04-28 04:28', 0, 'Create'],
+  ['2026-04-28 04:28', 0, 'Update'],
+  ['2026-04-28 04:28', 0, 'Delete'],
+  ['2026-04-28 07:39', 1, 'Read'],
+  ['2026-04-28 07:39', 1, 'Create'],
+  ['2026-04-28 07:39', 1, 'Update'],
+  ['2026-04-28 07:39', 1, 'Delete'],
+  ['2026-04-28 08:38', 1, 'Create'],
+  ['2026-04-28 08:38', 1, 'Update'],
+  ['2026-04-28 08:38', 1, 'Delete'],
+  ['2026-04-28 08:45', 0, 'Create'],
+  ['2026-04-28 08:45', 0, 'Update'],
+  ['2026-04-28 08:45', 0, 'Delete'],
+  // Apr 29
+  ['2026-04-29 08:00', 0, 'Read'],
+  ['2026-04-29 08:00', 0, 'Read'],
+  ['2026-04-29 08:00', 0, 'Create'],
+  ['2026-04-29 08:00', 0, 'Update'],
+  ['2026-04-29 08:00', 0, 'Delete'],
+  ['2026-04-29 10:00', 0, 'Create'],
+  ['2026-04-29 10:00', 0, 'Update'],
+  ['2026-04-29 10:00', 0, 'Delete'],
+  ['2026-04-29 12:01', 0, 'Create'],
+  ['2026-04-29 12:01', 0, 'Update'],
+  ['2026-04-29 12:01', 0, 'Delete'],
+  ['2026-04-29 14:00', 0, 'Create'],
+  ['2026-04-29 14:00', 0, 'Update'],
+  ['2026-04-29 14:00', 0, 'Delete'],
+];
+
+// ── SWIM LANE TIMELINE ────────────────────────────────────────────────
+const seriesByOp = {};
+OPS.forEach(op => seriesByOp[op] = []);
+
+events.forEach(([t, actor, op]) => {
+  const dt = new Date(t.replace(' ', 'T') + ':00Z');
+  seriesByOp[op].push([dt.toISOString(), actor, op]);
+});
+
+const timelineSeries = OPS.map(op => ({
+  name: op,
+  type: 'scatter',
+  symbolSize: 12,
+  data: seriesByOp[op].map(([t, a]) => [t, a]),
+  itemStyle: { color: OP_COLOR[op], opacity: 0.9 },
+  emphasis: { itemStyle: { shadowBlur: 8 } }
+}));
+
+echarts.init(document.getElementById('timeline')).setOption({
+  tooltip: {
+    trigger: 'item',
+    formatter: p => `<b>${p.seriesName}</b><br>${p.data[0].replace('T',' ').slice(0,16)} UTC<br>Actor: ${ACTORS[p.data[1]]}`
+  },
+  legend: {
+    data: OPS, bottom: 0,
+    textStyle: { color: '#94a3b8', fontSize: 11 },
+    itemWidth: 10, itemHeight: 10
+  },
+  grid: { top: 10, bottom: 40, left: 160, right: 20 },
+  xAxis: {
+    type: 'time',
+    axisLabel: { color: '#64748b', fontSize: 10 },
+    axisLine: { lineStyle: { color: '#1e2d40' } },
+    splitLine: { lineStyle: { color: '#1a2a3a', type: 'dashed' } }
+  },
+  yAxis: {
+    type: 'category',
+    data: ACTORS,
+    axisLabel: { color: '#94a3b8', fontSize: 10 },
+    axisLine: { lineStyle: { color: '#1e2d40' } },
+    splitLine: { lineStyle: { color: '#1a2a3a' } }
+  },
+  series: timelineSeries
+});
+
+// ── OPS BAR ───────────────────────────────────────────────────────────
+// Count per actor per op
+const counts = { 0: {Read:0,Create:0,Update:0,Delete:0}, 1: {Read:0,Create:0,Update:0,Delete:0} };
+events.forEach(([,a,op]) => counts[a][op]++);
+
+echarts.init(document.getElementById('ops-bar')).setOption({
+  tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+  legend: {
+    data: ACTORS.map((a,i) => a),
+    bottom: 0, textStyle: { color: '#94a3b8', fontSize: 10 }
+  },
+  grid: { top: 10, bottom: 50, left: 55, right: 20 },
+  xAxis: {
+    type: 'category', data: OPS,
+    axisLabel: { color: '#94a3b8', fontSize: 11 },
+    axisLine: { lineStyle: { color: '#1e2d40' } }
+  },
+  yAxis: {
+    type: 'value',
+    axisLabel: { color: '#64748b', fontSize: 10 },
+    splitLine: { lineStyle: { color: '#1a2a3a' } }
+  },
+  series: [
+    {
+      name: ACTORS[0], type: 'bar', stack: 'total', barMaxWidth: 40,
+      data: OPS.map(op => counts[0][op]),
+      itemStyle: { color: TEAL, borderRadius: [0,0,0,0] }
+    },
+    {
+      name: ACTORS[1], type: 'bar', stack: 'total', barMaxWidth: 40,
+      data: OPS.map(op => counts[1][op]),
+      itemStyle: { color: PEACH, borderRadius: [3,3,0,0] }
+    }
+  ]
+});
+
+// ── CYCLE SANKEY ──────────────────────────────────────────────────────
+echarts.init(document.getElementById('cycle')).setOption({
+  tooltip: { trigger: 'item' },
+  series: [{
+    type: 'sankey',
+    nodeAlign: 'left',
+    emphasis: { focus: 'adjacency' },
+    data: [
+      { name: 'Read',            itemStyle: { color: BLUE  } },
+      { name: 'Create',          itemStyle: { color: GREEN } },
+      { name: 'Update',          itemStyle: { color: TEAL  } },
+      { name: 'Delete (final)',   itemStyle: { color: RED   } },
+    ],
+    links: [
+      { source: 'Read',   target: 'Create',        value: 4 },
+      { source: 'Create', target: 'Update',         value: 8 },
+      { source: 'Update', target: 'Delete (final)', value: 8 },
+    ],
+    label: { color: '#e2e8f0', fontSize: 12 },
+    lineStyle: { color: 'gradient', opacity: 0.5 }
+  }]
+});
+
+window.addEventListener('resize', () => {
+  ['timeline','ops-bar','cycle'].forEach(id => echarts.getInstanceByDom(document.getElementById(id))?.resize());
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Main Page - List Table</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:fds-icons;src:url("fds-icons.woff2") format("woff2")}
+[class^=fi-],[class*=" fi-"]{font-family:fds-icons,serif!important;font-style:normal;-webkit-font-smoothing:antialiased}
+.fi-notifications:before{content:"\ea81"}.fi-search:before{content:"\ea97"}.fi-home:before{content:"\ea61"}
+.fi-task:before{content:"\eaa7"}.fi-approval:before{content:"\ea06"}.fi-deployed_code:before{content:"\ea35"}
+.fi-grid_view:before{content:"\ea5b"}.fi-database:before{content:"\ea2d"}.fi-dataset:before{content:"\ea31"}
+.fi-shield:before{content:"\ea9f"}.fi-policy:before{content:"\ea8b"}.fi-mode_heat:before{content:"\ea79"}.fi-description:before{content:"\ea37"}
+.fi-rocket_launch:before{content:"\ea93"}.fi-open_in_new:before{content:"\ea83"}.fi-settings:before{content:"\ea9b"}
+.fi-light_mode:before{content:"\ea6b"}.fi-dark_mode:before{content:"\ea2f"}.fi-person:before{content:"\ea89"}
+.fi-business_composability:before{content:"\ea19"}.fi-pie_chart:before{content:"\ea8c"}.fi-diamond:before{content:"\ea39"}
+.fi-intelligent_decisions:before{content:"\ea65"}.fi-play_circle:before{content:"\ea8d"}.fi-list_alt:before{content:"\ea6f"}.fi-arrow_menu_close:before{content:"\ea0e"}.fi-arrow_menu_open:before{content:"\ea0f"}
+.fico-icon{font-style:normal}
+:root, :root[data-theme="dark"] {
+  --sf-primary:#101b22;--sf-container:#16252f;--sf-raised:#1c2e3d;--sf-hover:#1a3a5c;
+  --sf-disabled:#304552;--tx-primary:#fbfbfb;--tx-secondary:#d0d6da;--tx-disabled:#5e707a;
+  --tx-link:#79a7ff;--sk-primary:#5e707a;--sk-focus:#aac5fb;--fl-success:#66e5c5;
+  --fl-info:#b5acff;--fl-danger:#ffa5a9;--fl-caution:#ffde33;--nav-bg:#101b22;
+  --nav-border:#5e707a;--nav-active-bg:#1a3a5c;--nav-active-tx:#79a7ff;
+  --badge-pub-bg:rgba(102,229,197,.12);--badge-pub-tx:#3ec9a7;--badge-dft-bg:rgba(181,172,255,.12);
+  --badge-arc-bg:rgba(94,112,122,.12);--row-hover:rgba(28,46,61,.6);
+}
+:root[data-theme="light"] {
+  --sf-primary:#f8f8f8;--sf-container:#ffffff;--sf-raised:#e7eaec;--sf-hover:#e9f0fe;
+  --sf-disabled:#e7eaec;--tx-primary:#0c1013;--tx-secondary:#5e707a;--tx-disabled:#8a99a3;
+  --tx-link:#0a6de6;--sk-primary:#b9c2c8;--sk-focus:#79a7ff;--fl-success:#00855d;
+  --fl-info:#695ecc;--fl-danger:#c94a51;--fl-caution:#8a7300;--nav-bg:#ffffff;
+  --nav-border:#b9c2c8;--nav-active-bg:#e9f0fe;--nav-active-tx:#0a6de6;
+  --badge-pub-bg:rgba(0,133,93,.1);--badge-pub-tx:#00855d;--badge-dft-bg:rgba(105,94,204,.1);
+  --badge-arc-bg:rgba(138,153,163,.1);--row-hover:rgba(0,0,0,.04);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf-primary);color:var(--tx-primary);font-family:'Inter',sans-serif;font-size:14px;line-height:20px;min-height:100vh;display:flex}
+
+/* ── Sidebar ── */
+.sidebar{width:220px;min-height:100vh;background:var(--nav-bg);border-right:1px solid var(--nav-border);position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:100;overflow-y:auto;overflow-x:hidden;transition:width .2s ease}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-track{background:transparent}
+.sidebar::-webkit-scrollbar-thumb{background:var(--nav-border);border-radius:2px}
+.sidebar-header{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 12px}
+.sidebar-logo{font-size:14px;font-weight:600;color:var(--tx-primary)}
+.sidebar-bell{background:none;border:none;color:var(--tx-disabled);cursor:pointer;font-size:16px}
+.sidebar-search{padding:0 12px 12px}
+.sidebar-search input{width:100%;background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:6px;color:var(--tx-primary);font-family:inherit;font-size:13px;padding:7px 10px 7px 30px;outline:none;transition:border-color .12s}
+.sidebar-search input:focus{border-color:var(--sk-focus)}
+.sidebar-search input::placeholder{color:var(--tx-disabled)}
+.sidebar-search-wrap{position:relative}
+.sidebar-search-wrap .s-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--tx-disabled);font-size:13px;pointer-events:none}
+.sidebar-create{padding:0 12px 16px}
+.sidebar-create button{width:100%;background:#0a6de6;color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:13px;font-weight:600;padding:9px 0;cursor:pointer;transition:background .12s}
+.sidebar-create button:hover{background:#6395f8}
+.nav-group{padding:0 0 8px}
+.nav-group-label{padding:8px 16px 4px;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--tx-disabled);white-space:nowrap}
+.nav-item{display:flex;align-items:center;gap:10px;padding:0 16px;height:34px;font-size:13px;color:var(--tx-secondary);cursor:pointer;transition:background .1s,color .1s;text-decoration:none;border-left:3px solid transparent;white-space:nowrap}
+.nav-item:hover{background:var(--sf-raised);color:var(--tx-primary)}
+.nav-item.active{background:var(--nav-active-bg);color:var(--nav-active-tx);border-left-color:#0a6de6;font-weight:600}
+.nav-item .ni-icon{width:18px;text-align:center;font-size:14px;flex-shrink:0}
+.nav-item .fico-icon{width:18px;text-align:center;font-size:14px;flex-shrink:0}
+.nav-item .ni-ext{margin-left:auto;font-size:10px;color:var(--tx-disabled)}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--nav-border);padding:8px 0}
+.sidebar-bottom .nav-item{height:36px}
+.theme-toggle{display:flex;align-items:center;gap:10px;padding:0 16px;height:36px;font-size:13px;color:var(--tx-secondary);cursor:pointer;border:none;background:none;width:100%;font-family:inherit;transition:background .1s}
+.theme-toggle:hover{background:var(--sf-raised);color:var(--tx-primary)}
+.user-avatar{width:26px;height:26px;border-radius:50%;background:#0a6de6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+
+/* ── Main ── */
+.main{margin-left:220px;flex:1;padding:28px 28px 28px 32px;max-width:1200px;transition:margin-left .2s ease}
+.header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:4px}
+.header-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--fl-success);margin-bottom:5px}
+.header-title{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.header-sub{font-size:12px;color:var(--tx-secondary);margin-top:3px}
+.header-actions{display:flex;gap:8px;align-items:center;flex-shrink:0;padding-top:4px}
+.divider{height:1px;background:var(--sk-primary);margin:20px 0;opacity:.4}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:6px;border:none;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .12s,color .12s}
+.btn-primary{background:#0a6de6;color:#fff}
+.btn-primary:hover{background:#6395f8}
+.btn-ghost{background:transparent;color:var(--tx-secondary);border:1px solid var(--sk-primary)}
+.btn-ghost:hover{background:var(--sf-raised);color:var(--tx-primary)}
+
+/* ── View Toggle ── */
+.view-toggle{display:flex;background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:6px;overflow:hidden}
+.view-btn{background:transparent;border:none;padding:6px 11px;color:var(--tx-disabled);cursor:pointer;font-size:15px;line-height:1;transition:background .12s,color .12s}
+.view-btn:hover{color:var(--tx-secondary)}
+.view-btn.active{background:var(--sf-hover);color:var(--tx-primary)}
+
+/* ── Toolbar ── */
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:200px;max-width:340px}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--tx-disabled);font-size:13px;pointer-events:none}
+.search-input{width:100%;background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:6px;color:var(--tx-primary);font-family:inherit;font-size:13px;padding:7px 10px 7px 30px;outline:none;transition:border-color .12s}
+.search-input:focus{border-color:var(--sk-focus)}
+.search-input::placeholder{color:var(--tx-disabled)}
+.filter-pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;border:1px solid var(--sk-primary);background:transparent;color:var(--tx-secondary);font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;cursor:pointer;transition:all .12s}
+.pill:hover{border-color:var(--sk-focus);color:var(--tx-primary)}
+.pill.active{background:var(--sf-hover);border-color:var(--sk-focus);color:var(--tx-primary)}
+.pill-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+
+/* ── Summary ── */
+.summary-bar{display:flex;gap:24px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--tx-disabled);margin-bottom:20px}
+.summary-bar strong{color:var(--tx-secondary);font-weight:500}
+
+/* ── Tiles ── */
+.tiles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.tile{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;padding:20px;cursor:pointer;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:12px;transition:border-color .15s,background .15s,transform .15s,box-shadow .15s;position:relative;overflow:hidden}
+.tile::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--tile-accent,#0a6de6);opacity:0;transition:opacity .15s}
+.tile:hover{border-color:rgba(121,167,255,.3);background:var(--sf-raised);transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.tile:hover::after{opacity:1}
+.tile-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.tile-icon{width:34px;height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.tile-name{font-size:14px;font-weight:600;line-height:19px}
+.tile-desc{font-size:12px;color:var(--tx-secondary);line-height:17px;flex:1}
+.tile-meta{display:flex;gap:18px;font-size:11px;color:var(--tx-disabled);margin-top:auto;padding-top:12px;border-top:1px solid var(--sk-primary);opacity:.5}
+.tile-meta-item{display:flex;flex-direction:column;gap:2px}
+.tile-meta-item strong{color:var(--tx-secondary);font-weight:500;font-family:'IBM Plex Mono',monospace;font-size:12px}
+.tile-footer{display:flex;justify-content:space-between;align-items:center}
+.tile-tags{font-size:11px;color:var(--tx-disabled);font-family:'IBM Plex Mono',monospace}
+.tile-arrow{font-size:11px;color:var(--tx-disabled);transition:color .12s,transform .12s}
+.tile:hover .tile-arrow{color:var(--tx-link);transform:translateX(3px)}
+
+/* ── Table ── */
+.list-wrap{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;overflow:hidden}
+.list-table{width:100%;border-collapse:collapse}
+.list-table thead tr{background:var(--sf-primary);border-bottom:1px solid var(--sk-primary)}
+.list-table th{padding:9px 14px;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--tx-disabled);white-space:nowrap;text-align:left}
+.list-table th.th-icon{width:44px}.list-table th.th-records{text-align:right}.list-table th.th-arrow{width:40px}
+.list-table th.sortable{cursor:pointer;user-select:none}.list-table th.sortable:hover{color:var(--tx-secondary)}
+.sort-ind{margin-left:4px;opacity:.4}.sort-ind.active{opacity:1;color:var(--tx-link)}
+.list-table tbody tr{border-bottom:1px solid var(--sk-primary);cursor:pointer;transition:background .1s;opacity:.85}
+.list-table tbody tr:last-child{border-bottom:none}
+.list-table tbody tr:hover{background:var(--row-hover);opacity:1}
+.list-table td{padding:11px 14px;vertical-align:middle}
+.td-icon{text-align:center}
+.td-icon-inner{width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.td-name{font-weight:600;font-size:14px}.td-owner{font-size:11px;color:var(--tx-disabled);font-family:'IBM Plex Mono',monospace;margin-top:1px}
+.td-desc{font-size:12px;color:var(--tx-secondary);line-height:16px}
+.td-records{text-align:right;font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--tx-secondary);white-space:nowrap}
+.td-updated{font-size:12px;color:var(--tx-disabled);font-family:'IBM Plex Mono',monospace;white-space:nowrap}
+.td-arrow{text-align:right;font-size:11px;color:var(--tx-disabled)}
+.list-table tbody tr:hover .td-arrow{color:var(--tx-link)}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.04em;white-space:nowrap;text-transform:uppercase}
+.badge-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.badge-publish{background:var(--badge-pub-bg);color:var(--badge-pub-tx,var(--fl-success))}.badge-publish .badge-dot{background:var(--fl-success)}
+.badge-draft{background:var(--badge-dft-bg);color:var(--fl-info)}.badge-draft .badge-dot{background:var(--fl-info)}
+.badge-archive{background:var(--badge-arc-bg);color:var(--tx-disabled)}.badge-archive .badge-dot{background:var(--tx-disabled)}
+
+.no-results{padding:56px 24px;text-align:center;color:var(--tx-disabled)}
+.no-results-icon{font-size:26px;opacity:.3;margin-bottom:10px}
+.no-results-title{font-size:14px;font-weight:600;color:var(--tx-secondary);margin-bottom:4px}
+.no-results-desc{font-size:12px}
+.toast{position:fixed;top:24px;right:24px;background:#fff;color:#111;border-radius:8px;padding:12px 20px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px;opacity:0;transform:translateY(-6px);transition:all .25s;z-index:200;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.15);border:none}
+.toast.show{opacity:1;transform:translateY(0)}.toast.info{border-left:4px solid var(--fl-info)}.toast.success{border-left:4px solid #00855d}.toast.warning{border-left:4px solid #ffde33}.toast.error{border-left:4px solid #c94a51}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.tile,.list-table tbody tr{animation:fadeUp .18s ease both}
+/* ── Sidebar Collapse ── */
+.sidebar.collapsed{width:52px}
+.sidebar.collapsed .sidebar-logo,.sidebar.collapsed .sidebar-search,.sidebar.collapsed .sidebar-create,.sidebar.collapsed .nav-group-label,.sidebar.collapsed .nav-item span:not(.ni-icon),.sidebar.collapsed .ni-ext,.sidebar.collapsed #themeLabel{display:none}
+.sidebar.collapsed .nav-item{justify-content:center;padding:0;height:38px}
+.sidebar.collapsed .nav-item .ni-icon,.sidebar.collapsed .nav-item .fico-icon{width:auto;font-size:16px}
+.sidebar.collapsed .sidebar-header{justify-content:center;padding:12px 8px}
+.sidebar.collapsed .sidebar-bell{display:none}
+.sidebar.collapsed .theme-toggle{justify-content:center;padding:0}
+.sidebar.collapsed .theme-toggle .ni-icon,.sidebar.collapsed .theme-toggle .fico-icon{width:auto;font-size:16px}
+.sidebar.collapsed+.main{margin-left:52px}
+.collapse-btn{background:none;border:none;color:var(--tx-disabled);cursor:pointer;font-size:14px;padding:8px 16px;width:100%;text-align:left;transition:color .1s}
+.collapse-btn:hover{color:var(--tx-primary)}
+.sidebar.collapsed .collapse-btn{text-align:center;padding:8px}
+
+/* ── Submenu Flyout ── */
+.nav-item-expandable{position:relative}
+.submenu{display:none;position:absolute;left:100%;top:0;background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;min-width:180px;padding:6px 0;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.nav-item-expandable:hover .submenu{display:block}
+.submenu-item{display:block;padding:8px 16px;font-size:13px;color:var(--tx-secondary);cursor:pointer;transition:background .1s,color .1s;text-decoration:none}
+.submenu-item:hover{background:var(--sf-raised);color:var(--tx-primary)}
+
+/* ── Pagination ── */
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--sk-primary);font-size:12px;color:var(--tx-disabled);font-family:'IBM Plex Mono',monospace}
+.pagination select{background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:4px;color:var(--tx-primary);font-family:inherit;font-size:12px;padding:3px 6px;outline:none}
+.pagination-nav{display:flex;gap:4px}
+.pagination-nav button{background:none;border:1px solid var(--sk-primary);border-radius:4px;color:var(--tx-secondary);cursor:pointer;padding:3px 8px;font-size:12px;transition:background .1s}
+.pagination-nav button:hover{background:var(--sf-raised);color:var(--tx-primary)}
+.pagination-nav button:disabled{opacity:.3;cursor:default}
+
+/* ── Responsive ── */
+@media(max-width:768px){
+  .sidebar{display:none}
+  .main{margin-left:0!important;padding:16px}
+  .tiles-grid{grid-template-columns:1fr}
+  .header{flex-direction:column}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .search-wrap{max-width:none}
+}
+
+.hidden{display:none!important}
+
+/* ── Tab Bar ── */
+.tab-bar{display:flex;gap:4px;background:var(--sf-raised);border-radius:8px;padding:4px;border:1px solid var(--sk-primary);width:fit-content}
+.tab-btn{padding:7px 18px;border-radius:6px;border:none;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;background:transparent;color:var(--tx-secondary);transition:all .15s}
+.tab-btn:hover{color:var(--tx-primary)}
+.tab-btn.active{background:#0a6de6;color:#fff}
+
+/* ── Insights Panel ── */
+.insights-panel{display:flex;flex-direction:column;gap:20px}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi-card{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:6px}
+.kpi-label{font-size:12px;color:var(--tx-disabled);font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.06em}
+.kpi-value{font-size:28px;font-weight:600;letter-spacing:-.02em}
+.kpi-card.publish .kpi-value{color:var(--fl-success)}
+.kpi-card.draft .kpi-value{color:var(--fl-info)}
+.kpi-card.archive .kpi-value{color:var(--tx-disabled)}
+
+.insights-section{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;padding:20px}
+.insights-section-title{font-size:14px;font-weight:600;margin-bottom:14px}
+.match-stats{display:flex;flex-direction:column;gap:10px}
+.match-stat{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--sk-primary)}
+.match-stat:last-child{border-bottom:none}
+.match-stat-label{font-size:13px;color:var(--tx-secondary)}
+.match-stat-value{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:var(--tx-primary)}
+
+.activity-table{width:100%;border-collapse:collapse}
+.activity-table th{padding:8px 12px;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--tx-disabled);text-align:left;border-bottom:1px solid var(--sk-primary)}
+.activity-table th:last-child{text-align:right}
+.activity-table td{padding:10px 12px;font-size:13px;border-bottom:1px solid var(--sk-primary)}
+.activity-table tr:last-child td{border-bottom:none}
+.activity-table td:last-child{text-align:right;font-family:'IBM Plex Mono',monospace;font-weight:500;color:var(--fl-success)}
+.activity-table tbody tr{transition:background .1s}
+.activity-table tbody tr:hover{background:var(--row-hover)}
+
+.insights-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ── Mercury Insights ── */
+.mercury-kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mercury-kpi{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.mercury-kpi-label{font-size:11px;color:var(--tx-disabled);font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.06em}
+.mercury-kpi-value{font-size:30px;font-weight:600;font-family:'IBM Plex Mono',monospace;letter-spacing:-.02em;color:var(--tx-primary)}
+.mercury-kpi-value.positive{color:var(--fl-success)}
+.mercury-kpi-value.negative{color:var(--fl-danger)}
+
+.mercury-insights-collapsible{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;overflow:hidden}
+.mercury-insight-row{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-bottom:1px solid var(--sk-primary);cursor:pointer;transition:background .1s;font-size:13px;color:var(--tx-secondary);line-height:1.5}
+.mercury-insight-row:last-child{border-bottom:none}
+.mercury-insight-row:hover{background:var(--sf-raised)}
+.mercury-insight-arrow{flex-shrink:0;font-size:10px;color:var(--tx-disabled);transition:transform .15s;margin-top:3px}
+.mercury-insight-row.expanded .mercury-insight-arrow{transform:rotate(90deg)}
+.mercury-insight-detail{display:none;padding:0 16px 12px 26px;font-size:12px;color:var(--tx-disabled);line-height:1.5}
+.mercury-insight-row.expanded+.mercury-insight-detail{display:block}
+
+.mercury-chart-card{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;padding:16px 18px}
+.mercury-chart-title{font-size:13px;font-weight:600;margin-bottom:12px;color:var(--tx-secondary)}
+
+.mercury-breakdown-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mercury-breakdown{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;padding:16px 18px}
+.mercury-breakdown-title{font-size:13px;font-weight:600;margin-bottom:12px}
+.mercury-breakdown-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.mercury-breakdown-row:last-child{margin-bottom:0}
+.mercury-breakdown-label{font-size:12px;color:var(--tx-secondary);min-width:130px;flex-shrink:0}
+.mercury-breakdown-bar-wrap{flex:1;height:6px;background:var(--sf-raised);border-radius:3px;overflow:hidden}
+.mercury-breakdown-bar{height:100%;border-radius:3px;transition:width .3s}
+.mercury-breakdown-stat{font-size:11px;font-family:'IBM Plex Mono',monospace;color:var(--tx-disabled);white-space:nowrap;min-width:90px;text-align:right}
+
+/* ── 360 View ── */
+.view360-panel{display:flex;flex-direction:column;gap:16px}
+.view360-svg-wrap{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;padding:20px;display:flex;justify-content:center}
+.view360-svg-wrap svg text{font-family:'Inter',sans-serif}
+.view360-svg-wrap svg .node-label{font-size:12px;font-weight:600;fill:var(--tx-primary)}
+.view360-svg-wrap svg .attr-label{font-size:9px;fill:var(--tx-disabled)}
+.view360-svg-wrap svg .center-label{font-size:14px;font-weight:700;fill:#fff}
+.view360-svg-wrap svg .center-sublabel{font-size:9px;fill:rgba(255,255,255,.7)}
+.view360-svg-wrap svg .conn-line{stroke:var(--sk-primary);stroke-width:1.5;opacity:.5;transition:opacity .2s,stroke-width .2s}
+.view360-svg-wrap svg .conn-line.highlight{opacity:1;stroke-width:2.5}
+.view360-svg-wrap svg .conn-line.dim{opacity:.15}
+.view360-svg-wrap svg .source-node{cursor:pointer;transition:opacity .2s}
+.view360-svg-wrap svg .source-node.dim{opacity:.2}
+.view360-svg-wrap svg .source-node.highlight .node-label{font-weight:700}
+.view360-svg-wrap svg .cross-link{stroke:var(--fl-caution);stroke-width:1.5;stroke-dasharray:6,4;opacity:.7}
+.view360-callout{background:var(--sf-container);border:1px solid var(--sk-primary);border-left:3px solid var(--fl-info);border-radius:8px;padding:14px 18px;font-size:13px;color:var(--tx-secondary);line-height:1.5}
+.view360-detail-panel{background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:8px;padding:16px 18px;display:none}
+.view360-detail-panel.show{display:block}
+.view360-detail-title{font-size:14px;font-weight:600;margin-bottom:8px}
+.view360-detail-attrs{display:flex;flex-wrap:wrap;gap:6px}
+.view360-attr-tag{padding:4px 10px;border-radius:999px;font-size:11px;font-family:'IBM Plex Mono',monospace;font-weight:500;background:var(--sf-container);border:1px solid var(--sk-primary);color:var(--tx-secondary)}
+
+@media(max-width:768px){
+  .kpi-row{grid-template-columns:repeat(2,1fr)}
+  .insights-grid{grid-template-columns:1fr}
+  .mercury-kpi-row{grid-template-columns:1fr}
+  .mercury-breakdown-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <a href="iris-tables-summary-v10.html" class="sidebar-logo" style="text-decoration:none;color:inherit">FICO Platform</a>
+    <button class="sidebar-bell" title="Notifications"><i class="fi-notifications fico-icon"></i></button>
+  </div>
+  <div class="sidebar-search">
+    <div class="sidebar-search-wrap">
+      <span class="s-icon">&#9740;</span>
+      <input type="text" placeholder="Search" autocomplete="off">
+    </div>
+  </div>
+  <div class="sidebar-create"><button onclick="location.href='authoring-matching-strategy-v9.html'">+ Create</button></div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Your Work</div>
+    <a class="nav-item" href="iris-tables-summary-v10.html"><i class="fi-home fico-icon"></i>My Work</a>
+    <a class="nav-item"><i class="fi-task fico-icon"></i>Assigned Tasks</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">List Management</div>
+    <a class="nav-item" href="dashboard-landing-page.html"><i class="fi-home fico-icon"></i>Dashboard</a>
+    <a class="nav-item" href="list-insights.html"><i class="fi-pie_chart fico-icon"></i>List Insights</a>
+    <a class="nav-item active" href="iris-tables-summary-v10.html"><i class="fi-list_alt fico-icon"></i>List Management</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Compositions</div>
+    <a class="nav-item"><i class="fi-intelligent_decisions fico-icon"></i>Transactional</a>
+    <a class="nav-item"><i class="fi-approval fico-icon"></i>Approvals</a>
+    <a class="nav-item"><i class="fi-deployed_code fico-icon"></i>Deployments</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Data and Composition Asset</div>
+    <a class="nav-item"><i class="fi-grid_view fico-icon"></i>Explore All Assets</a>
+    <div class="nav-item-expandable">
+      <a class="nav-item"><i class="fi-database fico-icon"></i>Data Asset, Schemas <span class="ni-ext">&#9656;</span></a>
+      <div class="submenu">
+        <a class="submenu-item">Schemas</a>
+        <a class="submenu-item">Data Transformations</a>
+        <a class="submenu-item">Endpoints</a>
+        <a class="submenu-item">API Connectors</a>
+        <a class="submenu-item">Task Definitions</a>
+      </div>
+    </div>
+    <div class="nav-item-expandable">
+      <a class="nav-item"><i class="fi-dataset fico-icon"></i>Logic Assets <span class="ni-ext">&#9656;</span></a>
+      <div class="submenu">
+        <a class="submenu-item">Rulesets</a>
+        <a class="submenu-item">Expressions</a>
+        <a class="submenu-item">Aggregations</a>
+      </div>
+    </div>
+    <div class="nav-item-expandable">
+      <a class="nav-item"><i class="fi-pie_chart fico-icon"></i>Feature Management <span class="ni-ext">&#9656;</span></a>
+      <div class="submenu">
+        <a class="submenu-item">Business Term Sets</a>
+        <a class="submenu-item">Primitives</a>
+        <a class="submenu-item">Hotlists</a>
+      </div>
+    </div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Monitor, Improve and Learn</div>
+    <a class="nav-item"><i class="fi-description fico-icon"></i>Test Cases</a>
+    <a class="nav-item"><i class="fi-rocket_launch fico-icon"></i>Test Executions</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Solutions</div>
+    <a class="nav-item"><i class="fi-shield fico-icon"></i>Fraud Solution <span class="ni-ext">&#8599;</span></a>
+  </div>
+
+  <div class="sidebar-bottom">
+    <button class="collapse-btn" onclick="toggleSidebar()" id="collapseBtn" title="Collapse sidebar"><i class="fi-arrow_menu_close fico-icon" id="collapseIcon"></i> Collapse</button>
+    <a class="nav-item"><i class="fi-settings fico-icon"></i>Settings</a>
+    <button class="theme-toggle" onclick="toggleTheme()"><i class="fi-dark_mode fico-icon" id="themeIcon" style="width:18px;text-align:center;font-size:14px"></i><span id="themeLabel">Light Mode</span></button>
+    <a class="nav-item"><span class="user-avatar">AK</span>Ali Khan</a>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<div class="main">
+  <div class="header">
+    <div>
+      <div class="header-title">List Management</div>
+      <div class="header-sub">Browse and manage reference data tables used across IRIS</div>
+    </div>
+    <div class="header-actions">
+      <div class="view-toggle">
+        <button class="view-btn active" id="btnTile" title="Tile view" onclick="setView('tile')">&#8862;</button>
+        <button class="view-btn" id="btnList" title="Table view" onclick="setView('list')">&#9776;</button>
+      </div>
+      <a href="authoring-matching-strategy-v9.html" class="btn btn-primary" style="text-decoration:none">+ New Table</a>
+    </div>
+  </div>
+  <div class="divider"></div>
+
+  <!-- Search/Filters (left) + Tab Bar (right) -->
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap">
+    <!-- Left: Search + Filters -->
+    <div class="toolbar" style="margin-bottom:0">
+      <div class="search-wrap">
+        <span class="search-icon">&#9740;</span>
+        <input id="searchInput" class="search-input" type="text" placeholder="Search tables, owners, tags..." oninput="applyFilters()" autocomplete="off">
+      </div>
+      <div class="filter-pills" id="filterPills">
+        <button class="pill active" data-status="all" onclick="setStatusFilter(this)">All</button>
+        <button class="pill" data-status="publish" onclick="setStatusFilter(this)"><span class="pill-dot" style="background:var(--fl-success)"></span>Published</button>
+        <button class="pill" data-status="draft" onclick="setStatusFilter(this)"><span class="pill-dot" style="background:var(--fl-info)"></span>Draft</button>
+        <button class="pill" data-status="archive" onclick="setStatusFilter(this)"><span class="pill-dot" style="background:var(--tx-disabled)"></span>Archived</button>
+      </div>
+    </div>
+    <!-- Right: Tab Bar -->
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tabRefTables" onclick="switchTab('tables')">List Management</button>
+      <button class="tab-btn" id="tabInsights" onclick="switchTab('insights')">List Insights</button>
+      <button class="tab-btn" id="tab360" onclick="switchTab('360')">360 View <span style="font-size:9px;font-weight:500;color:var(--tx-disabled);margin-left:4px;text-transform:uppercase;letter-spacing:.04em">Coming Soon</span></button>
+    </div>
+  </div>
+
+  <!-- Insights Panel (hidden by default) — Mercury/Dashboard Style -->
+  <div id="insightsPanel" class="insights-panel hidden">
+    <!-- KPI Row: 3 cards -->
+    <div class="mercury-kpi-row">
+      <div class="mercury-kpi">
+        <span class="mercury-kpi-label">Total Records</span>
+        <span class="mercury-kpi-value">13,192</span>
+      </div>
+      <div class="mercury-kpi">
+        <span class="mercury-kpi-label">Records Added</span>
+        <span class="mercury-kpi-value positive">+1,204</span>
+      </div>
+      <div class="mercury-kpi">
+        <span class="mercury-kpi-label">Records Removed</span>
+        <span class="mercury-kpi-value negative">-42</span>
+      </div>
+    </div>
+
+    <!-- AI Insights -->
+    <div>
+      <button onclick="toggleAIInsights()" style="display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:6px;border:1px solid rgba(181,172,255,.3);background:linear-gradient(135deg,rgba(181,172,255,.08),rgba(121,167,255,.08));color:var(--fl-info);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s" onmouseover="this.style.background='linear-gradient(135deg,rgba(181,172,255,.15),rgba(121,167,255,.15))'" onmouseout="this.style.background='linear-gradient(135deg,rgba(181,172,255,.08),rgba(121,167,255,.08))'">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+        AI Insights
+      </button>
+      <div id="aiInsightsPanel" style="display:none;margin-top:10px">
+        <div class="mercury-insights-collapsible">
+          <div class="mercury-insight-row" onclick="toggleInsightRow(this)">
+            <span class="mercury-insight-arrow">&#9656;</span>
+            <span>Fraud Watchlist grew 12% this month &mdash; driven by 340 new entity uploads from Case Manager sync</span>
+          </div>
+          <div class="mercury-insight-detail">Case Manager auto-sync contributed 340 of the 408 new records added to the Fraud Watchlist in the past 30 days. Consider reviewing sync frequency if growth continues at this rate.</div>
+          <div class="mercury-insight-row" onclick="toggleInsightRow(this)">
+            <span class="mercury-insight-arrow">&#9656;</span>
+            <span>3 lists haven't been updated in 30+ days: PEP List, Customer Segments, Vendor Risk Registry</span>
+          </div>
+          <div class="mercury-insight-detail">Stale lists may cause compliance gaps. PEP List was last updated Mar 12, Customer Segments Feb 15, and Vendor Risk Registry Apr 3. Recommend scheduling a refresh cycle.</div>
+          <div class="mercury-insight-row" onclick="toggleInsightRow(this)">
+            <span class="mercury-insight-arrow">&#9656;</span>
+            <span>OFAC-SDN has the highest match rate at 4.2% &mdash; consider tuning thresholds</span>
+          </div>
+          <div class="mercury-insight-detail">With 12,800 records and a 4.2% match rate, OFAC-SDN generates the most screening hits. Threshold tuning or fuzzy match score adjustment could reduce false positives without impacting recall.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SVG Area Charts: 2-column -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="mercury-chart-card">
+        <div class="mercury-chart-title">Record Volume (12 Months)</div>
+        <svg viewBox="0 0 340 160" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block">
+          <defs>
+            <linearGradient id="areaGrad12" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0a6de6" stop-opacity="0.12"/>
+              <stop offset="100%" stop-color="#0a6de6" stop-opacity="0.01"/>
+            </linearGradient>
+          </defs>
+          <line x1="30" y1="10" x2="30" y2="130" stroke="var(--sk-primary)" stroke-width="0.3"/>
+          <line x1="30" y1="130" x2="330" y2="130" stroke="var(--sk-primary)" stroke-width="0.3"/>
+          <line x1="30" y1="90" x2="330" y2="90" stroke="var(--sk-primary)" stroke-width="0.3" stroke-dasharray="4,4" opacity="0.15"/>
+          <line x1="30" y1="50" x2="330" y2="50" stroke="var(--sk-primary)" stroke-width="0.3" stroke-dasharray="4,4" opacity="0.15"/>
+          <line x1="30" y1="10" x2="330" y2="10" stroke="var(--sk-primary)" stroke-width="0.3" stroke-dasharray="4,4" opacity="0.15"/>
+          <text x="26" y="133" text-anchor="end" fill="var(--tx-disabled)" font-size="8" font-family="IBM Plex Mono,monospace">0</text>
+          <text x="26" y="93" text-anchor="end" fill="var(--tx-disabled)" font-size="8" font-family="IBM Plex Mono,monospace">5K</text>
+          <text x="26" y="53" text-anchor="end" fill="var(--tx-disabled)" font-size="8" font-family="IBM Plex Mono,monospace">10K</text>
+          <text x="26" y="13" text-anchor="end" fill="var(--tx-disabled)" font-size="8" font-family="IBM Plex Mono,monospace">15K</text>
+          <path d="M30,130 L30,102 L55,99 L80,94 L105,88 L130,84 L155,77 L180,72 L205,66 L230,60 L255,50 L280,44 L305,38 L330,32 L330,130 Z" fill="url(#areaGrad12)"/>
+          <polyline points="30,102 55,99 80,94 105,88 130,84 155,77 180,72 205,66 230,60 255,50 280,44 305,38 330,32" fill="none" stroke="#0a6de6" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="30" y="148" text-anchor="middle" fill="var(--tx-disabled)" font-size="8" font-family="IBM Plex Mono,monospace">May</text>
+          <text x="105" y="148" text-anchor="middle" fill="var(--tx-disabled)" font-size="8" font-family="IBM Plex Mono,monospace">Aug</text>
+          <text x="180" y="148" text-anchor="middle" fill="var(--tx-disabled)" font-size="8" font-family="IBM Plex Mono,monospace">Nov</text>
+          <text x="255" y="148" text-anchor="middle" fill="var(--tx-disabled)" font-size="8" font-family="IBM Plex Mono,monospace">Feb</text>
+          <text x="330" y="148" text-anchor="middle" fill="var(--tx-disabled)" font-size="8" font-family="IBM Plex Mono,monospace">Apr</text>
+        </svg>
+      </div>
+      <div class="mercury-chart-card">
+        <div class="mercury-chart-title">Record Volume (3 Months)</div>
+        <svg viewBox="0 0 340 160" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block">
+          <defs>
+            <linearGradient id="areaGrad3" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0a6de6" stop-opacity="0.12"/>
+              <stop offset="100%" stop-color="#0a6de6" stop-opacity="0.01"/>
+            </linearGradient>
+          </defs>
+          <line x1="30" y1="10" x2="30" y2="130" stroke="var(--sk-primary)" stroke-width="0.3"/>
+          <line x1="30" y1="130" x2="330" y2="130" stroke="var(--sk-primary)" stroke-width="0.3"/>
+          <line x1="30" y1="90" x2="330" y2="90" stroke="var(--sk-primary)" stroke-width="0.3" stroke-dasharray="4,4" opacity="0.15"/>
+          <line x1="30" y1="50" x2="330" y2="50" stroke="var(--sk-primary)" stroke-width="0.3" stroke-dasharray="4,4" opacity="0.15"/>
+          <line x1="30" y1="10" x2="330" y2="10" stroke="var(--sk-primary)" stroke-width="0.3" stroke-dasharray="4,4" opacity="0.15"/>
+          <text x="26" y="133" text-anchor="end" fill="var(--tx-disabled)" font-size="8" font-family="IBM Plex Mono,monospace">0</text>
+          <text x="26" y="93" text-anchor="end" fill="var(--tx-disabled)" font-size="8" font-family="IBM Plex Mono,monospace">5K</text>
+          <text x="26" y="53" text-anchor="end" fill="var(--tx-disabled)" font-size="8" font-family="IBM Plex Mono,monospace">10K</text>
+          <text x="26" y="13" text-anchor="end" fill="var(--tx-disabled)" font-size="8" font-family="IBM Plex Mono,monospace">15K</text>
+          <!-- Weekly data: Feb W1-W4 (low ~2-3K), Mar W1-W4 (low ~2-3K), Apr W1-W4 (sharp jump to ~13K) -->
+          <path d="M30,130 L30,128 L57,126 L84,125 L111,126 L138,124 L165,123 L192,125 L219,122 L246,105 L273,75 L300,40 L330,22 L330,130 Z" fill="url(#areaGrad3)"/>
+          <polyline points="30,128 57,126 84,125 111,126 138,124 165,123 192,125 219,122 246,105 273,75 300,40 330,22" fill="none" stroke="#0a6de6" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <text x="30" y="148" text-anchor="middle" fill="var(--tx-disabled)" font-size="8" font-family="IBM Plex Mono,monospace">Feb</text>
+          <text x="111" y="148" text-anchor="middle" fill="var(--tx-disabled)" font-size="8" font-family="IBM Plex Mono,monospace">W4</text>
+          <text x="180" y="148" text-anchor="middle" fill="var(--tx-disabled)" font-size="8" font-family="IBM Plex Mono,monospace">Mar</text>
+          <text x="246" y="148" text-anchor="middle" fill="var(--tx-disabled)" font-size="8" font-family="IBM Plex Mono,monospace">W4</text>
+          <text x="330" y="148" text-anchor="middle" fill="var(--tx-disabled)" font-size="8" font-family="IBM Plex Mono,monospace">Apr</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Bottom Row: 2-column breakdown -->
+    <div class="mercury-breakdown-grid">
+      <div class="mercury-breakdown">
+        <div class="mercury-breakdown-title">Records Added Breakdown</div>
+        <div class="mercury-breakdown-row">
+          <span class="mercury-breakdown-label">Case Manager Sync</span>
+          <div class="mercury-breakdown-bar-wrap"><div class="mercury-breakdown-bar" style="width:68%;background:rgba(10,109,230,.35)"></div></div>
+          <span class="mercury-breakdown-stat">68% &middot; 840</span>
+        </div>
+        <div class="mercury-breakdown-row">
+          <span class="mercury-breakdown-label">Manual Upload</span>
+          <div class="mercury-breakdown-bar-wrap"><div class="mercury-breakdown-bar" style="width:22%;background:rgba(10,109,230,.25)"></div></div>
+          <span class="mercury-breakdown-stat">22% &middot; 272</span>
+        </div>
+        <div class="mercury-breakdown-row">
+          <span class="mercury-breakdown-label">API Integration</span>
+          <div class="mercury-breakdown-bar-wrap"><div class="mercury-breakdown-bar" style="width:10%;background:rgba(10,109,230,.15)"></div></div>
+          <span class="mercury-breakdown-stat">10% &middot; 124</span>
+        </div>
+      </div>
+      <div class="mercury-breakdown">
+        <div class="mercury-breakdown-title">Records Removed Breakdown</div>
+        <div class="mercury-breakdown-row">
+          <span class="mercury-breakdown-label">Expired Records</span>
+          <div class="mercury-breakdown-bar-wrap"><div class="mercury-breakdown-bar" style="width:52%;background:rgba(10,109,230,.35)"></div></div>
+          <span class="mercury-breakdown-stat">52% &middot; 22</span>
+        </div>
+        <div class="mercury-breakdown-row">
+          <span class="mercury-breakdown-label">Manual Removal</span>
+          <div class="mercury-breakdown-bar-wrap"><div class="mercury-breakdown-bar" style="width:33%;background:rgba(10,109,230,.25)"></div></div>
+          <span class="mercury-breakdown-stat">33% &middot; 14</span>
+        </div>
+        <div class="mercury-breakdown-row">
+          <span class="mercury-breakdown-label">Deduplication</span>
+          <div class="mercury-breakdown-bar-wrap"><div class="mercury-breakdown-bar" style="width:15%;background:rgba(10,109,230,.15)"></div></div>
+          <span class="mercury-breakdown-stat">15% &middot; 6</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Row 2: Volume & Match Rate breakdown -->
+    <div class="mercury-breakdown-grid">
+      <div class="mercury-breakdown">
+        <div class="mercury-breakdown-title">Top Lists by Volume</div>
+        <div class="mercury-breakdown-row">
+          <span class="mercury-breakdown-label">Fraud Watchlist</span>
+          <div class="mercury-breakdown-bar-wrap"><div class="mercury-breakdown-bar" style="width:100%;background:rgba(10,109,230,.35)"></div></div>
+          <span class="mercury-breakdown-stat">52,100 records</span>
+        </div>
+        <div class="mercury-breakdown-row">
+          <span class="mercury-breakdown-label">PEP Screening</span>
+          <div class="mercury-breakdown-bar-wrap"><div class="mercury-breakdown-bar" style="width:87%;background:rgba(10,109,230,.25)"></div></div>
+          <span class="mercury-breakdown-stat">45,200 records</span>
+        </div>
+        <div class="mercury-breakdown-row">
+          <span class="mercury-breakdown-label">EU Sanctions</span>
+          <div class="mercury-breakdown-bar-wrap"><div class="mercury-breakdown-bar" style="width:55%;background:rgba(10,109,230,.15)"></div></div>
+          <span class="mercury-breakdown-stat">28,400 records</span>
+        </div>
+        <div class="mercury-breakdown-row">
+          <span class="mercury-breakdown-label">Do Not Call</span>
+          <div class="mercury-breakdown-bar-wrap"><div class="mercury-breakdown-bar" style="width:48%;background:rgba(10,109,230,.10)"></div></div>
+          <span class="mercury-breakdown-stat">24,800 records</span>
+        </div>
+      </div>
+      <div class="mercury-breakdown">
+        <div class="mercury-breakdown-title">Match Rate by List</div>
+        <div class="mercury-breakdown-row">
+          <span class="mercury-breakdown-label">OFAC-SDN</span>
+          <div class="mercury-breakdown-bar-wrap"><div class="mercury-breakdown-bar" style="width:84%;background:rgba(10,109,230,.35)"></div></div>
+          <span class="mercury-breakdown-stat">4.2%</span>
+        </div>
+        <div class="mercury-breakdown-row">
+          <span class="mercury-breakdown-label">Fraud Watchlist</span>
+          <div class="mercury-breakdown-bar-wrap"><div class="mercury-breakdown-bar" style="width:62%;background:rgba(10,109,230,.25)"></div></div>
+          <span class="mercury-breakdown-stat">3.1%</span>
+        </div>
+        <div class="mercury-breakdown-row">
+          <span class="mercury-breakdown-label">PEP Screening</span>
+          <div class="mercury-breakdown-bar-wrap"><div class="mercury-breakdown-bar" style="width:36%;background:rgba(10,109,230,.15)"></div></div>
+          <span class="mercury-breakdown-stat">1.8%</span>
+        </div>
+        <div class="mercury-breakdown-row">
+          <span class="mercury-breakdown-label">EU Sanctions</span>
+          <div class="mercury-breakdown-bar-wrap"><div class="mercury-breakdown-bar" style="width:18%;background:rgba(10,109,230,.10)"></div></div>
+          <span class="mercury-breakdown-stat">0.9%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 360 View Panel (hidden by default) — Spider Web Visualization -->
+  <div id="view360Panel" class="view360-panel hidden">
+
+    <!-- Spider Web SVG -->
+    <div style="background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;padding:24px;position:relative;overflow:hidden">
+      <div style="font-size:14px;font-weight:600;margin-bottom:16px">Cross-Lifecycle Entity Network</div>
+      <svg viewBox="0 0 800 600" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block" id="spider360">
+        <!-- Background glow -->
+        <defs>
+          <radialGradient id="centerGlow" cx="400" cy="260" r="300" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1a3a5c" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#101b22" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="400" cy="260" r="280" fill="url(#centerGlow)"/>
+
+        <!-- CONNECTION LINES (draw first, behind nodes) -->
+        <!-- Center to Pillars -->
+        <line x1="400" y1="260" x2="400" y2="100" stroke="#0a6de6" stroke-width="2" opacity="0.3"/>
+        <line x1="400" y1="260" x2="580" y2="380" stroke="#c94a51" stroke-width="2" opacity="0.3"/>
+        <line x1="400" y1="260" x2="220" y2="380" stroke="#00855d" stroke-width="2" opacity="0.3"/>
+
+        <!-- Manage pillar to its compositions -->
+        <line x1="400" y1="100" x2="300" y2="50" stroke="#0a6de6" stroke-width="1.5" opacity="0.2"/>
+        <line x1="400" y1="100" x2="400" y2="30" stroke="#0a6de6" stroke-width="1.5" opacity="0.2"/>
+        <line x1="400" y1="100" x2="500" y2="50" stroke="#0a6de6" stroke-width="1.5" opacity="0.2"/>
+        <line x1="400" y1="100" x2="540" y2="100" stroke="#0a6de6" stroke-width="1.5" opacity="0.2"/>
+
+        <!-- Protect pillar to its compositions -->
+        <line x1="580" y1="380" x2="650" y2="300" stroke="#c94a51" stroke-width="1.5" opacity="0.2"/>
+        <line x1="580" y1="380" x2="700" y2="380" stroke="#c94a51" stroke-width="1.5" opacity="0.2"/>
+
+        <!-- Acquire pillar to its compositions -->
+        <line x1="220" y1="380" x2="100" y2="380" stroke="#00855d" stroke-width="1.5" opacity="0.2"/>
+        <line x1="220" y1="380" x2="150" y2="300" stroke="#00855d" stroke-width="1.5" opacity="0.2"/>
+
+        <!-- Data sources to compositions (dashed) -->
+        <line x1="680" y1="200" x2="650" y2="300" stroke="#c94a51" stroke-width="1" opacity="0.25" stroke-dasharray="4,3"/>
+        <line x1="680" y1="200" x2="700" y2="380" stroke="#c94a51" stroke-width="1" opacity="0.25" stroke-dasharray="4,3"/>
+        <line x1="120" y1="200" x2="300" y2="50" stroke="#0a6de6" stroke-width="1" opacity="0.25" stroke-dasharray="4,3"/>
+        <line x1="120" y1="200" x2="100" y2="380" stroke="#00855d" stroke-width="1" opacity="0.25" stroke-dasharray="4,3"/>
+        <line x1="400" y1="480" x2="150" y2="300" stroke="#2EC4BB" stroke-width="1" opacity="0.25" stroke-dasharray="4,3"/>
+        <line x1="400" y1="480" x2="650" y2="300" stroke="#2EC4BB" stroke-width="1" opacity="0.25" stroke-dasharray="4,3"/>
+        <line x1="680" y1="480" x2="400" y2="30" stroke="#695ecc" stroke-width="1" opacity="0.25" stroke-dasharray="4,3"/>
+        <line x1="680" y1="480" x2="100" y2="380" stroke="#695ecc" stroke-width="1" opacity="0.25" stroke-dasharray="4,3"/>
+
+        <!-- Outcome lines from data sources -->
+        <line x1="680" y1="200" x2="560" y2="560" stroke="#ffd600" stroke-width="1" opacity="0.3" stroke-dasharray="6,4"/>
+        <line x1="120" y1="200" x2="560" y2="560" stroke="#ffd600" stroke-width="1" opacity="0.3" stroke-dasharray="6,4"/>
+        <line x1="400" y1="480" x2="240" y2="560" stroke="#ff704a" stroke-width="1" opacity="0.3" stroke-dasharray="6,4"/>
+        <line x1="680" y1="200" x2="240" y2="560" stroke="#ff704a" stroke-width="1" opacity="0.3" stroke-dasharray="6,4"/>
+
+        <!-- CENTER NODE -->
+        <circle cx="400" cy="260" r="42" fill="#16252f" stroke="#5e707a" stroke-width="2"/>
+        <text x="400" y="254" text-anchor="middle" fill="#fbfbfb" font-size="12" font-weight="700" font-family="Inter,sans-serif">Customer</text>
+        <text x="400" y="270" text-anchor="middle" fill="#fbfbfb" font-size="12" font-weight="700" font-family="Inter,sans-serif">360</text>
+
+        <!-- PILLAR NODES -->
+        <circle cx="400" cy="100" r="32" fill="rgba(10,109,230,.15)" stroke="#0a6de6" stroke-width="2"/>
+        <text x="400" y="104" text-anchor="middle" fill="#79a7ff" font-size="11" font-weight="600" font-family="Inter,sans-serif">Manage</text>
+        <circle cx="580" cy="380" r="32" fill="rgba(201,74,81,.15)" stroke="#c94a51" stroke-width="2"/>
+        <text x="580" y="384" text-anchor="middle" fill="#ffa5a9" font-size="11" font-weight="600" font-family="Inter,sans-serif">Protect</text>
+        <circle cx="220" cy="380" r="32" fill="rgba(0,133,93,.15)" stroke="#00855d" stroke-width="2"/>
+        <text x="220" y="384" text-anchor="middle" fill="#66e5c5" font-size="11" font-weight="600" font-family="Inter,sans-serif">Acquire</text>
+
+        <!-- COMPOSITION NODES (smaller) -->
+        <circle cx="300" cy="50" r="20" fill="rgba(10,109,230,.1)" stroke="#0a6de6" stroke-width="1.5"/>
+        <text x="300" y="46" text-anchor="middle" fill="#79a7ff" font-size="8" font-weight="500" font-family="Inter,sans-serif">Next Best</text>
+        <text x="300" y="56" text-anchor="middle" fill="#79a7ff" font-size="8" font-weight="500" font-family="Inter,sans-serif">Offer</text>
+
+        <circle cx="400" cy="30" r="20" fill="rgba(10,109,230,.1)" stroke="#0a6de6" stroke-width="1.5"/>
+        <text x="400" y="26" text-anchor="middle" fill="#79a7ff" font-size="8" font-weight="500" font-family="Inter,sans-serif">Account</text>
+        <text x="400" y="36" text-anchor="middle" fill="#79a7ff" font-size="8" font-weight="500" font-family="Inter,sans-serif">Servicing</text>
+
+        <circle cx="500" cy="50" r="20" fill="rgba(10,109,230,.1)" stroke="#0a6de6" stroke-width="1.5"/>
+        <text x="500" y="46" text-anchor="middle" fill="#79a7ff" font-size="8" font-weight="500" font-family="Inter,sans-serif">Collections</text>
+        <text x="500" y="56" text-anchor="middle" fill="#79a7ff" font-size="8" font-weight="500" font-family="Inter,sans-serif">Strategy</text>
+
+        <circle cx="540" cy="100" r="20" fill="rgba(10,109,230,.1)" stroke="#0a6de6" stroke-width="1.5"/>
+        <text x="540" y="96" text-anchor="middle" fill="#79a7ff" font-size="8" font-weight="500" font-family="Inter,sans-serif">Customer</text>
+        <text x="540" y="106" text-anchor="middle" fill="#79a7ff" font-size="8" font-weight="500" font-family="Inter,sans-serif">Retention</text>
+
+        <!-- Protect compositions -->
+        <circle cx="650" cy="300" r="20" fill="rgba(201,74,81,.1)" stroke="#c94a51" stroke-width="1.5"/>
+        <text x="650" y="296" text-anchor="middle" fill="#ffa5a9" font-size="8" font-weight="500" font-family="Inter,sans-serif">Application</text>
+        <text x="650" y="306" text-anchor="middle" fill="#ffa5a9" font-size="8" font-weight="500" font-family="Inter,sans-serif">Fraud</text>
+
+        <circle cx="700" cy="380" r="20" fill="rgba(201,74,81,.1)" stroke="#c94a51" stroke-width="1.5"/>
+        <text x="700" y="376" text-anchor="middle" fill="#ffa5a9" font-size="8" font-weight="500" font-family="Inter,sans-serif">Retail Txn</text>
+        <text x="700" y="386" text-anchor="middle" fill="#ffa5a9" font-size="8" font-weight="500" font-family="Inter,sans-serif">Banking</text>
+
+        <!-- Acquire compositions -->
+        <circle cx="100" cy="380" r="20" fill="rgba(0,133,93,.1)" stroke="#00855d" stroke-width="1.5"/>
+        <text x="100" y="376" text-anchor="middle" fill="#66e5c5" font-size="8" font-weight="500" font-family="Inter,sans-serif">Origination</text>
+        <text x="100" y="386" text-anchor="middle" fill="#66e5c5" font-size="8" font-weight="500" font-family="Inter,sans-serif">Decisioning</text>
+
+        <circle cx="150" cy="300" r="20" fill="rgba(0,133,93,.1)" stroke="#00855d" stroke-width="1.5"/>
+        <text x="150" y="296" text-anchor="middle" fill="#66e5c5" font-size="8" font-weight="500" font-family="Inter,sans-serif">KYC</text>
+        <text x="150" y="306" text-anchor="middle" fill="#66e5c5" font-size="8" font-weight="500" font-family="Inter,sans-serif">Onboarding</text>
+
+        <!-- DATA SOURCE NODES (dashed border) -->
+        <circle cx="680" cy="200" r="22" fill="rgba(201,74,81,.2)" stroke="#c94a51" stroke-width="1.5" stroke-dasharray="4,2"/>
+        <text x="680" y="196" text-anchor="middle" fill="#ffa5a9" font-size="8" font-weight="600" font-family="Inter,sans-serif">Fraud</text>
+        <text x="680" y="206" text-anchor="middle" fill="#ffa5a9" font-size="8" font-weight="500" font-family="Inter,sans-serif">File</text>
+
+        <circle cx="120" cy="200" r="22" fill="rgba(10,109,230,.2)" stroke="#0a6de6" stroke-width="1.5" stroke-dasharray="4,2"/>
+        <text x="120" y="196" text-anchor="middle" fill="#79a7ff" font-size="8" font-weight="600" font-family="Inter,sans-serif">Reference</text>
+        <text x="120" y="206" text-anchor="middle" fill="#79a7ff" font-size="8" font-weight="500" font-family="Inter,sans-serif">List</text>
+
+        <circle cx="400" cy="480" r="22" fill="rgba(46,196,187,.2)" stroke="#2EC4BB" stroke-width="1.5" stroke-dasharray="4,2"/>
+        <text x="400" y="476" text-anchor="middle" fill="#2EC4BB" font-size="8" font-weight="600" font-family="Inter,sans-serif">Enrichment</text>
+        <text x="400" y="486" text-anchor="middle" fill="#2EC4BB" font-size="8" font-weight="500" font-family="Inter,sans-serif">List</text>
+
+        <circle cx="680" cy="480" r="22" fill="rgba(105,94,204,.2)" stroke="#695ecc" stroke-width="1.5" stroke-dasharray="4,2"/>
+        <text x="680" y="476" text-anchor="middle" fill="#b5acff" font-size="8" font-weight="600" font-family="Inter,sans-serif">Lookup</text>
+        <text x="680" y="486" text-anchor="middle" fill="#b5acff" font-size="8" font-weight="500" font-family="Inter,sans-serif">Table</text>
+
+        <!-- OUTCOME NODES -->
+        <circle cx="560" cy="560" r="24" fill="rgba(255,214,0,.15)" stroke="#ffd600" stroke-width="2"/>
+        <text x="560" y="554" text-anchor="middle" fill="#ffd600" font-size="8" font-weight="700" font-family="Inter,sans-serif">Master</text>
+        <text x="560" y="564" text-anchor="middle" fill="#ffd600" font-size="8" font-weight="700" font-family="Inter,sans-serif">Record</text>
+        <text x="560" y="574" text-anchor="middle" fill="rgba(255,214,0,.6)" font-size="7" font-family="Inter,sans-serif">(Golden)</text>
+
+        <circle cx="240" cy="560" r="24" fill="rgba(255,112,74,.15)" stroke="#ff704a" stroke-width="2"/>
+        <text x="240" y="556" text-anchor="middle" fill="#ff704a" font-size="9" font-weight="700" font-family="Inter,sans-serif">Alert</text>
+        <text x="240" y="568" text-anchor="middle" fill="rgba(255,112,74,.6)" font-size="7" font-family="Inter,sans-serif">Anomaly</text>
+
+        <!-- LEGEND (bottom left of SVG) -->
+        <text x="20" y="590" fill="var(--tx-disabled)" font-size="8" font-family="IBM Plex Mono,monospace">&#9679; Pillar  &#9675; Composition  &#8226; Data Source  &#9733; Outcome</text>
+      </svg>
+
+      <!-- Legend cards below SVG -->
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+        <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--tx-disabled);font-family:'IBM Plex Mono',monospace"><span style="width:8px;height:8px;border-radius:50%;background:#0a6de6;display:inline-block"></span> Manage</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--tx-disabled);font-family:'IBM Plex Mono',monospace"><span style="width:8px;height:8px;border-radius:50%;background:#c94a51;display:inline-block"></span> Protect</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--tx-disabled);font-family:'IBM Plex Mono',monospace"><span style="width:8px;height:8px;border-radius:50%;background:#00855d;display:inline-block"></span> Acquire</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--tx-disabled);font-family:'IBM Plex Mono',monospace;margin-left:12px"><span style="width:8px;height:2px;background:var(--tx-disabled);display:inline-block;border-top:1px dashed var(--tx-disabled)"></span> Data Source</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#ffd600;font-family:'IBM Plex Mono',monospace;margin-left:auto">&#9733; Master Record</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#ff704a;font-family:'IBM Plex Mono',monospace">&#9733; Alert</span>
+      </div>
+    </div>
+
+    <!-- Callout -->
+    <div class="view360-callout" style="margin-top:12px">
+      Source: Batch &amp; real-time transactions &rarr; Composition Tracks. Target: Data sources spanning <strong>Acquire</strong> &rarr; <strong>Manage</strong> &rarr; <strong>Protect</strong> lifecycle producing <strong style="color:#ffd600">Master Records</strong> and <strong style="color:#ff704a">Alerts</strong>.
+    </div>
+  </div>
+
+  <!-- Tables Panel -->
+  <div id="tablesPanel">
+  <div class="summary-bar">
+    <span><strong id="visibleCount">5</strong> tables</span>
+    <span><strong id="totalRecords">13,192</strong> total records</span>
+    <span>Last sync: <strong>Today, 09:41</strong></span>
+  </div>
+  <div id="tileView" class="tiles-grid"></div>
+  <div id="listView" class="list-wrap hidden">
+    <table class="list-table">
+      <thead><tr>
+        <th class="th-icon"></th>
+        <th class="sortable" onclick="sortBy('name')">Name <span class="sort-ind" id="sort-name">&#8693;</span></th>
+        <th>Description</th>
+        <th class="sortable th-records" onclick="sortBy('records')">Records <span class="sort-ind" id="sort-records">&#8693;</span></th>
+        <th>Status</th>
+        <th class="sortable" onclick="sortBy('updated')">Updated <span class="sort-ind" id="sort-updated">&#8693;</span></th>
+        <th class="th-arrow"></th>
+      </tr></thead>
+      <tbody id="listBody"></tbody>
+    </table>
+    <div id="listEmpty" class="no-results hidden">
+      <div class="no-results-icon">&#8856;</div>
+      <div class="no-results-title">No tables match your filter</div>
+      <div class="no-results-desc">Try a different search term or clear the filter</div>
+    </div>
+    <div class="pagination" id="pagination">
+      <span>Items Per Page <select id="pageSize" onchange="render()"><option>10</option><option>25</option><option>50</option><option selected>200</option></select></span>
+      <span id="pageInfo">1-5 of 5</span>
+      <div class="pagination-nav">
+        <button disabled>&lsaquo;</button>
+        <button disabled>&rsaquo;</button>
+      </div>
+    </div>
+  </div>
+  </div><!-- /tablesPanel -->
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TABLES=[
+{id:'reference-list',name:'Reference List',desc:'Core lookup values used for data standardisation and cross-referencing across all IRIS modules.',icon:'<i class="fi-dataset fico-icon"></i>',accentColor:'#fbfbfb',accentBg:'rgba(10,109,230,.15)',barColor:'#0a6de6',records:1204,status:'publish',updated:'2026-03-18',updatedLabel:'Today',owner:'Data Ops',tags:['core','lookup'],spark:[3,5,4,7,6,8,7,9]},
+{id:'data-enrichment',name:'Data Enrichment',desc:'Supplemental attributes appended to entity profiles during intake processing and KYC workflows.',icon:'<i class="fi-dataset fico-icon"></i>',accentColor:'#fbfbfb',accentBg:'rgba(0,133,93,.15)',barColor:'#00855d',records:3412,status:'publish',updated:'2026-03-17',updatedLabel:'Yesterday',owner:'KYC Team',tags:['enrichment','kyc'],spark:[4,6,5,7,8,7,9,8]},
+{id:'fraud-file',name:'Fraud File',desc:'Known fraud indicators, compromised identities, and flagged account patterns for real-time screening.',icon:'<i class="fi-shield fico-icon"></i>',accentColor:'#fbfbfb',accentBg:'rgba(201,74,81,.15)',barColor:'#c94a51',records:892,status:'draft',updated:'2026-03-15',updatedLabel:'Mar 15',owner:'Fraud Risk',tags:['fraud','screening','sensitive'],spark:[1,2,1,3,2,3,2,4]},
+{id:'pep-list',name:'PEP List',desc:'Politically Exposed Persons database maintained in compliance with global AML regulatory requirements.',icon:'<i class="fi-policy fico-icon"></i>',accentColor:'#fbfbfb',accentBg:'rgba(105,94,204,.15)',barColor:'#695ecc',records:2184,status:'archive',updated:'2026-03-12',updatedLabel:'Mar 12',owner:'Compliance',tags:['aml','pep','regulatory'],spark:[6,5,4,3,2,2,1,1]},
+{id:'sanctions',name:'Sanctions',desc:'OFAC, UN, EU and HMT sanctioned entities list \u2014 auto-synced daily from authoritative sources.',icon:'<i class="fi-policy fico-icon"></i>',accentColor:'#fbfbfb',accentBg:'rgba(204,171,0,.15)',barColor:'#ccab00',records:5500,status:'publish',updated:'2026-03-18',updatedLabel:'Today',owner:'Compliance',tags:['sanctions','ofac','regulatory'],spark:[5,6,7,6,8,7,9,10]},
+{id:'eu-sanctions',name:'EU Sanctions List',desc:'European Union consolidated sanctions list for compliance screening across all EU member states.',icon:'<i class="fi-policy fico-icon"></i>',accentColor:'#fbfbfb',accentBg:'rgba(204,171,0,.15)',barColor:'#ccab00',records:28400,status:'publish',updated:'2026-03-28',updatedLabel:'Mar 28',owner:'EU Compliance',tags:['sanctions','eu','regulatory'],spark:[4,5,6,7,5,8,6,9]},
+{id:'pep-screening',name:'PEP Screening',desc:'Enhanced due diligence screening list for Politically Exposed Persons across global jurisdictions.',icon:'<i class="fi-policy fico-icon"></i>',accentColor:'#fbfbfb',accentBg:'rgba(105,94,204,.15)',barColor:'#695ecc',records:45200,status:'publish',updated:'2026-04-01',updatedLabel:'Apr 1',owner:'KYC',tags:['pep','kyc','screening'],spark:[3,4,5,6,7,8,7,10]},
+{id:'pricing-table',name:'Pricing Table',desc:'Dynamic mortgage rate pricing grid used for automated loan origination decisioning.',icon:'<i class="fi-dataset fico-icon"></i>',accentColor:'#fbfbfb',accentBg:'rgba(10,109,230,.15)',barColor:'#0a6de6',records:1200,status:'draft',updated:'2026-04-10',updatedLabel:'Apr 10',owner:'Mortgage Pricing',tags:['pricing','mortgage','rates'],spark:[2,1,3,2,1,3,2,4]},
+{id:'ofac-sdn',name:'OFAC-SDN',desc:'US Treasury OFAC Specially Designated Nationals list \u2014 updated daily for sanctions compliance.',icon:'<i class="fi-shield fico-icon"></i>',accentColor:'#fbfbfb',accentBg:'rgba(201,74,81,.15)',barColor:'#c94a51',records:12800,status:'publish',updated:'2026-04-05',updatedLabel:'Apr 5',owner:'US Compliance',tags:['ofac','sdn','sanctions'],spark:[5,7,6,8,7,9,8,10]},
+{id:'adverse-media',name:'Adverse Media',desc:'Negative news and adverse media screening list aggregated from global media sources.',icon:'<i class="fi-shield fico-icon"></i>',accentColor:'#fbfbfb',accentBg:'rgba(201,74,81,.15)',barColor:'#c94a51',records:8900,status:'draft',updated:'2026-04-03',updatedLabel:'Apr 3',owner:'Risk Management',tags:['media','risk','screening'],spark:[1,3,2,4,2,3,1,3]},
+{id:'branch-rate',name:'Branch Rate Schedule',desc:'Branch-specific rate schedules for dynamic pricing across retail lending products.',icon:'<i class="fi-dataset fico-icon"></i>',accentColor:'#fbfbfb',accentBg:'rgba(0,133,93,.15)',barColor:'#00855d',records:340,status:'publish',updated:'2026-04-08',updatedLabel:'Apr 8',owner:'Dynamic Pricing',tags:['pricing','rates','branches'],spark:[4,5,6,5,7,6,8,7]},
+{id:'customer-segments',name:'Customer Segments',desc:'Segmentation reference data for analytics-driven customer classification and targeting.',icon:'<i class="fi-pie_chart fico-icon"></i>',accentColor:'#fbfbfb',accentBg:'rgba(105,94,204,.15)',barColor:'#695ecc',records:5600,status:'archive',updated:'2026-02-15',updatedLabel:'Feb 15',owner:'Analytics',tags:['analytics','segments','classification'],spark:[7,6,5,4,3,2,2,1]},
+{id:'pricing-list',name:'Pricing List',desc:'Rate lookup tables for product pricing',icon:'<i class="fi-diamond fico-icon"></i>',accentColor:'#ffde33',accentBg:'rgba(255,222,51,.15)',barColor:'#ccab00',records:890,status:'publish',updated:'2026-04-10',updatedLabel:'Apr 10',owner:'Pricing Ops',tags:['pricing','rates'],spark:[3,5,4,6,7,5,8,7]},
+{id:'mortgage-rates',name:'Mortgage Rates',desc:'Current and historical mortgage rate schedules',icon:'<i class="fi-business_composability fico-icon"></i>',accentColor:'#79a7ff',accentBg:'rgba(121,167,255,.15)',barColor:'#0a6de6',records:1540,status:'publish',updated:'2026-04-11',updatedLabel:'Yesterday',owner:'Lending',tags:['mortgage','rates'],spark:[2,4,5,6,7,8,9,8]},
+{id:'do-not-call',name:'Do Not Call List',desc:'Restricted contact numbers for compliance',icon:'<i class="fi-policy fico-icon"></i>',accentColor:'#ffa5a9',accentBg:'rgba(255,165,169,.15)',barColor:'#c94a51',records:24800,status:'publish',updated:'2026-04-08',updatedLabel:'Apr 8',owner:'Compliance',tags:['dnc','regulatory'],spark:[6,5,7,6,8,7,9,8]},
+{id:'cb-management',name:'CB Management',desc:'Chargeback management reference data',icon:'<i class="fi-mode_heat fico-icon"></i>',accentColor:'#b5acff',accentBg:'rgba(181,172,255,.15)',barColor:'#695ecc',records:3200,status:'publish',updated:'2026-04-05',updatedLabel:'Apr 5',owner:'Disputes',tags:['chargeback','disputes'],spark:[4,6,5,7,6,8,7,9]},
+{id:'currency-exchange',name:'Currency Exchange Rates',desc:'Daily FX rates for multi-currency transactions',icon:'<i class="fi-play_circle fico-icon"></i>',accentColor:'#66e5c5',accentBg:'rgba(102,229,197,.15)',barColor:'#00855d',records:420,status:'publish',updated:'2026-04-12',updatedLabel:'Today',owner:'Treasury',tags:['fx','currency'],spark:[5,7,6,8,9,7,10,9]},
+{id:'aml-watch-list',name:'AML Watch List',desc:'Anti-money laundering sanctions screening list',icon:'<i class="fi-shield fico-icon"></i>',accentColor:'#ffa5a9',accentBg:'rgba(255,165,169,.15)',barColor:'#c94a51',records:52100,status:'publish',updated:'2026-04-11',updatedLabel:'Yesterday',owner:'AML Ops',tags:['aml','sanctions'],spark:[4,6,7,8,7,9,8,10]},
+{id:'vendor-risk',name:'Vendor Risk Registry',desc:'Third-party vendor risk assessment data',icon:'<i class="fi-description fico-icon"></i>',accentColor:'#ffde33',accentBg:'rgba(255,222,51,.15)',barColor:'#ccab00',records:780,status:'draft',updated:'2026-04-03',updatedLabel:'Apr 3',owner:'Procurement',tags:['vendor','risk'],spark:[2,3,1,2,3,2,1,3]},
+{id:'employee-screening',name:'Employee Screening',desc:'Internal employee background check reference',icon:'<i class="fi-person fico-icon"></i>',accentColor:'#b5acff',accentBg:'rgba(181,172,255,.15)',barColor:'#695ecc',records:4500,status:'publish',updated:'2026-03-28',updatedLabel:'Mar 28',owner:'HR',tags:['hr','screening'],spark:[3,4,5,6,5,7,6,8]},
+{id:'trade-compliance',name:'Trade Compliance',desc:'Export control and trade sanctions data',icon:'<i class="fi-deployed_code fico-icon"></i>',accentColor:'#79a7ff',accentBg:'rgba(121,167,255,.15)',barColor:'#0a6de6',records:18900,status:'publish',updated:'2026-04-09',updatedLabel:'Apr 9',owner:'Trade Ops',tags:['trade','export'],spark:[5,6,7,8,6,9,7,10]},
+{id:'insurance-claims',name:'Insurance Claims',desc:'Claims reference data for fraud detection',icon:'<i class="fi-pie_chart fico-icon"></i>',accentColor:'#66e5c5',accentBg:'rgba(102,229,197,.15)',barColor:'#00855d',records:8700,status:'draft',updated:'2026-04-01',updatedLabel:'Apr 1',owner:'Claims',tags:['insurance','claims'],spark:[1,2,3,2,4,3,2,4]}
+];
+let currentView='tile',statusFilter='all',sortKey=null,sortDir=1;
+
+function toggleTheme(){
+  const html=document.documentElement;
+  const isDark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',isDark?'light':'dark');
+  document.getElementById('themeIcon').className=isDark?'fi-light_mode fico-icon':'fi-dark_mode fico-icon';
+  document.getElementById('themeLabel').textContent=isDark?'Dark Mode':'Light Mode';
+}
+function toggleSidebar(){
+  const sb=document.querySelector('.sidebar');
+  const mn=document.querySelector('.main');
+  const btn=document.getElementById('collapseBtn');
+  sb.classList.toggle('collapsed');
+  const isCollapsed=sb.classList.contains('collapsed');
+  mn.style.marginLeft=isCollapsed?'52px':'220px';
+  btn.innerHTML=isCollapsed?'<i class="fi-arrow_menu_open fico-icon" id="collapseIcon"></i>':'<i class="fi-arrow_menu_close fico-icon" id="collapseIcon"></i> Collapse';
+}
+function setView(v){currentView=v;document.getElementById('tileView').classList.toggle('hidden',v!=='tile');document.getElementById('listView').classList.toggle('hidden',v!=='list');document.getElementById('btnTile').classList.toggle('active',v==='tile');document.getElementById('btnList').classList.toggle('active',v==='list');render()}
+function setStatusFilter(el){statusFilter=el.dataset.status;document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');applyFilters()}
+function sortBy(key){if(sortKey===key)sortDir*=-1;else{sortKey=key;sortDir=1}document.querySelectorAll('.sort-ind').forEach(s=>{s.textContent='\u21D5';s.classList.remove('active')});const ind=document.getElementById('sort-'+key);if(ind){ind.textContent=sortDir===1?'\u2191':'\u2193';ind.classList.add('active')}render()}
+function applyFilters(){render()}
+function getFiltered(){const q=document.getElementById('searchInput').value.trim().toLowerCase();let data=TABLES.filter(t=>{const ms=!q||t.name.toLowerCase().includes(q)||t.desc.toLowerCase().includes(q)||t.tags.some(tag=>tag.includes(q))||t.owner.toLowerCase().includes(q);return ms&&(statusFilter==='all'||t.status===statusFilter)});if(sortKey)data=[...data].sort((a,b)=>{let va=a[sortKey],vb=b[sortKey];return typeof va==='string'?va.localeCompare(vb)*sortDir:(va-vb)*sortDir});return data}
+function badgeHTML(s){const m={publish:['badge-publish','Published'],draft:['badge-draft','Draft'],archive:['badge-archive','Archived']};const[c,l]=m[s]||['badge-archive',s];return`<span class="badge ${c}"><span class="badge-dot"></span>${l}</span>`}
+function render(){const f=getFiltered();document.getElementById('visibleCount').textContent=f.length;document.getElementById('totalRecords').textContent=f.reduce((s,t)=>s+t.records,0).toLocaleString();const pi=document.getElementById('pageInfo');if(pi)pi.textContent=f.length?`1-${f.length} of ${f.length}`:'0 of 0';if(currentView==='tile')renderTiles(f);else renderList(f)}
+function renderTiles(f){const c=document.getElementById('tileView');if(!f.length){c.innerHTML='<div style="grid-column:1/-1" class="no-results"><div class="no-results-icon">\u2298</div><div class="no-results-title">No tables match your filter</div><div class="no-results-desc">Try a different search term or clear the filter</div></div>';return}c.innerHTML=f.map((t,i)=>`<a class="tile" href="iris-table-v4.html" title="Open ${t.name}" style="--tile-accent:${t.barColor};animation-delay:${i*.04}s"><div class="tile-head"><div class="tile-icon" style="background:${t.accentBg};color:${t.accentColor}">${t.icon}</div>${badgeHTML(t.status)}</div><div class="tile-name">${t.name}</div><div class="tile-desc">${t.desc}</div><div class="tile-meta"><div class="tile-meta-item"><span>Records</span><strong>${t.records.toLocaleString()}</strong></div><div class="tile-meta-item"><span>Owner</span><strong style="font-family:inherit;font-size:12px">${t.owner}</strong></div><div class="tile-meta-item"><span>Updated</span><strong style="font-family:inherit;font-size:12px">${t.updatedLabel}${sparkSVG(t.spark,t.barColor)}</strong></div></div><div class="tile-footer"><span class="tile-tags">${t.tags.map(tag=>'<span style="display:inline-flex;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;background:rgba(10,109,230,.12);color:var(--tx-link);font-family:IBM Plex Mono,monospace">'+tag+'</span>').join(' ')}</span><span class="tile-arrow">\u2192</span></div></a>`).join('')}
+function renderList(f){const tb=document.getElementById('listBody'),em=document.getElementById('listEmpty');if(!f.length){tb.innerHTML='';em.classList.remove('hidden');return}em.classList.add('hidden');tb.innerHTML=f.map((t,i)=>`<tr onclick="location.href='iris-table-v4.html'" style="animation-delay:${i*.04}s"><td class="td-icon"><div class="td-icon-inner" style="background:${t.accentBg};color:${t.accentColor}">${t.icon}</div></td><td><div class="td-name">${t.name}</div><div class="td-owner">${t.owner}</div></td><td style="max-width:320px"><div class="td-desc">${t.desc}</div></td><td class="td-records">${t.records.toLocaleString()}</td><td>${badgeHTML(t.status)}</td><td class="td-updated">${t.updatedLabel}${sparkSVG(t.spark,t.barColor)}</td><td class="td-arrow">\u2192</td></tr>`).join('')}
+function switchTab(tab){
+  const panels={tables:'tablesPanel',insights:'insightsPanel','360':'view360Panel'};
+  const btns={tables:'tabRefTables',insights:'tabInsights','360':'tab360'};
+  Object.values(panels).forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('hidden')});
+  Object.values(btns).forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('active')});
+  const activePanel=document.getElementById(panels[tab]);
+  const activeBtn=document.getElementById(btns[tab]);
+  if(activePanel)activePanel.classList.remove('hidden');
+  if(activeBtn)activeBtn.classList.add('active');
+}
+
+/* Mercury Insights: collapsible rows */
+function toggleInsightRow(el){el.classList.toggle('expanded')}
+function toggleAIInsights(){var p=document.getElementById('aiInsightsPanel');p.style.display=p.style.display==='none'?'block':'none'}
+
+/* 360 View: spider web visualization (static SVG, no JS needed) */
+
+/* Sparkline SVG helper */
+function sparkSVG(data,color){
+  const w=50,h=16,max=Math.max(...data),min=Math.min(...data);
+  const range=max-min||1;
+  const pts=data.map((v,i)=>`${(i/(data.length-1))*w},${h-((v-min)/range)*h}`).join(' ');
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="vertical-align:middle;margin-left:6px"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+let toastTmr;function showToast(msg,type){type=type||'info';const el=document.getElementById('toast');el.innerHTML=(type==='warning'?'&#9888;':'&#8505;')+' '+msg;el.className='toast show '+type;clearTimeout(toastTmr);toastTmr=setTimeout(()=>el.classList.remove('show'),4000)}
+render();
+</script>
+</body>
+</html>

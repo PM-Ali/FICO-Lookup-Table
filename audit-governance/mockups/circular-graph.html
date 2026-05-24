@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Actor–Asset Relationship Graph</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0b1520; color: #e2e8f0; font-family: Inter, sans-serif; }
+
+  .header { padding: 20px 24px 0; }
+  .header h1 { font-size: 16px; font-weight: 600; color: #fff; }
+  .header .sub { font-size: 12px; color: #64748b; margin-top: 3px; }
+
+  .legend {
+    display: flex; gap: 20px; padding: 12px 24px; flex-wrap: wrap;
+    border-bottom: 1px solid #1e2d40;
+  }
+  .leg-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #94a3b8; }
+  .leg-dot  { width: 10px; height: 10px; border-radius: 50%; }
+
+  #graph { width: 100%; height: calc(100vh - 110px); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Actor – Asset Relationship Network</h1>
+  <div class="sub">Platform Governance · Circular layout · Hover nodes and edges for detail</div>
+</div>
+
+<div class="legend">
+  <div class="leg-item"><div class="leg-dot" style="background:#2EC4BB"></div> System Actor</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#F4956A"></div> Human Actor</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#fbbf24;border:2px solid #fff"></div> Shared Asset (multi-actor)</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#3b82f6"></div> Hotlist Asset</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#a78bfa"></div> Feature Asset</div>
+  <div class="leg-item" style="color:#34d399">── Create &nbsp;</div>
+  <div class="leg-item" style="color:#2EC4BB">── Update &nbsp;</div>
+  <div class="leg-item" style="color:#f87171">── Delete</div>
+</div>
+
+<div id="graph"></div>
+
+<script>
+const nodes = [
+  // ── System Actors ─────────────────────────────
+  {
+    id: 'hotlist-resiliency-test',
+    name: 'hotlist-resiliency-test',
+    symbolSize: 42,
+    category: 0,
+    label: { show: true },
+    tooltip: { formatter: 'System Actor\n1 asset touched\n15 events' }
+  },
+  {
+    id: 'feat-authoring-svc',
+    name: 'feat-authoring-svc',
+    symbolSize: 52,
+    category: 0,
+    label: { show: true },
+    tooltip: { formatter: 'System Actor\n28 assets touched\n158 events' }
+  },
+
+  // ── Human Actors ──────────────────────────────
+  {
+    id: 'alikhan',
+    name: 'alikhan@fico.com',
+    symbolSize: 36,
+    category: 1,
+    label: { show: true }
+  },
+  {
+    id: 'macbelniak',
+    name: 'macbelniak@fico.com',
+    symbolSize: 30,
+    category: 1,
+    label: { show: true }
+  },
+  {
+    id: 'featuresplatformadmin',
+    name: 'featuresplatformadmin',
+    symbolSize: 28,
+    category: 1,
+    label: { show: true }
+  },
+
+  // ── Shared Asset (touched by 2+ actors) ───────
+  {
+    id: 'HotlistBlockedCountries',
+    name: 'HotlistBlockedCountries',
+    symbolSize: 48,
+    category: 2,
+    symbol: 'diamond',
+    label: { show: true, fontWeight: 'bold' },
+    itemStyle: { borderColor: '#fff', borderWidth: 2 }
+  },
+
+  // ── Hotlist Assets ────────────────────────────
+  {
+    id: 'hotlist-feature-733b',
+    name: 'Hotlist-733b\n(alikhan)',
+    symbolSize: 22,
+    category: 3,
+    label: { show: true, fontSize: 10 }
+  },
+
+  // ── Feature Asset Batches ─────────────────────
+  {
+    id: 'feat-svc-create-batch',
+    name: 'Features Created\n(svc ×20)',
+    symbolSize: 38,
+    category: 4,
+    symbol: 'roundRect',
+    label: { show: true, fontSize: 10 }
+  },
+  {
+    id: 'feat-svc-delete-batch',
+    name: 'Features Deleted\n(svc ×5)',
+    symbolSize: 30,
+    category: 4,
+    symbol: 'roundRect',
+    label: { show: true, fontSize: 10 }
+  },
+  {
+    id: 'feat-ali-batch',
+    name: 'Features\n(alikhan ×7)',
+    symbolSize: 26,
+    category: 4,
+    symbol: 'roundRect',
+    label: { show: true, fontSize: 10 }
+  },
+  {
+    id: 'feat-admin-batch',
+    name: 'Features\n(admin ×3)',
+    symbolSize: 22,
+    category: 4,
+    symbol: 'roundRect',
+    label: { show: true, fontSize: 10 }
+  },
+];
+
+const links = [
+  // hotlist-resiliency-test
+  { source: 'hotlist-resiliency-test', target: 'HotlistBlockedCountries', value: 8,  lineStyle: { color: '#34d399', width: 3 }, label: { show: true, formatter: 'Create×5\nUpdate×5\nDelete×5' } },
+
+  // feat-authoring-svc
+  { source: 'feat-authoring-svc',      target: 'HotlistBlockedCountries', value: 12, lineStyle: { color: '#34d399', width: 3 }, label: { show: true, formatter: 'Create+Update+Delete' } },
+  { source: 'feat-authoring-svc',      target: 'feat-svc-create-batch',   value: 20, lineStyle: { color: '#34d399', width: 2 }, label: { show: false } },
+  { source: 'feat-authoring-svc',      target: 'feat-svc-delete-batch',   value: 5,  lineStyle: { color: '#f87171', width: 2 }, label: { show: false } },
+
+  // alikhan
+  { source: 'alikhan',                 target: 'HotlistBlockedCountries', value: 0,  lineStyle: { color: '#64748b', width: 1, type: 'dashed' }, label: { show: false } },
+  { source: 'alikhan',                 target: 'hotlist-feature-733b',    value: 4,  lineStyle: { color: '#34d399', width: 2 }, label: { show: false } },
+  { source: 'alikhan',                 target: 'feat-ali-batch',          value: 7,  lineStyle: { color: '#2EC4BB', width: 2 }, label: { show: false } },
+
+  // featuresplatformadmin
+  { source: 'featuresplatformadmin',   target: 'feat-admin-batch',        value: 3,  lineStyle: { color: '#34d399', width: 1 }, label: { show: false } },
+];
+
+const categories = [
+  { name: 'System Actor',      itemStyle: { color: '#2EC4BB' } },
+  { name: 'Human Actor',       itemStyle: { color: '#F4956A' } },
+  { name: 'Shared Asset',      itemStyle: { color: '#fbbf24' } },
+  { name: 'Hotlist Asset',     itemStyle: { color: '#3b82f6' } },
+  { name: 'Feature Asset',     itemStyle: { color: '#a78bfa' } },
+];
+
+echarts.init(document.getElementById('graph')).setOption({
+  backgroundColor: '#0b1520',
+  tooltip: {
+    trigger: 'item',
+    backgroundColor: '#1e2d40',
+    borderColor: '#2a3f55',
+    textStyle: { color: '#e2e8f0', fontSize: 12 },
+    formatter: p => {
+      if (p.dataType === 'edge') {
+        return `<b>${p.data.source}</b><br>→ <b>${p.data.target}</b><br>ops: ${p.data.value}`;
+      }
+      return `<b>${p.data.name}</b><br>Category: ${categories[p.data.category]?.name}`;
+    }
+  },
+  legend: { show: false },
+  animationDuration: 1500,
+  animationEasingUpdate: 'quinticInOut',
+  series: [{
+    type: 'graph',
+    layout: 'circular',
+    circular: { rotateLabel: true },
+    data: nodes,
+    links: links,
+    categories: categories,
+    roam: true,
+    focusNodeAdjacency: true,
+    itemStyle: { borderColor: '#0b1520', borderWidth: 2 },
+    label: {
+      show: true,
+      position: 'right',
+      color: '#e2e8f0',
+      fontSize: 11,
+      formatter: '{b}'
+    },
+    lineStyle: {
+      opacity: 0.7,
+      width: 2,
+      curveness: 0.3
+    },
+    emphasis: {
+      focus: 'adjacency',
+      lineStyle: { width: 4 },
+      label: { fontSize: 13, fontWeight: 'bold' }
+    }
+  }]
+});
+</script>
+</body>
+</html>

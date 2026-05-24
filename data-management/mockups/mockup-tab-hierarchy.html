@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup: Data Management Tab Hierarchy</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--sf-primary:#101b22;--sf-container:#16252f;--sf-raised:#1c2e3d;--sf-hover:#1a3a5c;--tx-primary:#fbfbfb;--tx-secondary:#d0d6da;--tx-disabled:#5e707a;--tx-link:#79a7ff;--sk-primary:#5e707a;--sk-focus:#aac5fb;--fl-success:#66e5c5;--fl-info:#b5acff;--fl-danger:#ffa5a9;--fl-caution:#ffde33}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf-primary);color:var(--tx-primary);font-family:'Outfit',sans-serif;font-size:14px;line-height:1.5;padding:32px;max-width:1100px;margin:0 auto}
+h1{font-family:'Inter',sans-serif;font-size:20px;font-weight:600;margin-bottom:8px}
+h2{font-family:'Inter',sans-serif;font-size:16px;font-weight:600;margin:32px 0 12px;color:var(--fl-info)}
+h3{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:var(--tx-secondary);margin:20px 0 8px;text-transform:uppercase;letter-spacing:.08em}
+p{color:var(--tx-secondary);font-size:13px;margin-bottom:16px}
+.subtitle{color:var(--tx-disabled);font-size:12px;margin-bottom:24px}
+
+.option-card{background:var(--sf-container);border:2px solid var(--sk-primary);border-radius:12px;padding:24px;margin-bottom:20px;cursor:pointer;transition:all .15s}
+.option-card:hover{border-color:var(--sk-focus);background:var(--sf-raised)}
+.option-card.selected{border-color:var(--tx-link);background:var(--sf-hover)}
+.option-label{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.option-letter{width:28px;height:28px;border-radius:6px;background:var(--sf-raised);border:1px solid var(--sk-primary);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--tx-link)}
+.option-title{font-family:'Inter',sans-serif;font-size:15px;font-weight:600}
+
+/* Tab mockups */
+.mock-tabs{display:flex;gap:0;border-bottom:2px solid var(--sk-primary);margin:16px 0 12px}
+.mock-tab{padding:10px 16px;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;color:var(--tx-disabled);border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.mock-tab.active{color:var(--tx-link);border-bottom-color:#0a6de6;font-weight:600}
+.mock-tab .arrow{font-size:10px;margin-left:4px;color:var(--tx-disabled)}
+
+.mock-subtabs{display:flex;gap:0;border-bottom:1px solid rgba(94,112,122,.3);margin:0 0 12px;padding-left:16px}
+.mock-subtab{padding:8px 14px;font-size:12px;color:var(--tx-disabled);border-bottom:2px solid transparent;margin-bottom:-1px}
+.mock-subtab.active{color:var(--fl-success);border-bottom-color:var(--fl-success)}
+
+.mock-content{background:var(--sf-raised);border-radius:8px;padding:16px;margin:8px 0;font-size:12px;color:var(--tx-disabled);font-family:'JetBrains Mono',monospace;min-height:60px;display:flex;align-items:center;justify-content:center}
+
+.flow-diagram{display:flex;align-items:center;gap:8px;margin:12px 0;flex-wrap:wrap}
+.flow-step{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:6px;padding:8px 14px;font-size:11px;font-weight:600;color:var(--tx-primary)}
+.flow-step.action{border-color:var(--tx-link);color:var(--tx-link)}
+.flow-step.test{border-color:var(--fl-caution);color:var(--fl-caution)}
+.flow-step.monitor{border-color:var(--fl-success);color:var(--fl-success)}
+.flow-arrow{color:var(--tx-disabled);font-size:14px}
+
+.pros-cons{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.pros,.cons{background:var(--sf-raised);border-radius:8px;padding:12px 16px;font-size:12px}
+.pros h4{color:var(--fl-success);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.cons h4{color:var(--fl-danger);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.pros li,.cons li{color:var(--tx-secondary);margin-left:14px;margin-bottom:3px;font-size:11px}
+
+.divider{height:1px;background:var(--sk-primary);margin:32px 0;opacity:.4}
+</style>
+</head>
+<body>
+
+<h1>Data Management — Tab Hierarchy Redesign</h1>
+<p class="subtitle">How should we restructure the tabs to fit "Endpoint + Smoke Test" alongside monitoring?</p>
+
+<h2>Option A: Flat tabs with Unprocessed folded into Reconciliation</h2>
+<div class="option-card" onclick="this.classList.toggle('selected')">
+<div class="option-label"><span class="option-letter">A</span><span class="option-title">3 Top-Level Tabs (Endpoint · Reconciliation · SLA)</span></div>
+
+<div class="mock-tabs">
+  <div class="mock-tab">Endpoint</div>
+  <div class="mock-tab active">Reconciliation</div>
+  <div class="mock-tab">SLA</div>
+</div>
+<div class="mock-subtabs">
+  <div class="mock-subtab active">Overview</div>
+  <div class="mock-subtab">Unprocessed</div>
+</div>
+<div class="mock-content">Reconciliation contains Overview (current stat pills + table) and Unprocessed as sub-tabs</div>
+
+<p style="margin-top:12px;font-size:12px;color:var(--tx-secondary)"><strong>Endpoint tab:</strong> Configure + Smoke Test in one view<br><strong>Reconciliation tab:</strong> Sub-tabs for per-step breakdown (current) and unprocessed/error data<br><strong>SLA tab:</strong> Gauges + scorecard (unchanged)</p>
+</div>
+
+<h2>Option B: Grouped hierarchy with parent tabs</h2>
+<div class="option-card" onclick="this.classList.toggle('selected')">
+<div class="option-label"><span class="option-letter">B</span><span class="option-title">2 Parent Groups: Setup · Monitor</span></div>
+
+<div class="mock-tabs">
+  <div class="mock-tab active">Setup <span class="arrow">▾</span></div>
+  <div class="mock-tab">Monitor <span class="arrow">▾</span></div>
+</div>
+<div class="mock-subtabs">
+  <div class="mock-subtab active">Endpoint Config</div>
+  <div class="mock-subtab">Smoke Test</div>
+</div>
+<div class="mock-content">Setup → Endpoint Config | Smoke Test<br>Monitor → Overview | Reconciliation | Unprocessed | SLA</div>
+
+<p style="margin-top:12px;font-size:12px;color:var(--tx-secondary)"><strong>Setup group:</strong> Endpoint configuration + Smoke test as sub-tabs<br><strong>Monitor group:</strong> All current tabs (Overview, Reconciliation, Unprocessed, SLA)<br>Clean separation: write actions vs read-only monitoring</p>
+</div>
+
+<h2>Option C: Single flow with Endpoint as first tab</h2>
+<div class="option-card" onclick="this.classList.toggle('selected')">
+<div class="option-label"><span class="option-letter">C</span><span class="option-title">4 Tabs: Endpoint · Reconciliation · Unprocessed · SLA</span></div>
+
+<div class="mock-tabs">
+  <div class="mock-tab active">Endpoint</div>
+  <div class="mock-tab">Reconciliation</div>
+  <div class="mock-tab">Unprocessed</div>
+  <div class="mock-tab">SLA</div>
+</div>
+<div class="mock-content">Endpoint tab = Configure + Test in one page (split panel or wizard)<br>Remove Overview tab — fold stat pills into Reconciliation header</div>
+
+<p style="margin-top:12px;font-size:12px;color:var(--tx-secondary)"><strong>Endpoint tab:</strong> Top section = config form, bottom section = smoke test results<br><strong>Reconciliation tab:</strong> Absorbs current Overview pills + per-step table<br><strong>Unprocessed:</strong> Stays separate (error detail view)<br><strong>SLA:</strong> Unchanged</p>
+</div>
+
+<div class="divider"></div>
+
+<h2>Endpoint + Smoke Test Flow (all options share this)</h2>
+<div class="flow-diagram">
+  <div class="flow-step action">Configure Endpoint</div>
+  <span class="flow-arrow">→</span>
+  <div class="flow-step test">Run Smoke Test</div>
+  <span class="flow-arrow">→</span>
+  <div class="flow-step test">Validate Response</div>
+  <span class="flow-arrow">→</span>
+  <div class="flow-step monitor">Auto-register for Monitoring</div>
+</div>
+<p style="font-size:11px;color:var(--tx-disabled);margin-top:8px">Smoke test transaction is transient — not persisted in metrics or data stores. Only validates the pipeline is functional.</p>
+
+<div class="divider"></div>
+
+<h3>My Recommendation</h3>
+<p><strong>Option A</strong> — Keeps the tab bar clean (3 tabs), naturally groups related monitoring (Overview + Unprocessed under Reconciliation), and gives Endpoint its own prominent first-tab position. The sub-tab pattern is already proven in the existing design.</p>
+
+</body>
+</html>

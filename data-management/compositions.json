@@ -1,0 +1,26 @@
+[
+  {
+    "id":      "dply-383f8a6f-437b-11f1-bc07-026fa10c9870",
+    "label":   "FeaturePerfEP-0006",
+    "grafana": "0002",
+    "endpoint": "FeaturePerfEP"
+  },
+  {
+    "id":      "dply-3a33dc92-49a5-11f1-9432-ea528ea1f918",
+    "label":   "Bank-0001",
+    "grafana": "0003",
+    "endpoint": "Bank"
+  },
+  {
+    "id":      "dply-96d0ca92-50c3-11f1-af82-36fae470c57b",
+    "label":   "New-Bank-0001",
+    "grafana": "0003",
+    "endpoint": "Bank"
+  },
+  {
+    "id":      "dply-3b10c4bc-509e-11f1-af82-36fae470c57b",
+    "label":   "m0perf",
+    "grafana": "0003",
+    "endpoint": "m0perf"
+  }
+]

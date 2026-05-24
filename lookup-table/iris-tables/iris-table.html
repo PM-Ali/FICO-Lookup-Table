@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IRIS Data Table</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    /* IRIS Design Tokens — Dark Mode */
+    :root {
+      --surface-primary:       #101b22;
+      --surface-container:     #16252f;
+      --surface-disabled:      #304552;
+      --surface-hover:         #1a3a5c;
+      --text-primary:          #fbfbfb;
+      --text-secondary:        #d0d6da;
+      --text-disabled:         #5e707a;
+      --text-link:             #79a7ff;
+      --text-danger:           #ffa5a9;
+      --stroke-primary:        #5e707a;
+      --stroke-focus:          #aac5fb;
+      --stroke-danger:         #ffa5a9;
+      --fill-success:          #66e5c5;
+      --fill-danger:           #ffa5a9;
+      --fill-info:             #b5acff;
+      --btn-primary:           #0a6de6;
+      --btn-primary-hover:     #6395f8;
+      --btn-primary-active:    #2056c3;
+      --btn-danger:            #c94a51;
+      --space-2xs: 4px;
+      --space-xs:  8px;
+      --space-sm:  12px;
+      --space-md:  16px;
+      --space-lg:  24px;
+      --radius-xs: 4px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--surface-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      line-height: 20px;
+      min-height: 100vh;
+      padding: var(--space-lg);
+    }
+
+    .app { max-width: 1100px; margin: 0 auto; }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid var(--stroke-primary);
+    }
+    .header-title { font-size: 20px; font-weight: 600; line-height: 26px; }
+    .header-sub   { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .header-actions { display: flex; gap: var(--space-xs); flex-wrap: wrap; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--radius-xs); border: none;
+      font-family: inherit; font-size: 14px; font-weight: 600; line-height: 20px;
+      cursor: pointer; white-space: nowrap; transition: background 0.12s;
+    }
+    .btn-primary { background: var(--btn-primary); color: #fbfbfb; }
+    .btn-primary:hover { background: var(--btn-primary-hover); }
+    .btn-primary:active { background: var(--btn-primary-active); }
+    .btn-ghost {
+      background: transparent; color: var(--text-secondary);
+      border: 1px solid var(--stroke-primary);
+    }
+    .btn-ghost:hover { background: var(--surface-disabled); color: var(--text-primary); }
+    .btn-del {
+      background: transparent; border: none;
+      color: var(--text-disabled); font-size: 13px;
+      padding: var(--space-2xs) var(--space-xs);
+      border-radius: var(--radius-xs); cursor: pointer; transition: color 0.12s, background 0.12s;
+    }
+    .btn-del:hover { color: var(--text-danger); background: rgba(255,165,169,.08); }
+
+    /* ── Stats ── */
+    .stats {
+      display: flex; gap: var(--space-lg);
+      font-size: 12px; color: var(--text-secondary);
+      margin-bottom: var(--space-sm);
+    }
+    .stats strong { color: var(--text-primary); font-weight: 600; }
+
+    /* ── Table wrapper ── */
+    .table-wrap {
+      background: var(--surface-container);
+      border: 1px solid var(--stroke-primary);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .table-scroll { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    thead tr {
+      background: var(--surface-primary);
+      border-bottom: 1px solid var(--stroke-primary);
+    }
+    th {
+      padding: var(--space-xs) var(--space-md);
+      font-size: 11px; font-weight: 600; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--text-secondary);
+      white-space: nowrap; text-align: left;
+    }
+    th.idx-col  { width: 44px; text-align: center; }
+    th.del-col  { width: 48px; text-align: center; }
+    th .col-label {
+      display: inline-block;
+      outline: none; cursor: text;
+      border-radius: 2px;
+      padding: 1px 3px;
+      min-width: 24px;
+    }
+    th .col-label:focus { background: var(--surface-hover); color: var(--text-primary); }
+    th .rm-col {
+      background: none; border: none; cursor: pointer;
+      color: var(--text-disabled); font-size: 10px;
+      padding: 1px 3px; border-radius: 2px; margin-left: 2px;
+      opacity: 0; transition: opacity .1s;
+    }
+    th:hover .rm-col { opacity: 1; }
+    th .rm-col:hover { color: var(--text-danger); }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(94,112,122,.25);
+      transition: background .1s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(26,58,92,.4); }
+
+    td { padding: 0; vertical-align: middle; }
+    td.idx-col {
+      text-align: center; font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; color: var(--text-disabled); padding: var(--space-xs);
+      user-select: none;
+    }
+    td.del-col { text-align: center; padding: 2px; }
+
+    .cell-in {
+      width: 100%; background: transparent; border: none;
+      color: var(--text-primary); font-family: inherit;
+      font-size: 14px; line-height: 20px;
+      padding: var(--space-sm) var(--space-md);
+      outline: none; transition: background .1s, box-shadow .12s;
+    }
+    .cell-in:focus {
+      background: var(--surface-primary);
+      box-shadow: inset 0 0 0 1px var(--stroke-focus);
+    }
+    .cell-in::placeholder { color: var(--text-disabled); font-size: 13px; }
+
+    /* ── Add-row footer ── */
+    .add-row-btn {
+      width: 100%; background: transparent; border: none; border-top: 1px solid rgba(94,112,122,.2);
+      color: var(--text-disabled); font-family: inherit; font-size: 13px;
+      padding: var(--space-sm) var(--space-md); text-align: left;
+      cursor: pointer; transition: color .1s, background .1s;
+      display: flex; align-items: center; gap: var(--space-xs);
+    }
+    .add-row-btn:hover { color: var(--text-link); background: rgba(121,167,255,.04); }
+
+    /* ── Table footer ── */
+    .table-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: var(--space-xs) var(--space-md);
+      border-top: 1px solid var(--stroke-primary);
+      font-size: 11px; color: var(--text-disabled);
+      background: var(--surface-primary);
+    }
+
+    /* ── Empty state ── */
+    .empty {
+      padding: 56px var(--space-lg); text-align: center;
+      color: var(--text-disabled);
+    }
+    .empty-icon { font-size: 28px; opacity: .35; margin-bottom: var(--space-sm); }
+    .empty-title { font-size: 14px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+    .empty-desc  { font-size: 12px; }
+
+    /* ── CSV modal ── */
+    .modal-bg {
+      display: none; position: fixed; inset: 0;
+      background: rgba(10,16,20,.85); z-index: 100;
+      align-items: center; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--surface-container);
+      border: 1px solid var(--stroke-primary);
+      border-radius: var(--radius-md);
+      padding: var(--space-lg); max-width: 440px; width: 90%;
+      text-align: center;
+    }
+    .modal h3 { font-size: 18px; font-weight: 600; margin-bottom: var(--space-xs); }
+    .modal p  { font-size: 13px; color: var(--text-secondary); margin-bottom: var(--space-lg); }
+    .modal-actions { display: flex; gap: var(--space-xs); justify-content: center; flex-wrap: wrap; }
+    .modal-hint { margin-top: var(--space-md); font-size: 11px; color: var(--text-disabled); }
+    .drop-active .modal {
+      border-color: var(--stroke-focus);
+      background: var(--surface-hover);
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: var(--space-lg); right: var(--space-lg);
+      background: var(--surface-container); border: 1px solid var(--stroke-primary);
+      border-radius: var(--radius-sm); padding: var(--space-sm) var(--space-md);
+      font-size: 13px; display: flex; align-items: center; gap: var(--space-xs);
+      opacity: 0; transform: translateY(6px); transition: all .2s; z-index: 200; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { border-left: 3px solid var(--fill-success); }
+    .toast.error   { border-left: 3px solid var(--fill-danger); }
+    .toast.info    { border-left: 3px solid var(--fill-info); }
+
+    #csvFileInput { display: none; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .row-new { animation: slideIn .18s ease; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div>
+      <div class="header-title">Data Table</div>
+      <div class="header-sub">Add rows manually or import via CSV · Click column headers to rename</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" onclick="exportCSV()">↓ Export CSV</button>
+      <button class="btn btn-ghost" onclick="openModal()">↑ Import CSV</button>
+      <button class="btn btn-ghost" onclick="addColumn()">+ Column</button>
+      <button class="btn btn-primary" onclick="addRow()">+ Add Row</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <span><strong id="statRows">0</strong> rows</span>
+    <span><strong id="statCols">3</strong> columns</span>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-scroll">
+      <table>
+        <thead><tr id="headRow"></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div id="emptyState" class="empty">
+      <div class="empty-icon">⊞</div>
+      <div class="empty-title">No data yet</div>
+      <div class="empty-desc">Click "+ Add Row" to start, or import a CSV file</div>
+    </div>
+    <button class="add-row-btn" onclick="addRow()">
+      <span style="font-size:16px;line-height:1">+</span> Add row
+    </button>
+    <div class="table-foot">
+      <span id="footText">Empty table</span>
+      <span>IRIS Dark</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- CSV import modal -->
+<div class="modal-bg" id="modalBg" onclick="closeModalBg(event)">
+  <div class="modal" id="modal">
+    <h3>Import CSV</h3>
+    <p>First row becomes column headers. Existing data will be replaced.</p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="document.getElementById('csvFileInput').click()">Choose File</button>
+      <button class="btn btn-ghost"   onclick="closeModal()">Cancel</button>
+    </div>
+    <p class="modal-hint">Or drag &amp; drop a CSV file onto this window</p>
+  </div>
+</div>
+
+<input type="file" id="csvFileInput" accept=".csv,text/csv" onchange="handleFile(this)">
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── State ──────────────────────────────────────────────
+  let cols = ['Name', 'Value', 'Notes'];
+  let rows = [];
+  let uid  = 1;
+
+  // ── Render ─────────────────────────────────────────────
+  function render() {
+    renderHead();
+    renderBody();
+    sync();
+  }
+
+  function renderHead() {
+    const tr = document.getElementById('headRow');
+    tr.innerHTML = '';
+    // index
+    const th0 = el('th', { className: 'idx-col', textContent: '#' });
+    tr.appendChild(th0);
+    // columns
+    cols.forEach((c, i) => {
+      const th = el('th');
+      const lbl = el('span', {
+        className: 'col-label',
+        textContent: c,
+        contentEditable: true,
+        spellcheck: false,
+        title: 'Click to rename'
+      });
+      lbl.addEventListener('blur', () => {
+        const v = lbl.textContent.trim();
+        if (v) cols[i] = v;
+        else lbl.textContent = cols[i];
+      });
+      lbl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); lbl.blur(); } });
+      const rm = el('button', { className: 'rm-col', textContent: '✕', title: 'Remove column' });
+      rm.addEventListener('click', () => removeCol(i));
+      th.appendChild(lbl);
+      th.appendChild(rm);
+      tr.appendChild(th);
+    });
+    // delete col
+    tr.appendChild(el('th', { className: 'del-col', textContent: '—' }));
+  }
+
+  function renderBody() {
+    const tbody = document.getElementById('tbody');
+    tbody.innerHTML = '';
+    document.getElementById('emptyState').style.display = rows.length ? 'none' : 'block';
+
+    rows.forEach((row, ri) => {
+      const tr = el('tr');
+      if (row._new) { tr.classList.add('row-new'); delete row._new; }
+
+      // index
+      tr.appendChild(el('td', { className: 'idx-col', textContent: ri + 1 }));
+
+      // data cells
+      cols.forEach((c, ci) => {
+        const td = el('td');
+        const inp = el('input', {
+          type: 'text',
+          className: 'cell-in',
+          value: row.data[ci] ?? '',
+          placeholder: c
+        });
+        inp.addEventListener('input', () => { row.data[ci] = inp.value; });
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            if (ri === rows.length - 1) { addRow(); }
+            else {
+              const nextTr = tbody.rows[ri + 1];
+              if (nextTr) nextTr.cells[ci + 1]?.querySelector('input')?.focus();
+            }
+          }
+        });
+        td.appendChild(inp);
+        tr.appendChild(td);
+      });
+
+      // delete
+      const tdDel = el('td', { className: 'del-col' });
+      const btn = el('button', { className: 'btn-del', textContent: '✕', title: 'Delete row' });
+      btn.addEventListener('click', () => { rows.splice(ri, 1); render(); toast('Row removed', 'info'); });
+      tdDel.appendChild(btn);
+      tr.appendChild(tdDel);
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  function sync() {
+    document.getElementById('statRows').textContent = rows.length;
+    document.getElementById('statCols').textContent = cols.length;
+    document.getElementById('footText').textContent =
+      rows.length ? `${rows.length} row${rows.length !== 1 ? 's' : ''} · ${cols.length} column${cols.length !== 1 ? 's' : ''}` : 'Empty table';
+  }
+
+  // ── Row / Col ops ──────────────────────────────────────
+  function addRow(data) {
+    rows.push({ id: uid++, data: (data || new Array(cols.length).fill('')), _new: true });
+    render();
+    // focus first cell
+    const trs = document.getElementById('tbody').rows;
+    trs[rows.length - 1]?.cells[1]?.querySelector('input')?.focus();
+  }
+
+  function addColumn() {
+    const name = `Col ${cols.length + 1}`;
+    cols.push(name);
+    rows.forEach(r => r.data.push(''));
+    render();
+    toast(`Column "${name}" added`, 'success');
+  }
+
+  function removeCol(i) {
+    if (cols.length <= 1) { toast('Need at least one column', 'error'); return; }
+    cols.splice(i, 1);
+    rows.forEach(r => r.data.splice(i, 1));
+    render();
+    toast('Column removed', 'info');
+  }
+
+  // ── CSV export ─────────────────────────────────────────
+  function exportCSV() {
+    if (!rows.length) { toast('No data to export', 'error'); return; }
+    const esc = v => { v = String(v ?? ''); return (v.includes(',') || v.includes('"') || v.includes('\n')) ? `"${v.replace(/"/g,'""')}"` : v; };
+    const lines = [cols.map(esc).join(','), ...rows.map(r => r.data.map(esc).join(','))];
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+    a.download = 'table.csv';
+    a.click();
+    toast('CSV exported', 'success');
+  }
+
+  // ── CSV import ─────────────────────────────────────────
+  function openModal()  { document.getElementById('modalBg').classList.add('open'); }
+  function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+  function closeModalBg(e) { if (e.target === document.getElementById('modalBg')) closeModal(); }
+
+  function handleFile(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = e => importCSV(e.target.result);
+    r.readAsText(file);
+    input.value = '';
+    closeModal();
+  }
+
+  function importCSV(text) {
+    const lines = text.trim().split(/\r?\n/).filter(Boolean);
+    if (!lines.length) { toast('Empty file', 'error'); return; }
+    const parsed = lines.map(parseLine);
+    cols = parsed[0];
+    rows = parsed.slice(1).map(d => ({
+      id: uid++,
+      data: d.length >= cols.length ? d.slice(0, cols.length) : [...d, ...new Array(cols.length - d.length).fill('')]
+    }));
+    render();
+    toast(`Imported ${rows.length} rows · ${cols.length} columns`, 'success');
+  }
+
+  function parseLine(line) {
+    const out = []; let cur = '', q = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (c === '"') { if (q && line[i+1] === '"') { cur += '"'; i++; } else q = !q; }
+      else if (c === ',' && !q) { out.push(cur.trim()); cur = ''; }
+      else cur += c;
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  // ── Drag & drop ────────────────────────────────────────
+  document.body.addEventListener('dragover', e => { e.preventDefault(); document.getElementById('modal').classList.add('drop-active'); openModal(); });
+  document.body.addEventListener('dragleave', e => { if (!e.relatedTarget) document.getElementById('modal').classList.remove('drop-active'); });
+  document.body.addEventListener('drop', e => {
+    e.preventDefault();
+    document.getElementById('modal').classList.remove('drop-active');
+    const file = e.dataTransfer.files[0];
+    if (file && (file.name.endsWith('.csv') || file.type.includes('csv'))) {
+      const r = new FileReader(); r.onload = ev => importCSV(ev.target.result); r.readAsText(file);
+    } else { toast('Drop a .csv file', 'error'); }
+    closeModal();
+  });
+
+  // ── Toast ──────────────────────────────────────────────
+  let toastTmr;
+  function toast(msg, type = 'info') {
+    const el = document.getElementById('toast');
+    const icon = { success: '✓', error: '✕', info: 'i' }[type] ?? 'i';
+    el.innerHTML = `<b>${icon}</b> ${msg}`;
+    el.className = `toast show ${type}`;
+    clearTimeout(toastTmr);
+    toastTmr = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  // ── Util ───────────────────────────────────────────────
+  function el(tag, props = {}) {
+    const e = document.createElement(tag);
+    Object.assign(e, props);
+    return e;
+  }
+
+  // ── Init ───────────────────────────────────────────────
+  render();
+</script>
+</body>
+</html>

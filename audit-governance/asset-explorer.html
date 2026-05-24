@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Asset Store Explorer — Live Data</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal: #2EC4BB;
+  --peach: #F4956A;
+  --bg: #0a0f14;
+  --card: #111921;
+  --border: #1a2535;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --green: #34d399;
+  --red: #f87171;
+  --blue: #60a5fa;
+  --purple: #a78bfa;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  padding: 24px 32px;
+  min-height: 100vh;
+}
+.header {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px;
+}
+.header h1 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px; font-weight: 700; color: var(--teal);
+  letter-spacing: -0.5px;
+}
+.header .meta { font-size: 12px; color: var(--muted); }
+.header .badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: #0d2a2a; border: 1px solid #1a3a3a; border-radius: 20px;
+  padding: 4px 12px; font-size: 11px; color: var(--teal); font-weight: 600;
+}
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:.4} }
+
+.stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 24px; }
+.stat {
+  background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+  padding: 14px 16px; position: relative; overflow: hidden;
+}
+.stat::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--teal), transparent);
+}
+.stat-val { font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 700; color: #fff; }
+.stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: .04em; }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.full { grid-column: 1 / -1; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 18px; position: relative;
+}
+.card-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; font-weight: 600; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .06em; margin-bottom: 14px;
+}
+
+/* Table */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th {
+  text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .05em; white-space: nowrap;
+}
+td { padding: 8px 10px; border-bottom: 1px solid #0d1520; vertical-align: top; }
+tr:hover td { background: #0d1520; }
+.name-cell { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--teal); }
+.tag {
+  display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 10px;
+  font-weight: 600; margin-right: 3px;
+}
+.tag-fraud { background: #2a1a0d; color: var(--peach); }
+.tag-retail { background: #0d1a2a; color: var(--blue); }
+.tag-global { background: #0d2a2a; color: var(--teal); }
+.tag-local { background: #2a0d2a; color: var(--purple); }
+.tag-active { background: #0d2a1a; color: var(--green); }
+.tag-inactive { background: #2a0d0d; color: var(--red); }
+.tag-draft { background: #1a1a0d; color: #fbbf24; }
+
+/* Filters */
+.filters {
+  display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center;
+}
+.filter-input {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 12px; font-size: 12px; color: var(--text); font-family: 'DM Sans', sans-serif;
+  outline: none; transition: border-color .2s;
+}
+.filter-input:focus { border-color: var(--teal); }
+.filter-btn {
+  background: transparent; border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 12px; font-size: 11px; color: var(--muted); cursor: pointer;
+  font-family: 'JetBrains Mono', monospace; transition: all .2s;
+}
+.filter-btn:hover, .filter-btn.active { border-color: var(--teal); color: var(--teal); background: #0d2a2a; }
+
+.source-note {
+  font-size: 11px; color: var(--muted); margin-top: 16px; padding-top: 12px;
+  border-top: 1px solid var(--border); font-family: 'JetBrains Mono', monospace;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Asset Store Explorer</h1>
+    <div class="meta">FICO Platform · Feature Authoring · Hotlist Features</div>
+  </div>
+  <div class="badge"><div class="badge-dot"></div>Live Data · 19 assets</div>
+</div>
+
+<div class="stats" id="stats-row"></div>
+
+<div class="grid">
+  <div class="card full">
+    <div class="card-title">Creation Timeline</div>
+    <div id="timeline" style="height:200px"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">By Business Term Set</div>
+    <div id="bts-chart" style="height:240px"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Actor Breakdown</div>
+    <div id="actor-chart" style="height:240px"></div>
+  </div>
+</div>
+
+<div class="card full" style="margin-bottom:24px">
+  <div class="card-title">Asset Inventory</div>
+  <div class="filters">
+    <input class="filter-input" id="search" placeholder="Search by name..." style="width:200px">
+    <button class="filter-btn" data-filter="all" onclick="filterTable('all',this)">All</button>
+    <button class="filter-btn" data-filter="GLOBAL" onclick="filterTable('GLOBAL',this)">Global</button>
+    <button class="filter-btn" data-filter="LOCAL" onclick="filterTable('LOCAL',this)">Local</button>
+    <button class="filter-btn" data-filter="active" onclick="filterTable('active',this)">Active</button>
+    <button class="filter-btn" data-filter="inactive" onclick="filterTable('inactive',this)">Inactive</button>
+  </div>
+  <div class="table-wrap">
+    <table id="asset-table">
+      <thead>
+        <tr>
+          <th>Name</th><th>BTS</th><th>Entity ID</th><th>Value ID</th>
+          <th>Type</th><th>Status</th><th>Tags</th><th>Created</th><th>Author</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="source-note">
+  Data source: HotlistAsset_AssetStore.json · Asset Store v1beta2 · Last fetched: 2026-05-13
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════════
+// LIVE DATA (from Asset Store API via HotlistAsset_AssetStore.json)
+// ══════════════════════════════════════════════════════════════════════════════
+const ASSETS = [
+{"id":"a0953b91","displayName":"VIP","description":"vip hotlist","bts":"BTS_1_CreditTran","entityIds":["BTS1_BT1_accountId"],"valueId":"BTS1_BT2_amount","tags":[],"hotlistType":"GLOBAL","active":false,"draft":true,"created":1751898028505,"author":"e00611b4"},
+{"id":"bae62d99","displayName":"newHLFeature1","description":"ettest","bts":"CustomerNewBTS","entityIds":["TestTerm1","Term2","Term3Integer"],"valueId":"Term3Integer","tags":[],"hotlistType":"GLOBAL","active":false,"draft":true,"created":1751289343647,"author":"e00611b4"},
+{"id":"af4f00c3","displayName":"display-list1","description":"allowlist","bts":"Customer","entityIds":["accountNumber"],"valueId":"countryCode","tags":["Fraud","RetailBanking"],"hotlistType":"GLOBAL","active":true,"draft":true,"created":1749191238139,"author":"feature-authoring-service-account"},
+{"id":"b78ed942","displayName":"display_list1","description":"allowlist","bts":"Customer","entityIds":["accountNumber"],"valueId":"countryCode","tags":["Fraud","RetailBanking"],"hotlistType":"GLOBAL","active":true,"draft":true,"created":1749191205749,"author":"feature-authoring-service-account"},
+{"id":"3d5802b2","displayName":"newHl1","description":"allowlist","bts":"CustomerNew","entityIds":["accountNumber"],"valueId":"countryCode","tags":["Fraud","RetailBanking"],"hotlistType":"GLOBAL","active":true,"draft":true,"created":1749191187439,"author":"feature-authoring-service-account"},
+{"id":"8f64179d","displayName":"newHL1","description":"allowlist","bts":"Customer","entityIds":["accountNumber"],"valueId":"countryCode","tags":["Fraud","RetailBanking"],"hotlistType":"GLOBAL","active":true,"draft":true,"created":1749191148774,"author":"feature-authoring-service-account"},
+{"id":"640a41e4","displayName":"Allowlist-3","description":"allowlist","bts":"Customer","entityIds":["accountNumber"],"valueId":"countryCode","tags":["Fraud","RetailBanking"],"hotlistType":"GLOBAL","active":true,"draft":true,"created":1748926938840,"author":"feature-authoring-service-account"},
+{"id":"707e5640","displayName":"Allowlist-2","description":"allowlist","bts":"Customer","entityIds":["accountNumber"],"valueId":"countryCode","tags":["Fraud","RetailBanking"],"hotlistType":"GLOBAL","active":true,"draft":true,"created":1748926923986,"author":"feature-authoring-service-account"},
+{"id":"ee706c56","displayName":"Allowlist_2","description":"allowlist","bts":"Customer","entityIds":["accountNumber"],"valueId":"countryCode","tags":["Fraud","RetailBanking"],"hotlistType":"GLOBAL","active":true,"draft":true,"created":1748926918850,"author":"feature-authoring-service-account"},
+{"id":"ee08f0be","displayName":"Allowlist-1","description":"allowlist","bts":"Customer","entityIds":["accountNumber"],"valueId":"countryCode","tags":["Fraud","RetailBanking"],"hotlistType":"GLOBAL","active":true,"draft":true,"created":1748926896097,"author":"feature-authoring-service-account"},
+{"id":"2a3de662","displayName":"Hotlist1","description":"ioaisdioqsd","bts":"CustomerForComposition_fa3omc","entityIds":["surname"],"valueId":"surname","tags":[],"hotlistType":"GLOBAL","active":false,"draft":true,"created":1748894554672,"author":"39b6a7fb"},
+{"id":"3d176d4a","displayName":"HotlistFeature","description":"heloo this is hotlist feature","bts":"Customer","entityIds":["firstName","age"],"valueId":"Address/city","tags":[],"hotlistType":"GLOBAL","active":false,"draft":true,"created":1748377454761,"author":"39b6a7fb"},
+{"id":"d7608d9b","displayName":"newdisplayname1","description":"allowlistFilter1","bts":"Customer","entityIds":["accountNumber"],"valueId":"countryCode","tags":["Fraud","RetailBanking"],"hotlistType":"GLOBAL","active":true,"draft":true,"created":1747752371035,"author":"feature-authoring-service-account"},
+{"id":"5fb3e152","displayName":"NEWDisplayName1","description":"allowlistFilter1","bts":"Customer","entityIds":["accountNumber"],"valueId":"countryCode","tags":["Fraud","RetailBanking"],"hotlistType":"GLOBAL","active":true,"draft":true,"created":1747752351933,"author":"feature-authoring-service-account"},
+{"id":"b86921c6","displayName":"Allowlistfilter1","description":"allowlistFilter1","bts":"Customer","entityIds":["accountNumber"],"valueId":"countryCode","tags":["Fraud","RetailBanking"],"hotlistType":"GLOBAL","active":true,"draft":true,"created":1747378171913,"author":"feature-authoring-service-account"},
+{"id":"09756f47","displayName":"Allowlistfilter","description":"allowlistFilter","bts":"Customer","entityIds":["accountNumber"],"valueId":"countryCode","tags":["Fraud","RetailBanking"],"hotlistType":"GLOBAL","active":true,"draft":true,"created":1747378039170,"author":"feature-authoring-service-account"},
+{"id":"7319f790","displayName":"to-eww-dfd","description":"Allowlist","bts":"RetailBankingTransaction","entityIds":["debit.accountNumber"],"valueId":"debit.countryCode","tags":["Fraud"],"hotlistType":"LOCAL","active":true,"draft":true,"created":1747104199891,"author":"feature-authoring-service-account"},
+{"id":"334288f5","displayName":"to-eww-13may","description":"Allowlist","bts":"RetailBankingTransaction","entityIds":["debit.accountNumber"],"valueId":"debit.countryCode","tags":["Fraud"],"hotlistType":"LOCAL","active":true,"draft":true,"created":1747104194865,"author":"feature-authoring-service-account"},
+{"id":"d63d845f","displayName":"to-day-13may","description":"Allowlist","bts":"RetailBankingTransaction","entityIds":["debit.accountNumber"],"valueId":"debit.countryCode","tags":["Fraud"],"hotlistType":"LOCAL","active":true,"draft":true,"created":1747104190400,"author":"feature-authoring-service-account"},
+{"id":"62517fd8","displayName":"today-13may","description":"Allowlist","bts":"RetailBankingTransaction","entityIds":["debit.accountNumber"],"valueId":"debit.countryCode","tags":["Fraud"],"hotlistType":"LOCAL","active":true,"draft":true,"created":1747104167532,"author":"feature-authoring-service-account"}
+];
+
+const TEAL = '#2EC4BB', PEACH = '#F4956A', BLUE = '#60a5fa', GREEN = '#34d399', RED = '#f87171', PURPLE = '#a78bfa';
+
+// ══════════════════════════════════════════════════════════════════════════════
+// STATS
+// ══════════════════════════════════════════════════════════════════════════════
+const totalAssets = ASSETS.length;
+const activeCount = ASSETS.filter(a => a.active).length;
+const globalCount = ASSETS.filter(a => a.hotlistType === 'GLOBAL').length;
+const localCount = ASSETS.filter(a => a.hotlistType === 'LOCAL').length;
+const uniqueBTS = [...new Set(ASSETS.map(a => a.bts))].length;
+const uniqueAuthors = [...new Set(ASSETS.map(a => a.author))].length;
+
+const statsData = [
+  { val: totalAssets, label: 'Total Assets', color: TEAL },
+  { val: activeCount, label: 'Active', color: GREEN },
+  { val: totalAssets - activeCount, label: 'Inactive', color: RED },
+  { val: globalCount + ' / ' + localCount, label: 'Global / Local', color: BLUE },
+  { val: uniqueBTS, label: 'BTS Groups', color: PURPLE },
+  { val: uniqueAuthors, label: 'Authors', color: PEACH },
+];
+const statsRow = document.getElementById('stats-row');
+statsData.forEach(s => {
+  const div = document.createElement('div');
+  div.className = 'stat';
+  div.innerHTML = `<div class="stat-val" style="color:${s.color}">${s.val}</div><div class="stat-label">${s.label}</div>`;
+  statsRow.appendChild(div);
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// TIMELINE CHART
+// ══════════════════════════════════════════════════════════════════════════════
+const timelineData = ASSETS.map(a => [new Date(a.created).toISOString(), a.displayName]).sort((a,b) => new Date(a[0]) - new Date(b[0]));
+
+echarts.init(document.getElementById('timeline')).setOption({
+  tooltip: { trigger: 'axis', formatter: p => p.map(i => `<b>${i.data[1]}</b><br>${new Date(i.data[0]).toLocaleDateString()}`).join('') },
+  grid: { top: 20, bottom: 30, left: 50, right: 20 },
+  xAxis: { type: 'time', axisLabel: { color: '#64748b', fontSize: 10 }, axisLine: { lineStyle: { color: '#1a2535' } }, splitLine: { show: false } },
+  yAxis: { type: 'value', show: false },
+  series: [{
+    type: 'scatter', symbolSize: 10,
+    data: timelineData.map((d, i) => [d[0], i + 1, d[1]]),
+    itemStyle: { color: TEAL, shadowBlur: 8, shadowColor: 'rgba(46,196,187,0.3)' },
+    tooltip: { formatter: p => `<b>${p.data[2]}</b><br>${new Date(p.data[0]).toLocaleDateString()}` }
+  }]
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// BTS CHART
+// ══════════════════════════════════════════════════════════════════════════════
+const btsCounts = {};
+ASSETS.forEach(a => { btsCounts[a.bts] = (btsCounts[a.bts] || 0) + 1; });
+const btsEntries = Object.entries(btsCounts).sort((a,b) => b[1] - a[1]);
+const btsColors = [TEAL, PEACH, BLUE, PURPLE, GREEN, RED];
+
+echarts.init(document.getElementById('bts-chart')).setOption({
+  tooltip: { trigger: 'item' },
+  series: [{
+    type: 'pie', radius: ['40%', '70%'],
+    data: btsEntries.map(([name, val], i) => ({ name, value: val, itemStyle: { color: btsColors[i % btsColors.length] } })),
+    label: { color: '#94a3b8', fontSize: 11 },
+    emphasis: { itemStyle: { shadowBlur: 10 } }
+  }]
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ACTOR CHART
+// ══════════════════════════════════════════════════════════════════════════════
+const actorCounts = {};
+ASSETS.forEach(a => {
+  const label = a.author === 'feature-authoring-service-account' ? 'svc-account' : a.author.slice(0,8);
+  actorCounts[label] = (actorCounts[label] || 0) + 1;
+});
+const actorEntries = Object.entries(actorCounts).sort((a,b) => b[1] - a[1]);
+
+echarts.init(document.getElementById('actor-chart')).setOption({
+  tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+  grid: { top: 10, bottom: 30, left: 100, right: 20 },
+  xAxis: { type: 'value', axisLabel: { color: '#64748b', fontSize: 10 }, splitLine: { lineStyle: { color: '#1a2535' } } },
+  yAxis: { type: 'category', data: actorEntries.map(e => e[0]), axisLabel: { color: '#94a3b8', fontSize: 11, fontFamily: 'JetBrains Mono' }, axisLine: { lineStyle: { color: '#1a2535' } } },
+  series: [{ type: 'bar', data: actorEntries.map((e, i) => ({ value: e[1], itemStyle: { color: [TEAL, PEACH, BLUE][i] || TEAL, borderRadius: [0, 4, 4, 0] } })), barMaxWidth: 24 }]
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// TABLE
+// ══════════════════════════════════════════════════════════════════════════════
+let currentFilter = 'all';
+function renderTable(filter, search) {
+  let data = ASSETS;
+  if (filter === 'GLOBAL') data = data.filter(a => a.hotlistType === 'GLOBAL');
+  if (filter === 'LOCAL') data = data.filter(a => a.hotlistType === 'LOCAL');
+  if (filter === 'active') data = data.filter(a => a.active);
+  if (filter === 'inactive') data = data.filter(a => !a.active);
+  if (search) data = data.filter(a => a.displayName.toLowerCase().includes(search.toLowerCase()));
+
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = data.map(a => {
+    const date = new Date(a.created).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const author = a.author === 'feature-authoring-service-account' ? 'svc-account' : a.author.slice(0, 8) + '...';
+    const tags = a.tags.map(t => `<span class="tag ${t==='Fraud'?'tag-fraud':'tag-retail'}">${t}</span>`).join('');
+    const typeTag = `<span class="tag ${a.hotlistType==='GLOBAL'?'tag-global':'tag-local'}">${a.hotlistType}</span>`;
+    const statusTags = `${a.active ? '<span class="tag tag-active">Active</span>' : '<span class="tag tag-inactive">Inactive</span>'}${a.draft ? '<span class="tag tag-draft">Draft</span>' : ''}`;
+    return `<tr>
+      <td class="name-cell" title="${a.id}">${a.displayName}</td>
+      <td>${a.bts}</td>
+      <td style="font-family:'JetBrains Mono';font-size:10px;color:#94a3b8">${a.entityIds.join(', ')}</td>
+      <td style="font-family:'JetBrains Mono';font-size:10px;color:#94a3b8">${a.valueId}</td>
+      <td>${typeTag}</td>
+      <td>${statusTags}</td>
+      <td>${tags || '<span style="color:#334155">—</span>'}</td>
+      <td style="white-space:nowrap;font-size:11px">${date}</td>
+      <td style="font-size:11px;color:#94a3b8">${author}</td>
+    </tr>`;
+  }).join('');
+}
+
+function filterTable(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable(filter, document.getElementById('search').value);
+}
+
+document.getElementById('search').addEventListener('input', e => renderTable(currentFilter, e.target.value));
+document.querySelector('[data-filter="all"]').classList.add('active');
+renderTable('all', '');
+
+// Resize
+window.addEventListener('resize', () => {
+  ['timeline','bts-chart','actor-chart'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) echarts.getInstanceByDom(el)?.resize();
+  });
+});
+</script>
+</body>
+</html>

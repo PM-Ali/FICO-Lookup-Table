@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unprocessed Data v5 — Scale: AI Pattern Grouping</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--sf-primary:#101b22;--sf-container:#16252f;--sf-raised:#1c2e3d;--sf-hover:#1a3a5c;--tx-primary:#fbfbfb;--tx-secondary:#d0d6da;--tx-disabled:#5e707a;--tx-link:#79a7ff;--sk-primary:#5e707a;--sk-focus:#aac5fb;--fl-success:#66e5c5;--fl-info:#b5acff;--fl-danger:#ffa5a9;--fl-caution:#ffde33;--fl-info-bg:rgba(181,172,255,.10);--fl-danger-bg:rgba(255,165,169,.08);--fl-success-bg:rgba(102,229,197,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf-primary);color:var(--tx-primary);font-family:'Outfit',sans-serif;font-size:14px;line-height:20px;padding:24px 28px;max-width:1300px;margin:0 auto}
+h1{font-family:'Inter',sans-serif;font-size:20px;font-weight:700;margin-bottom:4px}
+h2{font-family:'Inter',sans-serif;font-size:15px;font-weight:600;margin-bottom:8px}
+.subtitle{font-size:12px;color:var(--tx-secondary);margin-bottom:16px}
+.divider{height:1px;background:var(--sk-primary);margin:20px 0;opacity:.4}
+.section-label{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--fl-info);margin-bottom:10px}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* Top summary */
+.top-summary{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:20px}
+.ts-card{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;padding:14px 16px}
+.ts-label{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-secondary);margin-bottom:4px}
+.ts-val{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700}
+.ts-sub{font-size:11px;color:var(--tx-disabled);margin-top:3px}
+.red{color:var(--fl-danger)}.green{color:var(--fl-success)}.blue{color:var(--tx-link)}.purple{color:var(--fl-info)}
+
+/* Queue bar */
+.queue-bar-wrap{display:flex;align-items:center;gap:12px;margin-bottom:24px;padding:14px 16px;background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px}
+.queue-bar-label{font-family:'Inter',sans-serif;font-size:12px;font-weight:600;color:var(--tx-secondary);white-space:nowrap;min-width:100px}
+.queue-bar{flex:1;height:12px;background:var(--sf-raised);border-radius:6px;overflow:hidden;display:flex}
+.qb-seg{transition:width .4s}
+.queue-stats{display:flex;gap:14px;font-size:11px;color:var(--tx-secondary);margin-left:12px;white-space:nowrap}
+.qs-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+/* AI Analysis banner */
+.ai-banner{display:flex;align-items:flex-start;gap:14px;padding:16px 20px;background:linear-gradient(135deg,rgba(181,172,255,.06),rgba(121,167,255,.04));border:1px solid rgba(181,172,255,.2);border-radius:10px;margin-bottom:24px}
+.ai-icon{width:36px;height:36px;border-radius:10px;background:var(--fl-info-bg);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ai-body{flex:1}
+.ai-title{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:var(--tx-primary);margin-bottom:4px}
+.ai-desc{font-size:12px;color:var(--tx-secondary);line-height:1.5}
+.ai-meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx-disabled);margin-top:6px}
+
+/* Pattern cards */
+.patterns{display:flex;flex-direction:column;gap:12px}
+.pattern-card{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;overflow:hidden;transition:border-color .12s}
+.pattern-card:hover{border-color:var(--sk-focus)}
+.pattern-card.approved{border-color:rgba(102,229,197,.4)}
+.pattern-header{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer}
+.pattern-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.pattern-icon.auto{background:rgba(102,229,197,.12);color:var(--fl-success)}
+.pattern-icon.manual{background:rgba(255,222,51,.1);color:var(--fl-caution)}
+.pattern-icon.infra{background:var(--fl-danger-bg);color:var(--fl-danger)}
+.pattern-info{flex:1}
+.pattern-name{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:var(--tx-primary)}
+.pattern-desc{font-size:11px;color:var(--tx-secondary);margin-top:2px}
+.pattern-stats{display:flex;align-items:center;gap:16px;flex-shrink:0}
+.pattern-count{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--tx-primary)}
+.pattern-count-label{font-size:10px;color:var(--tx-disabled);text-align:center}
+.pattern-bounced{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--fl-caution);background:rgba(255,222,51,.08);padding:2px 8px;border-radius:4px}
+.pattern-actions{display:flex;gap:8px;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:6px;border:none;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .12s}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-primary{background:#0a6de6;color:#fff}.btn-primary:hover{background:#6395f8}
+.btn-success{background:rgba(102,229,197,.15);color:var(--fl-success);border:1px solid rgba(102,229,197,.3)}
+.btn-ghost{background:transparent;color:var(--tx-secondary);border:1px solid var(--sk-primary)}
+.btn-approved{background:var(--fl-success-bg);color:var(--fl-success);border:1px solid rgba(102,229,197,.3);pointer-events:none}
+
+/* Expanded pattern detail */
+.pattern-detail{display:none;padding:0 18px 16px;border-top:1px solid var(--sk-primary)}
+.pattern-card.expanded .pattern-detail{display:block}
+.pd-section{margin-top:14px}
+.pd-label{font-family:'Inter',sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-secondary);margin-bottom:6px}
+
+/* AI proposal box */
+.ai-proposal{background:var(--sf-primary);border:1px solid rgba(181,172,255,.2);border-radius:8px;padding:14px;margin-top:10px}
+.ai-proposal-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ai-proposal-title{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;color:var(--fl-info)}
+.ai-proposal-rule{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx-primary);background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:6px;padding:10px 12px;line-height:1.7;margin-bottom:8px}
+.rule-from{color:var(--fl-danger);text-decoration:line-through;text-decoration-color:rgba(255,165,169,.5)}
+.rule-to{color:var(--fl-success);font-weight:600}
+.rule-arrow{color:var(--tx-disabled);margin:0 6px}
+
+/* Sample records */
+.sample-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+.sample-table th{text-align:left;font-family:'Inter',sans-serif;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);padding:6px 8px;border-bottom:1px solid var(--sk-primary)}
+.sample-table td{padding:6px 8px;border-bottom:1px solid rgba(94,112,122,.1);font-family:'JetBrains Mono',monospace;font-size:10px}
+.sample-more{font-size:10px;color:var(--tx-link);padding:8px;text-align:center;cursor:pointer}
+
+/* Confidence badge */
+.confidence{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600}
+.confidence-high{background:var(--fl-success-bg);color:var(--fl-success)}
+.confidence-medium{background:rgba(255,222,51,.1);color:var(--fl-caution)}
+.confidence-low{background:var(--fl-danger-bg);color:var(--fl-danger)}
+
+/* Footer */
+.resubmit-bar{display:flex;align-items:center;gap:14px;padding:16px 20px;background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;margin-top:24px}
+.resubmit-bar .rb-info{flex:1}
+.rb-title{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:var(--tx-primary)}
+.rb-desc{font-size:11px;color:var(--tx-secondary);margin-top:2px}
+.trac-badge{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--fl-info);background:var(--fl-info-bg);padding:4px 10px;border-radius:6px}
+</style>
+</head>
+<body>
+
+<h1>Unprocessed Data — At Scale</h1>
+<p class="subtitle">1,247 failed records grouped into 9 error patterns. AI proposes fix rules per pattern. Human approves, then batch applies.</p>
+
+<div class="divider"></div>
+
+<!-- Top Summary -->
+<div class="top-summary">
+  <div class="ts-card"><div class="ts-label">Total in Queue</div><div class="ts-val red">1,247</div><div class="ts-sub">Across New-Bank-0001</div></div>
+  <div class="ts-card"><div class="ts-label">Error Patterns</div><div class="ts-val purple">9</div><div class="ts-sub">Distinct failure types</div></div>
+  <div class="ts-card"><div class="ts-label">AI Auto-Fixable</div><div class="ts-val blue">1,084</div><div class="ts-sub">87% of queue</div></div>
+  <div class="ts-card"><div class="ts-label">Resolved Today</div><div class="ts-val green">318</div><div class="ts-sub">25.5% depleted</div></div>
+</div>
+
+<!-- Queue Progress -->
+<div class="queue-bar-wrap">
+  <span class="queue-bar-label">Depletion</span>
+  <div class="queue-bar">
+    <div class="qb-seg" style="width:25%;background:var(--fl-success)"></div>
+    <div class="qb-seg" style="width:12%;background:var(--fl-info)"></div>
+    <div class="qb-seg" style="width:63%;background:var(--fl-danger)"></div>
+  </div>
+  <div class="queue-stats">
+    <span><span class="qs-dot" style="background:var(--fl-success)"></span>318 resolved</span>
+    <span><span class="qs-dot" style="background:var(--fl-info)"></span>152 submitted</span>
+    <span><span class="qs-dot" style="background:var(--fl-danger)"></span>777 pending</span>
+  </div>
+</div>
+
+<!-- AI Analysis Banner -->
+<div class="ai-banner">
+  <div class="ai-icon">&#9733;</div>
+  <div class="ai-body">
+    <div class="ai-title">AI Analysis Complete — 9 patterns detected</div>
+    <div class="ai-desc">I've analyzed all 1,247 failed records and grouped them into 9 distinct error patterns. For each pattern, I've proposed a fix rule. <strong>1,084 records (87%)</strong> can be auto-fixed with high confidence. 163 records need manual review. Approve each rule below to apply it across all matching records.</div>
+    <div class="ai-meta">Analysis ran: May 20, 2:30 PM &middot; Model: pattern-matching v2 &middot; Avg confidence: 94%</div>
+  </div>
+</div>
+
+<!-- Pattern Cards -->
+<div class="section-label">Error Patterns — approve to apply</div>
+<div class="patterns">
+
+  <!-- Pattern 1: Date format (largest group) — EXPANDED -->
+  <div class="pattern-card expanded">
+    <div class="pattern-header">
+      <div class="pattern-icon auto">&#9889;</div>
+      <div class="pattern-info">
+        <div class="pattern-name">Invalid Date Format</div>
+        <div class="pattern-desc">debitDate / creditDate uses "YYYY/MM/DD" or "DD-MM-YYYY" instead of required "YYYY-MM-DD"</div>
+      </div>
+      <div class="pattern-stats">
+        <div style="text-align:center"><div class="pattern-count">412</div><div class="pattern-count-label">records</div></div>
+        <span class="pattern-bounced">38 bounced</span>
+        <span class="confidence confidence-high">98%</span>
+      </div>
+      <div class="pattern-actions">
+        <button class="btn btn-sm btn-success">&#10003; Approve Fix</button>
+        <button class="btn btn-sm btn-ghost">Review</button>
+      </div>
+    </div>
+    <div class="pattern-detail">
+      <div class="pd-section">
+        <div class="pd-label">AI Proposed Fix Rule</div>
+        <div class="ai-proposal">
+          <div class="ai-proposal-header"><span style="color:var(--fl-info);font-size:12px">&#9733;</span><span class="ai-proposal-title">Transformation Rule</span></div>
+          <div class="ai-proposal-rule">
+            <div><span class="rule-from">"2026/05/19"</span><span class="rule-arrow">&rarr;</span><span class="rule-to">"2026-05-19"</span> &nbsp; (slash to dash)</div>
+            <div><span class="rule-from">"19-05-2026"</span><span class="rule-arrow">&rarr;</span><span class="rule-to">"2026-05-19"</span> &nbsp; (DD-MM-YYYY to YYYY-MM-DD)</div>
+            <div style="margin-top:6px;font-size:10px;color:var(--tx-disabled)">Regex: replace /(\d{4})\/(\d{2})\/(\d{2})/ &rarr; $1-$2-$3 | replace /(\d{2})-(\d{2})-(\d{4})/ &rarr; $3-$2-$1</div>
+          </div>
+        </div>
+      </div>
+      <div class="pd-section">
+        <div class="pd-label">Sample Records (showing 5 of 412)</div>
+        <table class="sample-table">
+          <thead><tr><th>Ref #</th><th>Field</th><th>Current Value</th><th>Proposed Fix</th><th>Attempts</th></tr></thead>
+          <tbody>
+            <tr><td>TXN-20260519-a3f1</td><td style="color:var(--tx-secondary)">debitDate</td><td style="color:var(--fl-danger)">"2026/05/19"</td><td style="color:var(--fl-success)">"2026-05-19"</td><td>3</td></tr>
+            <tr><td>TXN-20260519-d2a8</td><td style="color:var(--tx-secondary)">debitDate</td><td style="color:var(--fl-danger)">"19-05-2026"</td><td style="color:var(--fl-success)">"2026-05-19"</td><td>1</td></tr>
+            <tr><td>TXN-20260520-f1b7</td><td style="color:var(--tx-secondary)">debitDate</td><td style="color:var(--fl-danger)">"2026/05/20"</td><td style="color:var(--fl-success)">"2026-05-20"</td><td>2</td></tr>
+            <tr><td>TXN-20260520-k4m9</td><td style="color:var(--tx-secondary)">creditDate</td><td style="color:var(--fl-danger)">"20-05-2026"</td><td style="color:var(--fl-success)">"2026-05-20"</td><td>1</td></tr>
+            <tr><td>TXN-20260518-p2q1</td><td style="color:var(--tx-secondary)">debitDate</td><td style="color:var(--fl-danger)">"2026/05/18"</td><td style="color:var(--fl-success)">"2026-05-18"</td><td>1</td></tr>
+          </tbody>
+        </table>
+        <div class="sample-more">Show all 412 records &rarr;</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pattern 2: Missing currency -->
+  <div class="pattern-card">
+    <div class="pattern-header">
+      <div class="pattern-icon auto">&#9889;</div>
+      <div class="pattern-info">
+        <div class="pattern-name">Missing Currency Code</div>
+        <div class="pattern-desc">creditCurrencyCode or debitCurrencyCode is empty string or null</div>
+      </div>
+      <div class="pattern-stats">
+        <div style="text-align:center"><div class="pattern-count">201</div><div class="pattern-count-label">records</div></div>
+        <span class="pattern-bounced">12 bounced</span>
+        <span class="confidence confidence-high">99%</span>
+      </div>
+      <div class="pattern-actions">
+        <button class="btn btn-sm btn-success">&#10003; Approve Fix</button>
+        <button class="btn btn-sm btn-ghost">Review</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pattern 3: Negative amount — APPROVED -->
+  <div class="pattern-card approved">
+    <div class="pattern-header">
+      <div class="pattern-icon auto">&#9889;</div>
+      <div class="pattern-info">
+        <div class="pattern-name">Negative Transaction Amount</div>
+        <div class="pattern-desc">transactionAmount is negative — rule: take absolute value</div>
+      </div>
+      <div class="pattern-stats">
+        <div style="text-align:center"><div class="pattern-count">187</div><div class="pattern-count-label">records</div></div>
+        <span class="confidence confidence-high">97%</span>
+      </div>
+      <div class="pattern-actions">
+        <button class="btn btn-sm btn-approved">&#10003; Approved</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pattern 4: Invalid enum -->
+  <div class="pattern-card">
+    <div class="pattern-header">
+      <div class="pattern-icon auto">&#9889;</div>
+      <div class="pattern-info">
+        <div class="pattern-name">Invalid Enum Value — transactionType</div>
+        <div class="pattern-desc">"UNKNOWN", "OTHER", "N/A" &rarr; map to nearest valid enum based on other fields</div>
+      </div>
+      <div class="pattern-stats">
+        <div style="text-align:center"><div class="pattern-count">156</div><div class="pattern-count-label">records</div></div>
+        <span class="confidence confidence-medium">82%</span>
+      </div>
+      <div class="pattern-actions">
+        <button class="btn btn-sm btn-success">&#10003; Approve Fix</button>
+        <button class="btn btn-sm btn-ghost">Review</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pattern 5: Null account -->
+  <div class="pattern-card">
+    <div class="pattern-header">
+      <div class="pattern-icon auto">&#9889;</div>
+      <div class="pattern-info">
+        <div class="pattern-name">Null Account Number</div>
+        <div class="pattern-desc">debitAcctNumber is null — derivable from debitCustomerId lookup</div>
+      </div>
+      <div class="pattern-stats">
+        <div style="text-align:center"><div class="pattern-count">128</div><div class="pattern-count-label">records</div></div>
+        <span class="confidence confidence-medium">88%</span>
+      </div>
+      <div class="pattern-actions">
+        <button class="btn btn-sm btn-success">&#10003; Approve Fix</button>
+        <button class="btn btn-sm btn-ghost">Review</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pattern 6: Invalid sort code — MANUAL -->
+  <div class="pattern-card">
+    <div class="pattern-header">
+      <div class="pattern-icon manual">&#9998;</div>
+      <div class="pattern-info">
+        <div class="pattern-name">Invalid Sort Code Format</div>
+        <div class="pattern-desc">creditAcctSortCode doesn't match XX-XX-XX — cannot be auto-derived</div>
+      </div>
+      <div class="pattern-stats">
+        <div style="text-align:center"><div class="pattern-count">72</div><div class="pattern-count-label">records</div></div>
+        <span class="pattern-bounced">8 bounced</span>
+        <span class="confidence confidence-low">N/A</span>
+      </div>
+      <div class="pattern-actions">
+        <button class="btn btn-sm btn-ghost">Manual Review</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pattern 7: Duplicate reference -->
+  <div class="pattern-card">
+    <div class="pattern-header">
+      <div class="pattern-icon manual">&#9998;</div>
+      <div class="pattern-info">
+        <div class="pattern-name">Duplicate Transaction Reference</div>
+        <div class="pattern-desc">transactionReferenceNumber already exists — needs unique ID generation</div>
+      </div>
+      <div class="pattern-stats">
+        <div style="text-align:center"><div class="pattern-count">52</div><div class="pattern-count-label">records</div></div>
+        <span class="confidence confidence-low">N/A</span>
+      </div>
+      <div class="pattern-actions">
+        <button class="btn btn-sm btn-ghost">Manual Review</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pattern 8: 500 server error — infrastructure -->
+  <div class="pattern-card">
+    <div class="pattern-header">
+      <div class="pattern-icon infra">&#9888;</div>
+      <div class="pattern-info">
+        <div class="pattern-name">Server Timeout (500)</div>
+        <div class="pattern-desc">Rule engine exceeded 30s threshold — data is valid, infrastructure was overloaded</div>
+      </div>
+      <div class="pattern-stats">
+        <div style="text-align:center"><div class="pattern-count">28</div><div class="pattern-count-label">records</div></div>
+        <span class="pattern-bounced">28 bounced</span>
+        <span class="confidence confidence-high">100%</span>
+      </div>
+      <div class="pattern-actions">
+        <button class="btn btn-sm btn-primary">Retry As-Is</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pattern 9: 503 -->
+  <div class="pattern-card">
+    <div class="pattern-header">
+      <div class="pattern-icon infra">&#9888;</div>
+      <div class="pattern-info">
+        <div class="pattern-name">Service Unavailable (503)</div>
+        <div class="pattern-desc">Composition endpoint was down during deployment — data is valid</div>
+      </div>
+      <div class="pattern-stats">
+        <div style="text-align:center"><div class="pattern-count">11</div><div class="pattern-count-label">records</div></div>
+        <span class="pattern-bounced">11 bounced</span>
+        <span class="confidence confidence-high">100%</span>
+      </div>
+      <div class="pattern-actions">
+        <button class="btn btn-sm btn-primary">Retry As-Is</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Resubmit Action Bar -->
+<div class="resubmit-bar">
+  <div class="rb-info">
+    <div class="rb-title">Ready to resubmit: <span style="color:var(--fl-success)">187 approved</span> + <span style="color:var(--tx-link)">39 infrastructure retries</span></div>
+    <div class="rb-desc">Approved records will be transformed and sent to the error-handling TRAC. If validation fails again, they return with incremented attempt count.</div>
+  </div>
+  <span class="trac-badge">&#9881; UnprocessedErrorHandler-v1</span>
+  <button class="btn btn-primary" style="padding:10px 24px;font-size:13px">&#10148; Resubmit 226 Records</button>
+</div>
+
+<div class="divider"></div>
+<p style="font-size:11px;color:var(--tx-disabled);text-align:center">Mockup v5 — http://localhost:8098/Data/mockup-unprocessed-v5.html</p>
+</body>
+</html>

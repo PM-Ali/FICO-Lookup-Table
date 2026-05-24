@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zone Style Options</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--sf-primary:#101b22;--sf-container:#16252f;--sf-raised:#1c2e3d;--tx-primary:#fbfbfb;--tx-secondary:#D0D6DA;--tx-disabled:#5e707a;--sk-primary:#5e707a;--c-primary:#304552;--c-info:#0A6DE6;--c-border:#007799;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--sf-primary);color:var(--tx-primary);font-family:'Inter',sans-serif;font-size:14px;padding:28px;}
+h1{font-size:20px;font-weight:700;margin-bottom:4px;}
+.subtitle{color:var(--tx-secondary);font-size:13px;margin-bottom:28px;}
+.row{display:flex;gap:20px;margin-bottom:32px;flex-wrap:wrap;}
+.col{flex:1;min-width:260px;}
+.col-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--tx-disabled);margin-bottom:12px;}
+
+/* Shared avatar square */
+.av{border-radius:4px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:7px;width:20px;height:20px;}
+.av-row{display:flex;gap:2px;flex-wrap:wrap;margin-top:5px;}
+
+/* Zone label */
+.zn{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+
+/* ── A: Current circles ── */
+.opt-a .zone{border-radius:50%;background:var(--sf-raised);border:1.5px solid var(--sk-primary);display:flex;flex-direction:column;align-items:center;justify-content:center;width:90px;height:90px;position:relative;}
+.opt-a .zone.hot{background:var(--c-primary);border-color:var(--c-border);}
+.opt-a .zone.dead{opacity:.2;}
+.opt-a .zn{color:rgba(208,214,218,.55);text-align:center;padding:0 6px;}
+.opt-a .zone.hot .zn{color:rgba(208,214,218,.9);}
+.opt-a .av-row{justify-content:center;}
+.opt-a .zone.hot::after{content:'';position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:#0A6DE6;animation:blink 2.5s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+
+/* ── B: Square cards with left accent border ── */
+.opt-b .zone{border-radius:8px;background:var(--sf-raised);border:1px solid var(--sk-primary);border-left:3px solid transparent;padding:10px 12px;min-width:110px;flex:1;}
+.opt-b .zone.hot{background:rgba(48,69,82,.5);border-left-color:var(--c-border);}
+.opt-b .zone.dead{opacity:.2;}
+.opt-b .zn{color:rgba(208,214,218,.55);display:block;margin-bottom:4px;}
+.opt-b .zone.hot .zn{color:var(--tx-secondary);}
+.opt-b .time{font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(0,119,153,.8);margin-top:4px;}
+
+/* ── C: Square with subtle tinted background + top bar ── */
+.opt-c .zone{border-radius:8px;background:var(--sf-raised);border:1px solid var(--sk-primary);padding:10px 12px;min-width:110px;flex:1;position:relative;overflow:hidden;}
+.opt-c .zone::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:transparent;}
+.opt-c .zone.hot{background:rgba(48,69,82,.45);}
+.opt-c .zone.hot::before{background:linear-gradient(90deg,#0A6DE6,#007799);}
+.opt-c .zone.warm{background:rgba(28,46,61,.6);}
+.opt-c .zone.warm::before{background:rgba(0,119,153,.5);}
+.opt-c .zone.dead{opacity:.2;}
+.opt-c .zn{color:rgba(208,214,218,.55);display:block;margin-bottom:4px;}
+.opt-c .zone.hot .zn{color:var(--tx-secondary);font-weight:700;}
+.opt-c .time{font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(0,119,153,.8);margin-top:4px;}
+
+/* ── D: Square with filled background tint + glow ring on peak ── */
+.opt-d .zone{border-radius:8px;background:var(--sf-raised);border:1.5px solid var(--sk-primary);padding:10px 12px;min-width:110px;flex:1;}
+.opt-d .zone.hot{background:rgba(10,109,230,.08);border-color:rgba(10,109,230,.4);}
+.opt-d .zone.hot-peak{background:rgba(10,109,230,.14);border-color:#0A6DE6;box-shadow:0 0 12px rgba(10,109,230,.25),inset 0 0 20px rgba(10,109,230,.06);}
+.opt-d .zone.warm{background:rgba(0,119,153,.06);border-color:rgba(0,119,153,.3);}
+.opt-d .zone.dead{opacity:.2;}
+.opt-d .zn{color:rgba(208,214,218,.5);display:block;margin-bottom:4px;}
+.opt-d .zone.hot .zn,.opt-d .zone.hot-peak .zn{color:var(--tx-secondary);}
+.opt-d .cnt{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:#0A6DE6;float:right;}
+
+/* ── E: Square with heat-map shading (intensity = traffic) ── */
+.opt-e .zone{border-radius:8px;border:1px solid rgba(94,112,122,.25);padding:10px 12px;min-width:110px;flex:1;position:relative;}
+.opt-e .zone.dead{background:rgba(16,27,34,.4);opacity:.35;}
+.opt-e .zone.low{background:rgba(10,109,230,.07);border-color:rgba(10,109,230,.2);}
+.opt-e .zone.mid{background:rgba(10,109,230,.14);border-color:rgba(10,109,230,.35);}
+.opt-e .zone.high{background:rgba(10,109,230,.22);border-color:rgba(10,109,230,.55);}
+.opt-e .zone.peak{background:rgba(240,121,0,.15);border-color:rgba(240,121,0,.5);}
+.opt-e .zn{color:rgba(208,214,218,.6);display:block;margin-bottom:5px;}
+.opt-e .zone.high .zn,.opt-e .zone.peak .zn{color:var(--tx-secondary);}
+
+.seg{background:rgba(20,34,45,.6);border-radius:10px;padding:14px 16px;border:1px solid rgba(94,112,122,.2);}
+.seg-lbl{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(94,112,122,.55);margin-bottom:10px;}
+.zones-row{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* suggestions list */
+.suggestions{background:var(--sf-container);border-radius:10px;padding:18px;border:1px solid var(--sk-primary);margin-top:28px;}
+.sug-title{font-size:14px;font-weight:700;margin-bottom:14px;color:var(--tx-primary);}
+.sug-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid rgba(94,112,122,.15);}
+.sug-item:last-child{border-bottom:none;}
+.sug-num{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--c-info);flex-shrink:0;width:22px;}
+.sug-body{flex:1;}
+.sug-body strong{color:var(--tx-primary);font-size:13px;}
+.sug-body p{font-size:12px;color:var(--tx-secondary);margin-top:2px;line-height:1.5;}
+</style>
+</head>
+<body>
+
+<h1>Zone Style Options</h1>
+<p class="subtitle">Current circles vs 4 square treatments — same data, different visual language</p>
+
+<div class="row">
+
+  <!-- A: Current circles -->
+  <div class="col">
+    <div class="col-label">A — Current (circles)</div>
+    <div class="seg">
+      <div class="seg-lbl">Features</div>
+      <div class="zones-row" style="align-items:flex-end;">
+        <div class="opt-a"><div class="zone hot" style="width:100px;height:100px"><span class="zn">Aggregations</span><div class="av-row"><div class="av" style="background:#0084FE">AK</div><div class="av" style="background:#F07900">MB</div><div class="av" style="background:#640077">CI</div></div></div></div>
+        <div class="opt-a"><div class="zone hot" style="width:76px;height:76px"><span class="zn">Expression</span><div class="av-row"><div class="av" style="background:#0084FE">AK</div></div></div></div>
+        <div class="opt-a"><div class="zone dead" style="width:44px;height:44px"><span class="zn">Primitive</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- B: Square left border -->
+  <div class="col">
+    <div class="col-label">B — Square + left accent border</div>
+    <div class="seg">
+      <div class="seg-lbl">Features</div>
+      <div class="zones-row opt-b">
+        <div class="zone hot">
+          <span class="zn">Aggregations</span>
+          <div class="av-row">
+            <div class="av" style="background:#0084FE">AK</div>
+            <div class="av" style="background:#F07900">MB</div>
+            <div class="av" style="background:#640077">CI</div>
+          </div>
+          <div class="time">2m ago · 3 users</div>
+        </div>
+        <div class="zone hot">
+          <span class="zn">Expression</span>
+          <div class="av-row"><div class="av" style="background:#0084FE">AK</div></div>
+          <div class="time">8m ago · 1 user</div>
+        </div>
+        <div class="zone dead"><span class="zn">Primitive</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="row">
+
+  <!-- C: Square + top gradient bar -->
+  <div class="col">
+    <div class="col-label">C — Square + top gradient bar</div>
+    <div class="seg">
+      <div class="seg-lbl">Features</div>
+      <div class="zones-row opt-c">
+        <div class="zone hot">
+          <span class="zn">Aggregations</span>
+          <div class="av-row">
+            <div class="av" style="background:#0084FE">AK</div>
+            <div class="av" style="background:#F07900">MB</div>
+            <div class="av" style="background:#640077">CI</div>
+          </div>
+          <div class="time">2m · 3 users</div>
+        </div>
+        <div class="zone warm">
+          <span class="zn">Expression</span>
+          <div class="av-row"><div class="av" style="background:#0084FE">AK</div></div>
+          <div class="time">8m · 1 user</div>
+        </div>
+        <div class="zone dead"><span class="zn">Primitive</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- D: Square filled tint + peak glow -->
+  <div class="col">
+    <div class="col-label">D — Square filled tint + peak glow (Recommended)</div>
+    <div class="seg">
+      <div class="seg-lbl">Features</div>
+      <div class="zones-row opt-d">
+        <div class="zone hot-peak">
+          <span class="cnt">3</span>
+          <span class="zn">Aggregations</span>
+          <div class="av-row">
+            <div class="av" style="background:#0084FE">AK</div>
+            <div class="av" style="background:#F07900">MB</div>
+            <div class="av" style="background:#640077">CI</div>
+          </div>
+        </div>
+        <div class="zone hot">
+          <span class="cnt">1</span>
+          <span class="zn">Expression</span>
+          <div class="av-row"><div class="av" style="background:#0084FE">AK</div></div>
+        </div>
+        <div class="zone warm">
+          <span class="cnt">1</span>
+          <span class="zn">Hotlist Mgmt</span>
+          <div class="av-row"><div class="av" style="background:#D0002D">SA</div></div>
+        </div>
+        <div class="zone dead"><span class="zn">Primitive</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="row">
+  <!-- E: Heat-map shading -->
+  <div class="col" style="max-width:580px">
+    <div class="col-label">E — Heat-map background (intensity = traffic)</div>
+    <div class="seg">
+      <div class="seg-lbl">Features</div>
+      <div class="zones-row opt-e">
+        <div class="zone peak">
+          <span class="zn">Aggregations</span>
+          <div class="av-row">
+            <div class="av" style="background:#0084FE">AK</div>
+            <div class="av" style="background:#F07900">MB</div>
+            <div class="av" style="background:#640077">CI</div>
+            <div class="av" style="background:#D0002D">SA</div>
+            <div class="av" style="background:#6E7E00">JD</div>
+          </div>
+        </div>
+        <div class="zone high">
+          <span class="zn">Expression</span>
+          <div class="av-row">
+            <div class="av" style="background:#0084FE">AK</div>
+            <div class="av" style="background:#F07900">MB</div>
+          </div>
+        </div>
+        <div class="zone mid">
+          <span class="zn">Hotlist</span>
+          <div class="av-row"><div class="av" style="background:#3C6382">FP</div></div>
+        </div>
+        <div class="zone low">
+          <span class="zn">Hotlist Mgmt</span>
+          <div class="av-row"><div class="av" style="background:#D0002D">SA</div></div>
+        </div>
+        <div class="zone dead"><span class="zn">Primitive</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Design suggestions -->
+<div class="suggestions">
+  <div class="sug-title">Other ideas to improve the Live Tracker</div>
+
+  <div class="sug-item">
+    <div class="sug-num">1</div>
+    <div class="sug-body">
+      <strong>Show first name instead of initials</strong>
+      <p>When a zone card is wide enough, show "Ali" instead of "AK" — much more readable at a glance, especially when users have similar initials.</p>
+    </div>
+  </div>
+
+  <div class="sug-item">
+    <div class="sug-num">2</div>
+    <div class="sug-body">
+      <strong>Last activity time on each zone card</strong>
+      <p>A small "2m ago" below the avatars so you instantly know if a zone is actively being worked on right now vs 45 min ago.</p>
+    </div>
+  </div>
+
+  <div class="sug-item">
+    <div class="sug-num">3</div>
+    <div class="sug-body">
+      <strong>Operation colour on each avatar square</strong>
+      <p>Give each avatar square a coloured bottom border or dot: green = Create, orange = Update, blue = Publish, red = Delete. One glance tells you what everyone is doing.</p>
+    </div>
+  </div>
+
+  <div class="sug-item">
+    <div class="sug-num">4</div>
+    <div class="sug-body">
+      <strong>Mini spark-bar inside each zone card</strong>
+      <p>A small 8-bar histogram (last 8 hours) showing when traffic was heavy vs quiet. Like a heartbeat for each zone.</p>
+    </div>
+  </div>
+
+  <div class="sug-item">
+    <div class="sug-num">5</div>
+    <div class="sug-body">
+      <strong>Collapse dead zones</strong>
+      <p>Zones with 0 users collapse to a single grey line/dot instead of taking up card space. Inactive zones stay visible but don't compete for attention with active ones.</p>
+    </div>
+  </div>
+
+  <div class="sug-item">
+    <div class="sug-num">6</div>
+    <div class="sug-body">
+      <strong>Segment-level user count badge</strong>
+      <p>Each segment header (Features, Decisions…) shows the total unique users across all zones in that segment — "Features · 7 users". Makes cross-segment comparison instant.</p>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

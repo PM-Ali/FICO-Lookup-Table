@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:fds-icons;src:url("../Business audit/fds-icons.woff2") format("woff2")}
+[class^=fi-],[class*=" fi-"]{font-family:fds-icons,serif!important;font-style:normal;-webkit-font-smoothing:antialiased}
+.fi-notifications:before{content:"\ea81"}.fi-search:before{content:"\ea97"}.fi-home:before{content:"\ea61"}
+.fi-task:before{content:"\eaa7"}.fi-approval:before{content:"\ea06"}.fi-deployed_code:before{content:"\ea35"}
+.fi-grid_view:before{content:"\ea5b"}.fi-database:before{content:"\ea2d"}.fi-dataset:before{content:"\ea31"}
+.fi-shield:before{content:"\ea9f"}.fi-policy:before{content:"\ea8b"}.fi-description:before{content:"\ea37"}
+.fi-rocket_launch:before{content:"\ea93"}.fi-settings:before{content:"\ea9b"}
+.fi-light_mode:before{content:"\ea6b"}.fi-dark_mode:before{content:"\ea2f"}
+.fi-business_composability:before{content:"\ea19"}.fi-pie_chart:before{content:"\ea8c"}
+.fi-intelligent_decisions:before{content:"\ea65"}.fi-list_alt:before{content:"\ea6f"}
+.fi-arrow_menu_close:before{content:"\ea0e"}.fi-arrow_menu_open:before{content:"\ea0f"}
+.fi-mode_heat:before{content:"\ea79"}
+.fi-play_circle:before{content:"\ea8d"}
+.fi-diamond:before{content:"\ea39"}
+.fi-open_in_new:before{content:"\ea83"}
+.fi-person:before{content:"\ea89"}
+.fi-keyboard_arrow_right:before{content:"\ea69"}
+.fi-keyboard_arrow_down:before{content:"\ea67"}
+.fi-check_circle:before{content:"\ea1f"}
+.fi-filter_alt:before{content:"\ea4b"}
+.fi-policy:before{content:"\ea8b"}
+.fico-icon{font-style:normal}
+:root,[data-theme="dark"]{
+  --sf-primary:#101b22;--sf-container:#16252f;--sf-raised:#1c2e3d;--sf-hover:#1a3a5c;
+  --sf-disabled:#304552;--tx-primary:#fbfbfb;--tx-secondary:#d0d6da;--tx-disabled:#5e707a;
+  --tx-link:#79a7ff;--sk-primary:#5e707a;--sk-focus:#aac5fb;--fl-success:#66e5c5;
+  --fl-info:#b5acff;--fl-danger:#ffa5a9;--fl-caution:#ffde33;
+  --nav-bg:#101b22;--nav-border:#5e707a;--nav-active-bg:#1a3a5c;--nav-active-tx:#79a7ff;
+  --badge-pub-bg:rgba(102,229,197,.12);--badge-pub-tx:#3ec9a7;--badge-arc-bg:rgba(94,112,122,.12);
+  --row-hover:rgba(28,46,61,.6);
+  --fl-info-bg:rgba(181,172,255,.10);--fl-info-bg-subtle:rgba(181,172,255,.06);--fl-info-border:rgba(181,172,255,.15);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf-primary);color:var(--tx-primary);font-family:'Outfit',Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;min-height:100vh;display:flex}
+
+/* Sidebar — verbatim governance */
+.sidebar{width:220px;min-height:100vh;background:var(--nav-bg);border-right:1px solid var(--nav-border);position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:100;overflow-y:auto;overflow-x:hidden;transition:width .2s ease}
+.sidebar::-webkit-scrollbar{width:4px}.sidebar::-webkit-scrollbar-track{background:transparent}.sidebar::-webkit-scrollbar-thumb{background:var(--nav-border);border-radius:2px}
+.sidebar-header{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 12px}
+.sidebar-logo{font-family:'Outfit',Arial,sans-serif;font-size:14px;font-weight:600;color:var(--tx-primary);text-decoration:none}
+.sidebar-bell{background:none;border:none;color:var(--tx-disabled);cursor:pointer;font-size:16px}
+.sidebar-search{padding:0 12px 12px}
+.sidebar-search input{width:100%;background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:6px;color:var(--tx-primary);font-family:inherit;font-size:13px;padding:7px 10px 7px 30px;outline:none;transition:border-color .12s}
+.sidebar-search input::placeholder{color:var(--tx-disabled)}
+.sidebar-search-wrap{position:relative}.s-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--tx-disabled);font-size:13px;pointer-events:none}
+.sidebar-create{padding:0 12px 16px}.sidebar-create button{width:100%;background:#0a6de6;color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:13px;font-weight:600;padding:9px 0;cursor:pointer;transition:background .12s}.sidebar-create button:hover{background:#6395f8}
+.nav-group{padding:0 0 8px}.nav-group-label{padding:8px 16px 4px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--tx-secondary);white-space:nowrap}
+.nav-item{display:flex;align-items:center;gap:10px;padding:0 16px;height:36px;font-family:'Inter',sans-serif;font-size:14px;font-weight:400;color:var(--tx-secondary);cursor:pointer;transition:background .1s,color .1s;text-decoration:none;border-left:3px solid transparent;white-space:nowrap}
+.nav-item:hover{background:var(--sf-raised);color:var(--tx-primary)}.nav-item.active{background:var(--nav-active-bg);color:var(--nav-active-tx);border-left-color:#0a6de6;font-weight:600}
+.nav-item .fico-icon{width:18px;text-align:center;font-size:14px;flex-shrink:0}.nav-item .ni-ext{margin-left:auto;font-size:10px;color:var(--tx-disabled)}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--nav-border);padding:8px 0}
+.theme-toggle{display:flex;align-items:center;gap:10px;padding:0 16px;height:36px;font-size:13px;color:var(--tx-secondary);cursor:pointer;border:none;background:none;width:100%;font-family:inherit;transition:background .1s}.theme-toggle:hover{background:var(--sf-raised)}
+.user-avatar{width:26px;height:26px;border-radius:50%;background:#0a6de6;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+.collapse-btn{background:none;border:none;color:var(--tx-disabled);cursor:pointer;font-size:14px;padding:8px 16px;width:100%;text-align:left;transition:color .1s}.collapse-btn:hover{color:var(--tx-primary)}
+.nav-item-expandable{position:relative}.submenu{display:none;position:absolute;left:100%;top:0;background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;min-width:180px;padding:6px 0;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.nav-item-expandable:hover .submenu{display:block}.submenu-item{display:block;padding:8px 16px;font-size:13px;color:var(--tx-secondary);cursor:pointer;transition:background .1s,color .1s;text-decoration:none}.submenu-item:hover{background:var(--sf-raised);color:var(--tx-primary)}
+.sidebar.collapsed{width:52px}.sidebar.collapsed .sidebar-logo,.sidebar.collapsed .sidebar-search,.sidebar.collapsed .sidebar-create,.sidebar.collapsed .nav-group-label,.sidebar.collapsed .nav-item span:not(.ni-icon),.sidebar.collapsed .ni-ext,.sidebar.collapsed #themeLabel{display:none}
+.sidebar.collapsed .nav-item{justify-content:center;padding:0;height:38px}.sidebar.collapsed .nav-item .fico-icon{width:auto;font-size:16px}
+.sidebar.collapsed .sidebar-header{justify-content:center;padding:12px 8px}.sidebar.collapsed .sidebar-bell{display:none}
+.sidebar.collapsed .theme-toggle{justify-content:center;padding:0}.sidebar.collapsed .theme-toggle .fico-icon{width:auto;font-size:16px}
+.sidebar.collapsed+.main{margin-left:52px}
+.sidebar.collapsed .collapse-btn{text-align:center;padding:8px}
+
+/* Main */
+.main{margin-left:220px;flex:1;padding:28px 28px 28px 32px;transition:margin-left .2s ease}
+.header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:4px}
+.header-eyebrow{font-family:'Inter',sans-serif;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--fl-success);margin-bottom:4px}
+.header-title{font-family:'Inter',sans-serif;font-size:20px;font-weight:600;line-height:26px;letter-spacing:-.01em}
+.header-sub{font-family:'Inter',sans-serif;font-size:12px;color:var(--tx-secondary);margin-top:4px}
+.header-actions{display:flex;gap:8px;align-items:center;flex-shrink:0;padding-top:4px}
+.divider{height:1px;background:var(--sk-primary);margin:20px 0;opacity:.4}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:6px;border:none;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;line-height:20px;cursor:pointer;white-space:nowrap;transition:background .12s,color .12s}
+.btn-primary{background:#0a6de6;color:#fff}.btn-primary:hover{background:#6395f8}
+.btn-ghost{background:transparent;color:var(--tx-secondary);border:1px solid var(--sk-primary)}.btn-ghost:hover{background:var(--sf-raised);color:var(--tx-primary)}
+
+/* Stat pills */
+.stat-pills{display:flex;gap:12px;margin:20px 0;flex-wrap:wrap}
+.stat-pill{flex:1;min-width:150px;background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;padding:14px 16px}
+.stat-pill-label{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--tx-secondary);margin-bottom:4px}
+.stat-pill-value{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:600}
+.stat-pill-change{font-family:'Inter',sans-serif;font-size:11px;margin-top:3px}
+.teal{color:var(--fl-success)}.blue{color:var(--tx-link)}.red{color:var(--fl-danger)}
+.change-up{color:var(--fl-success)}.change-dn{color:var(--fl-danger)}.change-neu{color:var(--tx-disabled)}
+
+/* Table toolbar — governance exact */
+.table-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:var(--sf-container);border-bottom:1px solid var(--sk-primary);border-radius:10px 10px 0 0}
+.toolbar-section{display:flex;align-items:center;gap:6px}
+.toolbar-title{font-family:'Inter',sans-serif;font-size:14px;font-weight:600;color:var(--tx-primary)}
+.toolbar-count{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx-disabled)}
+.toolbar-sep{width:1px;height:16px;background:var(--sk-primary);margin:0 2px}
+.icon-box-btn{display:inline-flex;align-items:center;justify-content:center;height:26px;min-width:26px;padding:0 8px;background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:4px;color:var(--tx-secondary);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;cursor:pointer;transition:all .12s;white-space:nowrap}
+.icon-box-btn:hover{background:var(--sf-hover);border-color:var(--sk-focus);color:var(--tx-primary)}
+
+/* Filter pills */
+.filter-pills{display:flex;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;border:1px solid var(--sk-primary);background:transparent;color:var(--tx-secondary);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;cursor:pointer;transition:all .12s}
+.pill:hover{border-color:var(--sk-focus);color:var(--tx-primary)}.pill.active{background:var(--sf-hover);border-color:var(--sk-focus);color:var(--tx-primary)}
+.pill-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+
+/* Summary bar */
+.summary-bar{display:flex;gap:24px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx-disabled);margin-bottom:12px}
+.summary-bar strong{color:var(--tx-secondary);font-weight:500}
+
+/* List table — governance exact */
+.list-wrap{background:var(--sf-container);border:1px solid var(--sk-primary);border-top:none;border-radius:0 0 10px 10px;overflow:hidden}
+.list-table{width:100%;border-collapse:collapse}
+.list-table thead tr{background:var(--sf-container);border-top:1px solid var(--sk-primary);border-bottom:1px solid var(--sk-primary)}
+.list-table th{padding:9px 14px;font-family:'Inter',sans-serif;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-secondary);white-space:nowrap;text-align:left}
+.list-table th.sortable{cursor:pointer;user-select:none}
+.sort-ind{margin-left:4px;opacity:.4;font-size:10px}.sort-ind.active{opacity:1;color:var(--tx-link)}
+.list-table tbody tr{border-bottom:1px solid var(--sk-primary);cursor:pointer;transition:background .1s;opacity:.85}
+.list-table tbody tr:last-child{border-bottom:none}.list-table tbody tr:hover{background:var(--row-hover);opacity:1}
+.list-table td{padding:10px 14px;vertical-align:middle;font-family:'Inter',sans-serif;font-size:13px}
+.td-link{color:var(--tx-link);text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:12px}.td-link:hover{text-decoration:underline}
+.td-mono{font-family:'JetBrains Mono',monospace;font-size:12px}
+.td-muted{color:var(--tx-disabled);font-size:12px}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.04em;white-space:nowrap;text-transform:uppercase}
+.badge-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.badge-active{background:var(--badge-pub-bg);color:#3ec9a7;border:1px solid rgba(102,229,197,.2)}
+.badge-idle{background:var(--badge-arc-bg);color:var(--tx-disabled);border:1px solid rgba(94,112,122,.2)}
+
+/* Expand */
+.expand-btn{background:none;border:none;color:var(--tx-disabled);cursor:pointer;padding:3px 5px;border-radius:4px;font-size:12px;transition:all .12s}.expand-btn:hover{background:var(--sf-raised);color:var(--tx-primary)}
+.expanded-row td{padding:12px 18px;background:var(--sf-raised);border-bottom:1px solid var(--sk-primary)}
+.expanded-content{display:flex;gap:32px;font-size:12px;color:var(--tx-secondary);font-family:'Inter',sans-serif;line-height:1.6}
+.expanded-content strong{color:var(--tx-primary);font-weight:500}
+.detail-group{display:flex;flex-direction:column;gap:3px}
+
+/* Sparkline */
+.sparkline{display:inline-flex;align-items:flex-end;gap:2px;height:16px;vertical-align:middle}
+.spark-bar{width:4px;border-radius:1px 1px 0 0;background:var(--tx-link);opacity:.55}
+.spark-bar.hi{opacity:1;background:var(--fl-success)}
+
+/* Pagination */
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--sk-primary);font-size:12px;color:var(--tx-disabled);font-family:'JetBrains Mono',monospace}
+.pagination-nav{display:flex;gap:4px}.pagination-nav button{background:none;border:1px solid var(--sk-primary);border-radius:4px;color:var(--tx-secondary);cursor:pointer;padding:3px 8px;font-size:12px;transition:background .1s}.pagination-nav button:disabled{opacity:.3;cursor:default}
+
+/* Tabs */
+.tab-strip{display:flex;gap:0;border-bottom:1px solid var(--sk-primary);margin-bottom:0}
+.tab-btn{background:none;border:none;border-bottom:2px solid transparent;color:var(--tx-disabled);cursor:pointer;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;padding:10px 16px;margin-bottom:-1px;transition:color .12s,border-color .12s;white-space:nowrap}
+.tab-btn:hover{color:var(--tx-primary)}.tab-btn.active{color:var(--tx-link);border-bottom-color:#0a6de6;font-weight:600}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* Reconciliation table */
+.recon-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+.recon-table th{text-align:left;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);padding:8px 12px;border-bottom:1px solid var(--sk-primary)}
+.recon-table td{padding:9px 12px;border-bottom:1px solid rgba(94,112,122,.2)}
+.recon-table tr.recon-section td{font-weight:600;color:var(--tx-primary);background:var(--sf-container);border-bottom:1px solid var(--sk-primary)}
+.recon-table tr.recon-flow td{padding-left:28px;color:var(--tx-secondary)}
+.recon-table tr.recon-flow td:first-child{position:relative}
+.recon-table tr.recon-gap td{font-weight:600;border-top:2px solid var(--sk-primary)}
+.recon-status{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;letter-spacing:.03em}
+.recon-status.ok{background:rgba(102,229,197,.1);color:#3ec9a7}
+.recon-status.warn{background:rgba(255,222,51,.1);color:#ffde33}
+.recon-status.fail{background:rgba(255,165,169,.1);color:#ffa5a9}
+
+/* Range selector */
+.range-selector{display:flex;align-items:center;gap:10px;margin:16px 0 4px}
+.seg-ctrl{display:flex;background:var(--sf-primary);border:1px solid var(--sk-primary);border-radius:6px;overflow:hidden}
+.seg-btn{padding:6px 12px;font-size:11px;font-weight:600;color:var(--tx-secondary);background:transparent;border:none;border-right:1px solid var(--sk-primary);cursor:pointer;font-family:'Inter',sans-serif;transition:all .12s}
+.seg-btn:last-child{border-right:none}
+.seg-btn:hover{color:var(--tx-primary);background:var(--sf-hover)}
+.seg-btn.active{background:#0a6de6;color:#fff}
+.range-custom{width:50px;background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:6px;color:var(--tx-primary);font-family:'JetBrains Mono',monospace;font-size:12px;padding:6px 8px;text-align:center;outline:none}
+.range-custom:focus{border-color:var(--sk-focus)}
+.range-custom-label{font-size:11px;color:var(--tx-disabled)}
+
+/* SLA / Unprocessed cards */
+.info-grid{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0}
+.info-card{flex:1;min-width:180px;background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;padding:18px 20px}
+.info-card-label{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--tx-secondary);margin-bottom:6px}
+.info-card-val{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:600}
+.info-card-val.green{color:var(--fl-success)}.info-card-val.red{color:var(--fl-danger)}.info-card-val.yellow{color:var(--fl-caution)}.info-card-val.blue{color:var(--tx-link)}
+.info-card-sub{font-family:'Inter',sans-serif;font-size:12px;color:var(--tx-disabled);margin-top:4px}
+.empty-state{text-align:center;padding:48px 24px;color:var(--tx-disabled);font-family:'Inter',sans-serif;font-size:13px}
+.empty-state-icon{font-size:28px;opacity:.2;margin-bottom:10px}
+
+/* SLA gauges */
+.sla-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.sla-info-badge{display:flex;align-items:center;gap:6px;padding:5px 11px;background:rgba(181,172,255,.08);border:1px solid rgba(181,172,255,.2);border-radius:6px;font-size:11px;color:var(--fl-info);font-weight:500}
+.sla-month-select{appearance:none;-webkit-appearance:none;background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:6px;color:var(--tx-primary);font-family:'Inter',sans-serif;font-size:12px;font-weight:500;padding:7px 32px 7px 12px;cursor:pointer;outline:none;min-width:140px}
+.sla-section-label{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tx-secondary);margin-bottom:12px;margin-top:20px}
+.sla-two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.gauge-card{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;padding:18px 22px}
+.gauge-card-header{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.gauge-card-header .gdot{width:8px;height:8px;border-radius:3px}
+.gauge-card-header .gname{font-size:13px;font-weight:600;color:var(--tx-primary)}
+.gauge-card-header .gtype{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--fl-info);background:rgba(181,172,255,.1);padding:2px 7px;border-radius:3px;margin-left:6px}
+.gauge-card-header .genv{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx-disabled);margin-left:auto}
+.gauge-row{display:flex;align-items:center;gap:22px}
+.gauge-wrap{width:110px;height:64px;position:relative;flex-shrink:0}
+.gauge-wrap svg{width:100%;height:100%;overflow:visible}
+.gauge-center{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);text-align:center}
+.gauge-center-val{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;line-height:1}
+.gauge-center-sub{font-size:8px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);margin-top:1px}
+.gauge-info{display:flex;flex-direction:column;gap:4px}
+.gauge-info-item{font-size:11px;color:var(--tx-secondary);display:flex;align-items:center;gap:5px}
+.gauge-info-item strong{color:var(--tx-primary);font-weight:600}
+.status-chip{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:5px;font-size:10px;font-weight:700;letter-spacing:.03em}
+.status-pass{background:rgba(102,229,197,.1);color:var(--fl-success);border:1px solid rgba(102,229,197,.2)}
+.sla-scorecard{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;overflow:hidden;margin-top:20px}
+.sla-scorecard-body{display:grid;grid-template-columns:1fr 1fr}
+.sla-sc-panel:first-child{border-right:1px solid var(--sk-primary)}
+.sla-sc-hdr{display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--sf-raised);border-bottom:1px solid var(--sk-primary)}
+.sla-sc-hdr .gdot{width:6px;height:6px;border-radius:2px}
+.sla-sc-hdr .gname{font-size:11px;font-weight:600;color:var(--tx-primary)}
+.sla-sc-hdr .genv{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx-disabled);margin-left:auto}
+.sc-tbl{width:100%;border-collapse:collapse}
+.sc-tbl th{text-align:left;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);padding:7px 12px;border-bottom:1px solid var(--sk-primary)}
+.sc-tbl td{padding:8px 12px;border-bottom:1px solid var(--sk-primary);font-size:11px}
+.sc-tbl tr:last-child td{border-bottom:none}
+.sc-mn{font-weight:500;color:var(--tx-primary)}
+.sc-mv{font-family:'JetBrains Mono',monospace;font-weight:600}
+.sc-mt{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx-disabled)}
+.sc-pill{display:inline-flex;padding:2px 7px;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.sc-pill-pass{background:rgba(102,229,197,.12);color:var(--fl-success)}
+.sc-pill-info{background:rgba(181,172,255,.1);color:var(--fl-info)}
+
+/* Unprocessed Data — Pattern Queue */
+.up-queue-bar{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;margin-bottom:16px}
+.up-qb-label{font-family:'Inter',sans-serif;font-size:12px;font-weight:600;color:var(--tx-secondary);min-width:70px}
+.up-qb-track{flex:1;height:10px;background:var(--sf-raised);border-radius:5px;overflow:hidden;display:flex}
+.up-qb-fill{height:100%;transition:width .4s}
+.up-qb-resolved{background:var(--fl-success)}.up-qb-submitted{background:var(--fl-info)}.up-qb-pending{background:var(--fl-danger)}
+.up-qb-legend{display:flex;gap:12px;font-size:10px;color:var(--tx-secondary);white-space:nowrap}
+.up-qb-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.up-ai-banner{display:flex;align-items:flex-start;gap:14px;padding:14px 18px;background:var(--fl-info-bg-subtle);border:1px solid var(--fl-info-border);border-radius:10px;margin-bottom:16px}
+.up-ai-icon{width:32px;height:32px;border-radius:8px;background:var(--fl-info-bg);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;color:var(--fl-info)}
+.up-ai-body{flex:1}
+.up-ai-title{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:var(--tx-primary);margin-bottom:3px}
+.up-ai-desc{font-size:11px;color:var(--tx-secondary);line-height:1.5}
+.up-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.up-toolbar select{background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:6px;color:var(--tx-primary);font-family:'Inter',sans-serif;font-size:12px;padding:6px 10px;outline:none}
+.up-toolbar input[type="date"]{background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:6px;color:var(--tx-primary);font-family:'Inter',sans-serif;font-size:12px;padding:6px 10px;outline:none}
+.up-toolbar input[type="date"]:focus{border-color:var(--sk-focus)}
+.up-date-range{display:flex;align-items:center;gap:6px}
+.up-date-range label{font-family:'Inter',sans-serif;font-size:11px;color:var(--tx-secondary);font-weight:500}
+.up-pagination{display:flex;align-items:center;gap:6px;margin-top:10px;padding:8px 0;border-top:1px solid rgba(94,112,122,.1)}
+.up-pagination button{background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:4px;color:var(--tx-secondary);font-family:'Inter',sans-serif;font-size:11px;padding:4px 10px;cursor:pointer;transition:all .12s}
+.up-pagination button:hover:not(:disabled){background:var(--sf-hover);border-color:var(--sk-focus);color:var(--tx-primary)}
+.up-pagination button:disabled{opacity:.4;cursor:default}
+.up-pagination button.active{background:var(--sf-hover);border-color:var(--sk-focus);color:var(--tx-primary);font-weight:600}
+.up-pagination .up-page-info{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx-secondary)}
+.up-pat-date{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx-disabled);margin-top:3px}
+.up-date-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:4px;background:var(--sf-raised);font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx-secondary);margin-left:8px}
+.up-patterns{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.up-pat{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;overflow:hidden;transition:border-color .12s}
+.up-pat:hover{border-color:var(--sk-focus)}
+.up-pat.approved{border-color:rgba(102,229,197,.4)}
+.up-pat-header{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer}
+.up-pat-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.up-pat-icon.auto{background:rgba(102,229,197,.12);color:var(--fl-success)}
+.up-pat-icon.manual{background:rgba(255,222,51,.1);color:var(--fl-caution)}
+.up-pat-icon.infra{background:var(--fl-danger-bg);color:var(--fl-danger)}
+.up-pat-info{flex:1;min-width:0}
+.up-pat-name{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:var(--tx-primary)}
+.up-pat-desc{font-size:11px;color:var(--tx-secondary);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up-pat-stats{display:flex;align-items:center;gap:14px;flex-shrink:0}
+.up-pat-count{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;text-align:center}
+.up-pat-count-lbl{font-size:9px;color:var(--tx-disabled);text-align:center}
+.up-pat-bounced{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--fl-caution);background:rgba(255,222,51,.08);padding:2px 6px;border-radius:4px}
+.up-pat-conf{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px}
+.up-conf-high{background:rgba(102,229,197,.12);color:var(--fl-success)}
+.up-conf-med{background:rgba(255,222,51,.1);color:var(--fl-caution)}
+.up-conf-low{background:var(--fl-danger-bg);color:var(--fl-danger)}
+.up-pat-actions{display:flex;gap:6px;flex-shrink:0}
+.up-pat-detail{display:none;padding:0 16px 14px;border-top:1px solid var(--sk-primary)}
+.up-pat.expanded .up-pat-detail{display:block}
+.up-pd-label{font-family:'Inter',sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-secondary);margin:12px 0 6px}
+.up-proposal{background:var(--sf-primary);border:1px solid rgba(181,172,255,.2);border-radius:8px;padding:12px;font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.8}
+.up-rule-from{color:var(--fl-danger);text-decoration:line-through}
+.up-rule-to{color:var(--fl-success);font-weight:600}
+.up-rule-arrow{color:var(--tx-disabled);margin:0 6px}
+.up-sample{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
+.up-sample th{text-align:left;font-family:'Inter',sans-serif;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);padding:6px 8px;border-bottom:1px solid var(--sk-primary)}
+.up-sample td{padding:5px 8px;border-bottom:1px solid rgba(94,112,122,.1);font-family:'JetBrains Mono',monospace;font-size:10px}
+.up-trac-bar{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:8px}
+.up-trac-badge{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--fl-info);background:var(--fl-info-bg);padding:4px 10px;border-radius:6px;flex-shrink:0}
+.up-trac-desc{font-size:11px;color:var(--tx-disabled)}
+
+/* Data Quality */
+.dq-top-bar{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.dq-disclaimer{display:flex;align-items:center;gap:6px;padding:6px 12px;background:rgba(121,167,255,.05);border:1px solid rgba(121,167,255,.12);border-radius:6px;font-size:10px;color:var(--tx-secondary)}
+.dq-disclaimer .icon{color:var(--tx-link);font-size:12px;flex-shrink:0}
+.dq-disclaimer strong{color:var(--tx-primary)}
+.dq-filter-group{display:flex;align-items:center;gap:8px;margin-left:auto}
+.dq-filter-group select{background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:6px;color:var(--tx-primary);font-family:'Inter',sans-serif;font-size:11px;padding:6px 10px;outline:none}
+.dq-month-wrap{margin-bottom:16px}
+.dq-month-label{font-family:'Inter',sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-secondary);margin-bottom:8px}
+.dq-month-slider{display:flex;align-items:center;gap:0;background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;padding:4px;overflow:hidden}
+.dq-month-slot{flex:1;text-align:center;padding:8px 4px;font-family:'Inter',sans-serif;font-size:11px;font-weight:500;color:var(--tx-disabled);cursor:pointer;border-radius:6px;transition:all .12s}
+.dq-month-slot:hover{color:var(--tx-primary);background:var(--sf-raised)}
+.dq-month-slot.active{color:var(--tx-primary);background:var(--sf-hover);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.dq-month-slot-val{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx-disabled);margin-top:2px;display:block}
+.dq-month-slot.active .dq-month-slot-val{color:var(--fl-success)}
+.dq-month-range{margin-top:6px}.dq-month-range-track{height:4px;background:var(--sf-raised);border-radius:2px;position:relative}
+.dq-month-range-fill{position:absolute;top:0;left:0;height:100%;background:linear-gradient(90deg,var(--fl-info),var(--fl-success));border-radius:2px;width:100%}
+.dq-month-range-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--tx-disabled);margin-top:4px}
+.dq-metric-tabs{display:flex;gap:0;border-bottom:1px solid var(--sk-primary);margin-bottom:0}
+.dq-metric-tab{padding:12px 20px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .12s}
+.dq-metric-tab:hover{background:var(--sf-raised)}
+.dq-metric-tab.active{border-bottom-color:var(--tx-link)}
+.dq-metric-tab-label{font-family:'Inter',sans-serif;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--tx-disabled);margin-bottom:4px}
+.dq-metric-tab.active .dq-metric-tab-label{color:var(--tx-link)}
+.dq-metric-tab-val{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--tx-primary)}
+.dq-metric-tab-val.green{color:var(--fl-success)}.dq-metric-tab-val.red{color:var(--fl-danger)}.dq-metric-tab-val.yellow{color:var(--fl-caution)}.dq-metric-tab-val.blue{color:var(--fl-info)}
+.dq-content{background:var(--sf-container);border:1px solid var(--sk-primary);border-top:none;border-radius:0 0 10px 10px;padding:20px}
+.dq-content h3{font-family:'Inter',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px}
+.dq-content .dq-sub{font-size:11px;color:var(--tx-secondary);margin-bottom:14px}
+.dq-view{display:none}.dq-view.active{display:block}
+.dq-metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dq-panel{background:var(--sf-primary);border:1px solid rgba(94,112,122,.2);border-radius:8px;padding:16px}
+.dq-panel h4{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--tx-secondary);margin-bottom:12px}
+.dq-donut-area{display:flex;align-items:center;gap:16px;justify-content:center}
+.dq-legend{display:flex;flex-direction:column;gap:6px}
+.dq-legend-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx-secondary)}
+.dq-legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dq-legend-val{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--tx-primary);margin-left:8px}
+.dq-month-compare{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid rgba(94,112,122,.15)}
+.dq-month-card{text-align:center;padding:10px;background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px}
+.dq-month-card-label{font-size:9px;color:var(--tx-disabled);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.dq-month-card-val{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700}
+.dq-month-card-sub{font-size:9px;color:var(--tx-disabled);margin-top:2px}
+.dq-compare-arrow{font-size:18px;color:var(--fl-success);font-weight:700;text-align:center}
+.dq-sparkline-row{display:flex;align-items:flex-end;gap:3px;height:48px}
+.dq-sparkline-bar{flex:1;border-radius:2px 2px 0 0;transition:height .3s}
+.dq-sparkline-labels{display:flex;justify-content:space-between;font-size:8px;color:var(--tx-disabled);margin-top:4px}
+.dq-quick-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.dq-quick-stat{text-align:center;padding:8px;background:var(--sf-container);border:1px solid rgba(94,112,122,.15);border-radius:6px}
+.dq-quick-stat-val{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700}
+.dq-quick-stat-label{font-size:8px;color:var(--tx-disabled);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+.dq-drift-teaser{margin-top:16px;padding-top:16px;border-top:1px solid var(--sk-primary)}
+.dq-drift-header-bar{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.dq-drift-ai-badge{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--fl-info-bg-subtle);border:1px solid var(--fl-info-border);border-radius:8px}
+.dq-ai-icon{width:28px;height:28px;border-radius:6px;background:var(--fl-info-bg);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--fl-info)}
+.dq-ai-label{font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:var(--tx-primary)}
+.dq-ai-sub{font-size:10px;color:var(--tx-secondary)}
+.dq-drift-count-pill{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;padding:4px 10px;border-radius:12px;background:var(--fl-caution);color:var(--sf-primary)}
+.dq-drift-ts{margin-left:auto;font-size:10px;color:var(--tx-disabled);font-family:'JetBrains Mono',monospace}
+.dq-drift-summary-text{font-size:12px;color:var(--tx-secondary);line-height:1.7;padding:12px 14px;background:var(--sf-primary);border:1px solid rgba(94,112,122,.15);border-radius:8px;margin-bottom:14px}
+.dq-drift-summary-text strong{color:var(--tx-primary)}
+.dq-drift-cards{display:flex;flex-direction:column;gap:8px}
+.dq-drift-card{background:var(--sf-primary);border:1px solid var(--sk-primary);border-radius:8px;overflow:hidden;transition:border-color .12s}
+.dq-drift-card:hover{border-color:var(--sk-focus)}
+.dq-drift-card-hdr{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer}
+.dq-drift-sev{width:4px;height:32px;border-radius:2px;flex-shrink:0}
+.dq-drift-sev.high{background:var(--fl-danger)}.dq-drift-sev.medium{background:var(--fl-caution)}.dq-drift-sev.low{background:var(--fl-info)}
+.dq-drift-card-info{flex:1;min-width:0}
+.dq-drift-card-name{font-family:'Inter',sans-serif;font-size:12px;font-weight:600}
+.dq-drift-card-desc{font-size:10px;color:var(--tx-secondary);margin-top:2px}
+.dq-drift-badge{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;padding:3px 8px;border-radius:4px}
+.dq-drift-badge.high{background:rgba(255,165,169,.12);color:var(--fl-danger)}
+.dq-drift-badge.medium{background:rgba(255,222,51,.1);color:var(--fl-caution)}
+.dq-drift-since{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx-disabled)}
+.dq-drift-card-detail{display:none;padding:12px 16px;border-top:1px solid var(--sk-primary);background:var(--sf-container)}
+.dq-drift-card.expanded .dq-drift-card-detail{display:block}
+.dq-drift-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dq-drift-box{background:var(--sf-primary);border:1px solid rgba(94,112,122,.15);border-radius:6px;padding:10px 12px}
+.dq-drift-box h4{font-family:'Inter',sans-serif;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-secondary);margin-bottom:6px}
+.dq-drift-stat{display:flex;align-items:center;justify-content:space-between;padding:3px 0;font-size:11px}
+.dq-drift-stat-label{color:var(--tx-secondary)}.dq-drift-stat-val{font-family:'JetBrains Mono',monospace;font-weight:600}
+.dq-drift-impact{font-size:10px;color:var(--tx-secondary);line-height:1.6;margin-top:8px;padding:8px 10px;background:rgba(255,222,51,.04);border:1px solid rgba(255,222,51,.1);border-radius:6px}
+.dq-drift-impact strong{color:var(--fl-caution)}
+.dq-trend-chart{display:flex;align-items:flex-end;gap:4px;height:100px;margin-top:8px}
+.dq-trend-day{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.dq-trend-stack{width:100%;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.dq-trend-clean{background:var(--fl-success);border-radius:2px 2px 0 0;opacity:.8}
+.dq-trend-malformed{background:var(--fl-danger);opacity:.7}
+.dq-trend-label{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--tx-disabled);margin-top:4px}
+.dq-field-table{width:100%;border-collapse:collapse;font-size:11px}
+.dq-field-table th{text-align:left;font-family:'Inter',sans-serif;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);padding:8px 10px;border-bottom:1px solid var(--sk-primary)}
+.dq-field-table td{padding:8px 10px;border-bottom:1px solid rgba(94,112,122,.1)}
+.dq-field-name{font-family:'JetBrains Mono',monospace;font-weight:500;color:var(--tx-primary)}
+.dq-pct-bar{height:6px;border-radius:3px;background:var(--sf-raised);overflow:hidden;min-width:80px}
+.dq-pct-fill{height:100%;border-radius:3px}
+
+/* Smoke Test */
+.smoke-btn{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:6px 12px;border-radius:6px;border:1px solid var(--sk-primary);background:var(--sf-raised);color:var(--tx-secondary);font-family:'Inter',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all .12s}
+.smoke-btn:hover{background:var(--sf-hover);border-color:var(--sk-focus);color:var(--tx-primary)}
+.smoke-btn.running{pointer-events:none;opacity:.6}
+.smoke-result{display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:11px}
+.smoke-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.smoke-dot.pass{background:var(--fl-success)}.smoke-dot.fail{background:var(--fl-danger)}
+.smoke-panel{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:12px;padding:20px;margin-top:12px;display:none}
+.smoke-panel.open{display:block}
+.smoke-panel-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.smoke-panel-title{font-family:'Inter',sans-serif;font-size:14px;font-weight:600}
+.smoke-close-btn{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 10px;background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:4px;color:var(--tx-secondary);font-family:'Inter',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all .12s}
+.smoke-close-btn:hover{background:var(--sf-hover);border-color:var(--sk-focus);color:var(--tx-primary)}
+.smoke-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;letter-spacing:.03em;background:var(--fl-info-bg);color:var(--fl-info)}
+.smoke-field{margin-bottom:12px}
+.smoke-field-label{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-secondary);margin-bottom:4px}
+.smoke-field-value{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--tx-primary);background:var(--sf-primary);border:1px solid var(--sk-primary);border-radius:6px;padding:8px 12px;overflow-x:auto;white-space:nowrap}
+.smoke-field-value.wrap{white-space:pre-wrap;max-height:160px;overflow-y:auto;font-size:11px;line-height:1.6}
+.smoke-field-value .hl{color:var(--fl-info);font-weight:600}
+.smoke-token-input{width:100%;background:var(--sf-primary);border:1px solid var(--sk-primary);border-radius:6px;color:var(--tx-primary);font-family:'JetBrains Mono',monospace;font-size:12px;padding:8px 12px;outline:none;transition:border-color .12s}
+.smoke-token-input:focus{border-color:var(--sk-focus)}
+.smoke-token-error{font-family:'Inter',sans-serif;font-size:11px;color:var(--fl-danger);margin-top:4px;display:none}
+.smoke-info{display:flex;align-items:flex-start;gap:8px;padding:12px 14px;background:var(--fl-info-bg-subtle);border:1px solid var(--fl-info-border);border-radius:6px;margin-top:14px;font-size:11px;color:var(--fl-info);line-height:1.5}
+.smoke-info .icon{font-size:14px;flex-shrink:0;margin-top:1px}
+.smoke-result-card{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:8px;margin-top:12px}
+.smoke-result-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.smoke-result-dot.pass{background:var(--fl-success)}.smoke-result-dot.fail{background:var(--fl-danger)}.smoke-result-dot.warn{background:var(--fl-caution)}
+.smoke-result-detail{flex:1;font-size:12px;color:var(--tx-secondary)}
+.smoke-result-detail strong{color:var(--tx-primary)}
+.smoke-result-ts{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx-secondary)}
+.smoke-steps{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:11px;color:var(--tx-secondary)}
+.smoke-step-chip{padding:2px 6px;background:var(--sf-container);border-radius:4px;color:var(--fl-success);font-weight:500}
+.smoke-step-arrow{color:var(--tx-disabled)}
+.smoke-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+#smokeResultSection{margin-top:16px}
+
+@media(max-width:768px){.sidebar{display:none}.main{margin-left:0!important;padding:16px}}
+@keyframes spin{to{transform:rotate(360deg)}}.spin{display:inline-block;animation:spin .7s linear infinite}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sidebar-header"><a href="/Data/data-management.html" class="sidebar-logo" style="text-decoration:none;color:inherit">FICO Platform</a><button class="sidebar-bell" title="Notifications"><i class="fi-notifications fico-icon"></i></button></div>
+  <div class="sidebar-search"><div class="sidebar-search-wrap"><span class="s-icon">&#9740;</span><input type="text" placeholder="Search" autocomplete="off"></div></div>
+  <div class="sidebar-create"><button onclick="location.href='../Lookup Table/authoring-matching-strategy-v9.html'">+ Create</button></div>
+  <div class="nav-group"><div class="nav-group-label">Your Work</div><a class="nav-item" href="/Data/data-management.html"><i class="fi-home fico-icon"></i>My Work</a><a class="nav-item"><i class="fi-task fico-icon"></i>Assigned Tasks</a></div>
+  <div class="nav-group"><div class="nav-group-label">List Management</div><a class="nav-item" href="../Lookup Table/dashboard-landing-page.html"><i class="fi-home fico-icon"></i>Dashboard</a><a class="nav-item" href="../Lookup Table/list-insights.html"><i class="fi-pie_chart fico-icon"></i>List Insights</a><a class="nav-item" href="../Lookup Table/iris-tables-summary-v10.html"><i class="fi-list_alt fico-icon"></i>List Management</a><a class="nav-item" href="../Business audit/platform-governance-v4.html"><i class="fi-pie_chart fico-icon"></i>Platform Governance v4</a></div>
+  <div class="nav-group"><div class="nav-group-label">Compositions</div><a class="nav-item"><i class="fi-intelligent_decisions fico-icon"></i>Transactional</a><a class="nav-item"><i class="fi-approval fico-icon"></i>Approvals</a><a class="nav-item"><i class="fi-deployed_code fico-icon"></i>Deployments</a></div>
+  <div class="nav-group"><div class="nav-group-label">Data and Composition Asset</div><a class="nav-item"><i class="fi-grid_view fico-icon"></i>Explore All Assets</a><div class="nav-item-expandable"><a class="nav-item"><i class="fi-database fico-icon"></i>Data Asset, Schemas <span class="ni-ext">&#9656;</span></a><div class="submenu"><a class="submenu-item">Schemas</a><a class="submenu-item">Data Transformations</a><a class="submenu-item">Endpoints</a><a class="submenu-item">API Connectors</a><a class="submenu-item">Task Definitions</a></div></div><div class="nav-item-expandable"><a class="nav-item"><i class="fi-dataset fico-icon"></i>Logic Assets <span class="ni-ext">&#9656;</span></a><div class="submenu"><a class="submenu-item">Rulesets</a><a class="submenu-item">Expressions</a><a class="submenu-item">Aggregations</a></div></div><div class="nav-item-expandable"><a class="nav-item"><i class="fi-pie_chart fico-icon"></i>Feature Management <span class="ni-ext">&#9656;</span></a><div class="submenu"><a class="submenu-item">Business Term Sets</a><a class="submenu-item">Primitives</a><a class="submenu-item">Hotlists</a></div></div></div>
+  <div class="nav-group"><div class="nav-group-label">Monitor, Improve and Learn</div><a class="nav-item"><i class="fi-description fico-icon"></i>Test Cases</a><a class="nav-item"><i class="fi-rocket_launch fico-icon"></i>Test Executions</a></div>
+  <div class="nav-group"><div class="nav-group-label">Solutions</div><a class="nav-item"><i class="fi-shield fico-icon"></i>Fraud Solution <span class="ni-ext">&#8599;</span></a></div>
+  <div class="nav-group"><div class="nav-group-label">Govern</div><a class="nav-item" href="../Business audit/platform-governance-v4.html"><i class="fi-shield fico-icon"></i>Business Audit</a><a class="nav-item active" href="/Data/data-management.html"><i class="fi-database fico-icon"></i>Data Management</a></div>
+  <div class="sidebar-bottom">
+    <button class="collapse-btn" onclick="toggleSidebar()" id="collapseBtn" title="Collapse sidebar"><i class="fi-arrow_menu_close fico-icon" id="collapseIcon"></i> Collapse</button>
+    <a class="nav-item"><i class="fi-settings fico-icon"></i>Settings</a>
+    <button class="theme-toggle" onclick="toggleTheme()"><i class="fi-dark_mode fico-icon" id="themeIcon" style="width:18px;text-align:center;font-size:14px"></i><span id="themeLabel">Light Mode</span></button>
+    <a class="nav-item"><span class="user-avatar">AK</span>Ali Khan</a>
+  </div>
+</nav>
+<div class="main" id="mainContent">
+  <div class="header">
+    <div>
+      <div class="header-eyebrow">Govern</div>
+      <div class="header-title">Data Management</div>
+      <div class="header-sub">Composition performance · auto-refreshes every 10 min</div>
+    </div>
+    <div class="header-actions">
+      <span id="refreshAgo" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx-disabled)">Updated just now</span>
+      <button class="btn btn-primary" id="refreshBtn" onclick="doRefresh()">&#8635; Refresh</button>
+    </div>
+  </div>
+  <div class="divider"></div>
+
+  <div class="tab-strip">
+    <button class="tab-btn active" onclick="switchTab('overview',this)">Overview</button>
+    <button class="tab-btn" onclick="switchTab('reconciliation',this)">Reconciliation</button>
+    <button class="tab-btn" onclick="switchTab('unprocessed',this)">Unprocessed Data</button>
+    <button class="tab-btn" onclick="switchTab('quality',this)">Data Quality</button>
+    <button class="tab-btn" onclick="switchTab('sla',this)">SLA</button>
+  </div>
+
+  <!-- Tab: Overview -->
+  <div class="tab-panel active" id="panel-overview">
+  <div class="range-selector">
+    <div class="seg-ctrl" id="rangeCtrl">
+      <button class="seg-btn" onclick="setRange(1,this)">1d</button>
+      <button class="seg-btn active" onclick="setRange(30,this)">30d</button>
+    </div>
+    <input class="range-custom" id="rangeCustom" type="number" min="1" max="365" placeholder="—" onchange="setCustomRange(this.value)">
+    <span class="range-custom-label">days</span>
+  </div>
+  <div class="stat-pills" id="statPills">
+    <div class="stat-pill"><div class="stat-pill-label">Compositions</div><div class="stat-pill-value blue" id="pill-count">—</div><div class="stat-pill-change change-neu" id="pill-count-sub">loading</div></div>
+    <div class="stat-pill"><div class="stat-pill-label">Total Transactions</div><div class="stat-pill-value teal" id="pill-tx">—</div><div class="stat-pill-change" id="pill-tx-sub"></div></div>
+    <div class="stat-pill"><div class="stat-pill-label">Avg Success Rate</div><div class="stat-pill-value teal" id="pill-rate">—</div><div class="stat-pill-change" id="pill-rate-sub"></div></div>
+    <div class="stat-pill"><div class="stat-pill-label">Total Failures</div><div class="stat-pill-value red" id="pill-fail">—</div><div class="stat-pill-change" id="pill-fail-sub"></div></div>
+  </div>
+
+  <div class="table-toolbar">
+    <div class="toolbar-section">
+      <span class="toolbar-title">Compositions</span>
+      <span class="toolbar-count" id="toolbarCount">(0)</span>
+      <div class="toolbar-sep"></div>
+      <div class="filter-pills">
+        <span class="pill active" onclick="filterBy('all',this)"><span class="pill-dot" style="background:var(--tx-disabled)"></span>All</span>
+        <span class="pill" onclick="filterBy('active',this)"><span class="pill-dot" style="background:var(--fl-success)"></span>Active</span>
+        <span class="pill" onclick="filterBy('idle',this)"><span class="pill-dot" style="background:var(--tx-disabled)"></span>Idle</span>
+      </div>
+    </div>
+    <div class="toolbar-section">
+      <span id="toolbarUpdated" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx-disabled)"></span>
+      <button class="icon-box-btn" onclick="exportCSV()" title="Export CSV">CSV</button>
+      <button class="icon-box-btn" onclick="doRefresh()" title="Refresh">&#8635;</button>
+    </div>
+  </div>
+
+  <div class="list-wrap">
+    <table class="list-table" id="compTable">
+      <thead>
+        <tr>
+          <th style="width:28px"></th>
+          <th class="sortable">Composition ID <span class="sort-ind active">&#8693;</span></th>
+          <th class="sortable">Total Tx <span class="sort-ind">&#8693;</span></th>
+          <th class="sortable">Success Rate <span class="sort-ind">&#8693;</span></th>
+          <th>Trend (7d)</th>
+          <th>Smoke Test</th>
+          <th>Latest Test</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="compBody">
+        <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--tx-disabled);font-family:'Inter',sans-serif;font-size:13px">Loading compositions…</td></tr>
+      </tbody>
+    </table>
+    <div class="pagination">
+      <span id="paginationLabel">0 compositions</span>
+      <div class="pagination-nav"><button disabled>&#8249;</button><button disabled>&#8250;</button></div>
+    </div>
+  </div>
+
+  <!-- Smoke Test Panel -->
+  <div class="smoke-panel" id="smokePanel" role="region" aria-label="Smoke Test">
+    <div class="smoke-panel-header">
+      <h3 class="smoke-panel-title">Send Smoke Test</h3>
+      <span class="smoke-badge">Dry-Run &middot; Non-Persisting</span>
+      <button class="smoke-close-btn" onclick="closeSmokePanel()" aria-label="Close smoke test panel">&#10005; Close</button>
+    </div>
+    <div class="smoke-field">
+      <div class="smoke-field-label">Composition</div>
+      <div class="smoke-field-value" id="smokeCompLabel">—</div>
+    </div>
+    <div class="smoke-field">
+      <div class="smoke-field-label">Endpoint</div>
+      <div class="smoke-field-value" id="smokeEndpoint">—</div>
+    </div>
+    <div class="smoke-field">
+      <div class="smoke-field-label" id="smokeTokenLabel">Bearer Token</div>
+      <input class="smoke-token-input" id="smokeToken" type="password" placeholder="Paste Bearer token here…" autocomplete="off" aria-labelledby="smokeTokenLabel">
+      <div class="smoke-token-error" id="smokeTokenError">Bearer token is required to send the test.</div>
+    </div>
+    <div class="smoke-field">
+      <div class="smoke-field-label">Headers</div>
+      <div class="smoke-field-value wrap" id="smokeHeaders">—</div>
+    </div>
+    <div class="smoke-field">
+      <div class="smoke-field-label">Payload (auto-generated)</div>
+      <div class="smoke-field-value wrap" id="smokePayload">—</div>
+    </div>
+    <div class="smoke-actions">
+      <button class="btn btn-primary" id="smokeSendBtn" onclick="sendSmokeTest()">&#9654; Send Smoke Test</button>
+      <button class="btn btn-ghost" id="smokeCurlBtn" onclick="copySmokeAsCurl()">Copy as cURL</button>
+    </div>
+    <div class="smoke-info">
+      <span class="icon">&#9432;</span>
+      <span>This is a <strong>dry-run transaction</strong> (X-Dry-Run: true). It validates that the composition endpoint is reachable and the request flows through all processing steps. <strong>No features, models, hotlists, or downstream systems are modified.</strong> The transaction is synthetic and does not represent a real financial event.</span>
+    </div>
+    <div id="smokeResultSection" style="display:none" aria-live="polite" aria-atomic="true">
+      <div class="smoke-field-label">Latest Result</div>
+      <div class="smoke-result-card" id="smokeResultCard"></div>
+    </div>
+  </div>
+
+  </div><!-- /panel-overview -->
+
+  <!-- Tab: SLA -->
+  <div class="tab-panel" id="panel-sla">
+    <div class="sla-header">
+      <div class="sla-info-badge"><span>&#9432;</span> Updated monthly</div>
+      <div style="position:relative;display:inline-flex">
+        <select class="sla-month-select" id="slaMonthSelect">
+          <option>May 2026</option><option>April 2026</option><option>March 2026</option><option>February 2026</option><option>January 2026</option><option>December 2025</option><option>November 2025</option><option>October 2025</option><option>September 2025</option><option>August 2025</option><option>July 2025</option><option>June 2025</option>
+        </select>
+        <span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--tx-disabled);pointer-events:none">&#9660;</span>
+      </div>
+    </div>
+
+    <div class="sla-section-label">Uptime SLA</div>
+    <div class="sla-two-col" id="sla-uptime-row">
+      <div class="gauge-card">
+        <div class="gauge-card-header"><span class="gdot" style="background:#0a6de6"></span><span class="gname">FeaturePerfEP-0006</span><span class="gtype">Uptime</span><span class="genv">Dev · 0006</span></div>
+        <div class="gauge-row">
+          <div class="gauge-wrap"><svg viewBox="0 0 120 68"><path d="M 8 60 A 52 52 0 0 1 112 60" fill="none" stroke="#304552" stroke-width="7" stroke-linecap="round"/><path d="M 8 60 A 52 52 0 0 1 111.5 59.5" fill="none" stroke="#66e5c5" stroke-width="7" stroke-linecap="round" id="sla-gauge-up-0"/></svg><div class="gauge-center"><div class="gauge-center-val" style="color:var(--fl-success)" id="sla-up-val-0">—</div><div class="gauge-center-sub">Uptime</div></div></div>
+          <div class="gauge-info"><div class="gauge-info-item"><strong>Target:</strong> ≥ 99.9%</div><div class="gauge-info-item"><span class="status-chip status-pass" id="sla-up-status-0">—</span></div><div class="gauge-info-item" style="font-size:10px;color:var(--tx-disabled)" id="sla-up-ctx-0">loading</div></div>
+        </div>
+      </div>
+      <div class="gauge-card">
+        <div class="gauge-card-header"><span class="gdot" style="background:var(--fl-success)"></span><span class="gname">Bank-0001</span><span class="gtype">Uptime</span><span class="genv">Perf · 0001</span></div>
+        <div class="gauge-row">
+          <div class="gauge-wrap"><svg viewBox="0 0 120 68"><path d="M 8 60 A 52 52 0 0 1 112 60" fill="none" stroke="#304552" stroke-width="7" stroke-linecap="round"/><path d="M 8 60 A 52 52 0 0 1 112 60" fill="none" stroke="#66e5c5" stroke-width="7" stroke-linecap="round" id="sla-gauge-up-1"/></svg><div class="gauge-center"><div class="gauge-center-val" style="color:var(--fl-success)" id="sla-up-val-1">—</div><div class="gauge-center-sub">Uptime</div></div></div>
+          <div class="gauge-info"><div class="gauge-info-item"><strong>Target:</strong> ≥ 99.9%</div><div class="gauge-info-item"><span class="status-chip status-pass" id="sla-up-status-1">—</span></div><div class="gauge-info-item" style="font-size:10px;color:var(--tx-disabled)" id="sla-up-ctx-1">loading</div></div>
+        </div>
+      </div>
+      <div class="gauge-card">
+        <div class="gauge-card-header"><span class="gdot" style="background:var(--fl-info)"></span><span class="gname">New-Bank-0001</span><span class="gtype">Uptime</span><span class="genv">Perf · 0001</span></div>
+        <div class="gauge-row">
+          <div class="gauge-wrap"><svg viewBox="0 0 120 68"><path d="M 8 60 A 52 52 0 0 1 112 60" fill="none" stroke="#304552" stroke-width="7" stroke-linecap="round"/><path d="M 8 60 A 52 52 0 0 1 112 60" fill="none" stroke="#66e5c5" stroke-width="7" stroke-linecap="round" id="sla-gauge-up-2"/></svg><div class="gauge-center"><div class="gauge-center-val" style="color:var(--fl-success)" id="sla-up-val-2">—</div><div class="gauge-center-sub">Uptime</div></div></div>
+          <div class="gauge-info"><div class="gauge-info-item"><strong>Target:</strong> ≥ 99.9%</div><div class="gauge-info-item"><span class="status-chip status-pass" id="sla-up-status-2">—</span></div><div class="gauge-info-item" style="font-size:10px;color:var(--tx-disabled)" id="sla-up-ctx-2">loading</div></div>
+        </div>
+      </div>
+      <div class="gauge-card">
+        <div class="gauge-card-header"><span class="gdot" style="background:var(--fl-caution)"></span><span class="gname">m0perf</span><span class="gtype">Uptime</span><span class="genv">Perf · 0001</span></div>
+        <div class="gauge-row">
+          <div class="gauge-wrap"><svg viewBox="0 0 120 68"><path d="M 8 60 A 52 52 0 0 1 112 60" fill="none" stroke="#304552" stroke-width="7" stroke-linecap="round"/><path d="M 8 60 A 52 52 0 0 1 112 60" fill="none" stroke="#66e5c5" stroke-width="7" stroke-linecap="round" id="sla-gauge-up-3"/></svg><div class="gauge-center"><div class="gauge-center-val" style="color:var(--fl-success)" id="sla-up-val-3">—</div><div class="gauge-center-sub">Uptime</div></div></div>
+          <div class="gauge-info"><div class="gauge-info-item"><strong>Target:</strong> ≥ 99.9%</div><div class="gauge-info-item"><span class="status-chip status-pass" id="sla-up-status-3">—</span></div><div class="gauge-info-item" style="font-size:10px;color:var(--tx-disabled)" id="sla-up-ctx-3">loading</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sla-section-label">Response Time SLA</div>
+    <div class="sla-two-col" id="sla-resp-row">
+      <div class="gauge-card">
+        <div class="gauge-card-header"><span class="gdot" style="background:#0a6de6"></span><span class="gname">FeaturePerfEP-0006</span><span class="gtype">Response</span><span class="genv">Dev · 0006</span></div>
+        <div class="gauge-row">
+          <div class="gauge-wrap"><svg viewBox="0 0 120 68"><path d="M 8 60 A 52 52 0 0 1 112 60" fill="none" stroke="#304552" stroke-width="7" stroke-linecap="round"/><path d="M 8 60 A 52 52 0 0 1 95 18" fill="none" stroke="#66e5c5" stroke-width="7" stroke-linecap="round" id="sla-gauge-rt-0"/></svg><div class="gauge-center"><div class="gauge-center-val" style="color:var(--tx-link)" id="sla-rt-val-0">—</div><div class="gauge-center-sub">p50</div></div></div>
+          <div class="gauge-info"><div class="gauge-info-item"><strong>p50:</strong> <span id="sla-rt-p50-0">—</span></div><div class="gauge-info-item"><strong>p95:</strong> <span id="sla-rt-p95-0">—</span></div><div class="gauge-info-item"><strong>p99:</strong> <span id="sla-rt-p99-0">—</span></div><div class="gauge-info-item"><strong>Target:</strong> p99 ≤ 500 ms</div><div class="gauge-info-item"><span class="status-chip status-pass" id="sla-rt-status-0">—</span></div></div>
+        </div>
+      </div>
+      <div class="gauge-card">
+        <div class="gauge-card-header"><span class="gdot" style="background:var(--fl-success)"></span><span class="gname">Bank-0001</span><span class="gtype">Response</span><span class="genv">Perf · 0001</span></div>
+        <div class="gauge-row">
+          <div class="gauge-wrap"><svg viewBox="0 0 120 68"><path d="M 8 60 A 52 52 0 0 1 112 60" fill="none" stroke="#304552" stroke-width="7" stroke-linecap="round"/><path d="M 8 60 A 52 52 0 0 1 88 14" fill="none" stroke="#66e5c5" stroke-width="7" stroke-linecap="round" id="sla-gauge-rt-1"/></svg><div class="gauge-center"><div class="gauge-center-val" style="color:var(--tx-link)" id="sla-rt-val-1">—</div><div class="gauge-center-sub">p50</div></div></div>
+          <div class="gauge-info"><div class="gauge-info-item"><strong>p50:</strong> <span id="sla-rt-p50-1">—</span></div><div class="gauge-info-item"><strong>p95:</strong> <span id="sla-rt-p95-1">—</span></div><div class="gauge-info-item"><strong>p99:</strong> <span id="sla-rt-p99-1">—</span></div><div class="gauge-info-item"><strong>Target:</strong> p99 ≤ 500 ms</div><div class="gauge-info-item"><span class="status-chip status-pass" id="sla-rt-status-1">—</span></div></div>
+        </div>
+      </div>
+      <div class="gauge-card">
+        <div class="gauge-card-header"><span class="gdot" style="background:var(--fl-info)"></span><span class="gname">New-Bank-0001</span><span class="gtype">Response</span><span class="genv">Perf · 0001</span></div>
+        <div class="gauge-row">
+          <div class="gauge-wrap"><svg viewBox="0 0 120 68"><path d="M 8 60 A 52 52 0 0 1 112 60" fill="none" stroke="#304552" stroke-width="7" stroke-linecap="round"/><path d="M 8 60 A 52 52 0 0 1 88 14" fill="none" stroke="#66e5c5" stroke-width="7" stroke-linecap="round" id="sla-gauge-rt-2"/></svg><div class="gauge-center"><div class="gauge-center-val" style="color:var(--tx-link)" id="sla-rt-val-2">—</div><div class="gauge-center-sub">p50</div></div></div>
+          <div class="gauge-info"><div class="gauge-info-item"><strong>p50:</strong> <span id="sla-rt-p50-2">—</span></div><div class="gauge-info-item"><strong>p95:</strong> <span id="sla-rt-p95-2">—</span></div><div class="gauge-info-item"><strong>p99:</strong> <span id="sla-rt-p99-2">—</span></div><div class="gauge-info-item"><strong>Target:</strong> p99 ≤ 500 ms</div><div class="gauge-info-item"><span class="status-chip status-pass" id="sla-rt-status-2">—</span></div></div>
+        </div>
+      </div>
+      <div class="gauge-card">
+        <div class="gauge-card-header"><span class="gdot" style="background:var(--fl-caution)"></span><span class="gname">m0perf</span><span class="gtype">Response</span><span class="genv">Perf · 0001</span></div>
+        <div class="gauge-row">
+          <div class="gauge-wrap"><svg viewBox="0 0 120 68"><path d="M 8 60 A 52 52 0 0 1 112 60" fill="none" stroke="#304552" stroke-width="7" stroke-linecap="round"/><path d="M 8 60 A 52 52 0 0 1 88 14" fill="none" stroke="#66e5c5" stroke-width="7" stroke-linecap="round" id="sla-gauge-rt-3"/></svg><div class="gauge-center"><div class="gauge-center-val" style="color:var(--tx-link)" id="sla-rt-val-3">—</div><div class="gauge-center-sub">p50</div></div></div>
+          <div class="gauge-info"><div class="gauge-info-item"><strong>p50:</strong> <span id="sla-rt-p50-3">—</span></div><div class="gauge-info-item"><strong>p95:</strong> <span id="sla-rt-p95-3">—</span></div><div class="gauge-info-item"><strong>p99:</strong> <span id="sla-rt-p99-3">—</span></div><div class="gauge-info-item"><strong>Target:</strong> p99 ≤ 500 ms</div><div class="gauge-info-item"><span class="status-chip status-pass" id="sla-rt-status-3">—</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sla-section-label">SLA Scorecard</div>
+    <div class="sla-scorecard">
+      <div class="sla-scorecard-body">
+        <div class="sla-sc-panel">
+          <div class="sla-sc-hdr"><span class="gdot" style="background:#0a6de6"></span><span class="gname">FeaturePerfEP-0006</span><span class="genv">Dev · 0006</span></div>
+          <table class="sc-tbl"><thead><tr><th>Metric</th><th>Actual</th><th>Target</th><th>Status</th></tr></thead><tbody id="sla-sc-body-0"><tr><td colspan="4" style="color:var(--tx-disabled);text-align:center;padding:16px">Loading…</td></tr></tbody></table>
+        </div>
+        <div class="sla-sc-panel">
+          <div class="sla-sc-hdr"><span class="gdot" style="background:var(--fl-success)"></span><span class="gname">Bank-0001</span><span class="genv">Perf · 0001</span></div>
+          <table class="sc-tbl"><thead><tr><th>Metric</th><th>Actual</th><th>Target</th><th>Status</th></tr></thead><tbody id="sla-sc-body-1"><tr><td colspan="4" style="color:var(--tx-disabled);text-align:center;padding:16px">Loading…</td></tr></tbody></table>
+        </div>
+        <div class="sla-sc-panel">
+          <div class="sla-sc-hdr"><span class="gdot" style="background:var(--fl-info)"></span><span class="gname">New-Bank-0001</span><span class="genv">Perf · 0001</span></div>
+          <table class="sc-tbl"><thead><tr><th>Metric</th><th>Actual</th><th>Target</th><th>Status</th></tr></thead><tbody id="sla-sc-body-2"><tr><td colspan="4" style="color:var(--tx-disabled);text-align:center;padding:16px">Loading…</td></tr></tbody></table>
+        </div>
+        <div class="sla-sc-panel">
+          <div class="sla-sc-hdr"><span class="gdot" style="background:var(--fl-caution)"></span><span class="gname">m0perf</span><span class="genv">Perf · 0001</span></div>
+          <table class="sc-tbl"><thead><tr><th>Metric</th><th>Actual</th><th>Target</th><th>Status</th></tr></thead><tbody id="sla-sc-body-3"><tr><td colspan="4" style="color:var(--tx-disabled);text-align:center;padding:16px">Loading…</td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Data Quality -->
+  <div class="tab-panel" id="panel-quality">
+    <!-- Top bar: disclaimer + filter -->
+    <div class="dq-top-bar">
+      <div class="dq-disclaimer"><span class="icon">&#9432;</span><span><strong>Maintenance Composition</strong> — Updates Features &amp; Profiles</span></div>
+      <div class="dq-filter-group">
+        <select id="dqCompFilter" onchange="updateDataQuality()"><option value="all">All Compositions</option></select>
+      </div>
+    </div>
+    <!-- Month Slider -->
+    <div class="dq-month-wrap">
+      <div class="dq-month-label">Time Period</div>
+      <div class="dq-month-slider" id="dqMonthSlider"></div>
+      <div class="dq-month-range"><div class="dq-month-range-track"><div class="dq-month-range-fill"></div></div></div>
+      <div class="dq-month-range-labels"><span id="dqMonthStart">—</span><span id="dqMonthEnd">— (current)</span></div>
+    </div>
+    <!-- Metric Tabs -->
+    <div class="dq-metric-tabs" id="dqMetricTabs">
+      <div class="dq-metric-tab active" onclick="switchDqTab('metrics',this)">
+        <div class="dq-metric-tab-label">Clean Rate</div>
+        <div class="dq-metric-tab-val green" id="dqTabClean">—</div>
+      </div>
+      <div class="dq-metric-tab" onclick="switchDqTab('trend',this)">
+        <div class="dq-metric-tab-label">6-Month Trend</div>
+        <div class="dq-metric-tab-val blue" id="dqTabTrend">—</div>
+      </div>
+      <div class="dq-metric-tab" onclick="switchDqTab('drift',this)">
+        <div class="dq-metric-tab-label">AI QA Drift Detector</div>
+        <div class="dq-metric-tab-val yellow" id="dqTabDrift">—</div>
+      </div>
+      <div class="dq-metric-tab" onclick="switchDqTab('fields',this)">
+        <div class="dq-metric-tab-label">Fields</div>
+        <div class="dq-metric-tab-val" id="dqTabFields">—</div>
+      </div>
+    </div>
+    <!-- Content area -->
+    <div class="dq-content">
+      <!-- Metrics View (2-col) -->
+      <div class="dq-view active" id="dqViewMetrics">
+        <div class="dq-metrics-grid">
+          <div class="dq-panel">
+            <h4 id="dqDonutTitle">Quality Ratio</h4>
+            <div class="dq-donut-area">
+              <svg viewBox="0 0 100 100" style="width:110px;height:110px" id="dqDonut">
+                <circle cx="50" cy="50" r="38" fill="none" stroke="#304552" stroke-width="10"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="var(--fl-success)" stroke-width="10" id="dqDonutClean" stroke-dasharray="179 60" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="var(--fl-danger)" stroke-width="10" id="dqDonutBad" stroke-dasharray="60 179" stroke-dashoffset="-179" transform="rotate(-90 50 50)"/>
+                <text x="50" y="47" text-anchor="middle" fill="var(--tx-primary)" font-family="JetBrains Mono" font-size="14" font-weight="700" id="dqDonutPct">—</text>
+                <text x="50" y="61" text-anchor="middle" fill="var(--tx-disabled)" font-family="Inter" font-size="8">clean</text>
+              </svg>
+              <div class="dq-legend">
+                <div class="dq-legend-item"><div class="dq-legend-dot" style="background:var(--fl-success)"></div>Clean<span class="dq-legend-val" id="dqCleanCount">—</span></div>
+                <div class="dq-legend-item"><div class="dq-legend-dot" style="background:var(--fl-danger)"></div>Malformed<span class="dq-legend-val" id="dqMalCount">—</span></div>
+                <div style="font-size:10px;color:var(--fl-success);font-weight:600;margin-top:6px" id="dqDelta">—</div>
+              </div>
+            </div>
+            <!-- Month comparison -->
+            <div class="dq-month-compare" id="dqMonthCompare"></div>
+          </div>
+          <div class="dq-panel">
+            <h4 id="dqSparkTitle">Daily Breakdown</h4>
+            <div class="dq-sparkline-row" id="dqSparkline"></div>
+            <div class="dq-sparkline-labels"><span id="dqSparkStart">—</span><span id="dqSparkEnd">—</span></div>
+            <div class="dq-quick-stats" id="dqQuickStats"></div>
+          </div>
+        </div>
+        <!-- AI QA Drift Detector teaser -->
+        <div class="dq-drift-teaser">
+          <div class="dq-drift-header-bar">
+            <div class="dq-drift-ai-badge"><div class="dq-ai-icon">&#9733;</div><div><div class="dq-ai-label">AI QA Drift Detector</div><div class="dq-ai-sub">Statistical anomaly &middot; Distribution shift &middot; Correlation</div></div></div>
+            <span class="dq-drift-count-pill" id="dqDriftPill">—</span>
+            <span class="dq-drift-ts" id="dqDriftTs"></span>
+          </div>
+          <div class="dq-drift-summary-text" id="dqDriftSummary"></div>
+        </div>
+      </div>
+      <!-- Trend View -->
+      <div class="dq-view" id="dqViewTrend">
+        <h3>Monthly Clean Rate Trend</h3>
+        <div class="dq-sub" id="dqTrendSub"></div>
+        <div class="dq-trend-chart" id="dqTrendChart"></div>
+        <div style="display:flex;gap:16px;margin-top:8px;font-size:10px">
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:var(--fl-success);opacity:.8"></span>Clean</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:var(--fl-danger);opacity:.7"></span>Malformed</span>
+        </div>
+      </div>
+      <!-- AI QA Drift Detector View -->
+      <div class="dq-view" id="dqViewDrift">
+        <div class="dq-drift-header-bar" style="margin-bottom:14px">
+          <div class="dq-drift-ai-badge"><div class="dq-ai-icon">&#9733;</div><div><div class="dq-ai-label">AI QA Drift Detector</div><div class="dq-ai-sub">Statistical anomaly &middot; Distribution shift &middot; Correlation</div></div></div>
+          <span class="dq-drift-count-pill" id="dqDriftCount">—</span>
+          <span class="dq-drift-ts">Last run: 2026-05-21 06:00 UTC</span>
+        </div>
+        <div class="dq-drift-summary-text" id="dqDriftSummaryFull"></div>
+        <div class="dq-drift-cards" id="dqDriftCards"></div>
+      </div>
+      <!-- Fields View -->
+      <div class="dq-view" id="dqViewFields">
+        <h3>Field Error Breakdown</h3>
+        <div class="dq-sub">Which fields fail most often — ranked by occurrence</div>
+        <table class="dq-field-table" id="dqFieldTable">
+          <thead><tr><th>Field / Error</th><th>Count</th><th>Share of Errors</th><th>%</th></tr></thead>
+          <tbody id="dqFieldBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Unprocessed Data -->
+  <!-- Tab: Reconciliation -->
+  <div class="tab-panel" id="panel-reconciliation">
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap">
+      <div class="seg-ctrl" id="reconCompTabs"></div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+        <label style="font-size:11px;color:var(--tx-disabled);font-weight:600;text-transform:uppercase;letter-spacing:.05em">Date:</label>
+        <input type="date" id="reconDate" style="background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:6px;color:var(--tx-primary);font-family:'JetBrains Mono',monospace;font-size:12px;padding:6px 10px;outline:none" onchange="loadReconciliation()">
+      </div>
+    </div>
+    <div id="reconContent" style="min-height:200px">
+      <div style="text-align:center;padding:40px;color:var(--tx-disabled);font-size:13px">Select a composition and date to view reconciliation data</div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="panel-unprocessed">
+    <!-- Summary cards -->
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-label">Total in Queue</div><div class="info-card-val red" id="up-failed">—</div><div class="info-card-sub">Pending + bounced</div></div>
+      <div class="info-card"><div class="info-card-label">Error Patterns</div><div class="info-card-val" style="color:var(--fl-info)" id="up-patterns">—</div><div class="info-card-sub">Distinct failure types</div></div>
+      <div class="info-card"><div class="info-card-label">AI Auto-Fixable</div><div class="info-card-val blue" id="up-processed">—</div><div class="info-card-sub" id="up-rate">—</div></div>
+      <div class="info-card"><div class="info-card-label">Resolved Today</div><div class="info-card-val green" id="up-tps">—</div><div class="info-card-sub">Depleted from queue</div></div>
+    </div>
+
+    <!-- Queue Depletion Bar -->
+    <div class="up-queue-bar" id="upQueueBar">
+      <span class="up-qb-label">Depletion</span>
+      <div class="up-qb-track"><div class="up-qb-fill up-qb-resolved" id="upBarResolved" style="width:0%"></div><div class="up-qb-fill up-qb-submitted" id="upBarSubmitted" style="width:0%"></div><div class="up-qb-fill up-qb-pending" id="upBarPending" style="width:100%"></div></div>
+      <div class="up-qb-legend"><span><span class="up-qb-dot" style="background:var(--fl-success)"></span><span id="upLegResolved">0</span> resolved</span><span><span class="up-qb-dot" style="background:var(--fl-info)"></span><span id="upLegSubmitted">0</span> submitted</span><span><span class="up-qb-dot" style="background:var(--fl-danger)"></span><span id="upLegPending">0</span> pending</span></div>
+    </div>
+
+    <!-- AI Analysis Banner -->
+    <div class="up-ai-banner" id="upAiBanner">
+      <div class="up-ai-icon">&#9733;</div>
+      <div class="up-ai-body">
+        <div class="up-ai-title">AI Analysis Complete — <span id="upAiPatternCount">0</span> patterns detected</div>
+        <div class="up-ai-desc"><strong id="upAiFixable">0</strong> records (<span id="upAiPct">0</span>%) can be auto-fixed with high confidence. Approve each rule below to apply across all matching records.</div>
+      </div>
+    </div>
+
+    <!-- Composition filter + Date range -->
+    <div class="up-toolbar">
+      <select id="upCompSelect" onchange="renderPatterns()"></select>
+      <select id="upStatusFilter" onchange="renderPatterns()"><option value="all">All Patterns</option><option value="auto">Auto-Fixable</option><option value="manual">Manual</option><option value="infra">Infrastructure</option></select>
+      <div class="up-date-range">
+        <label>From</label>
+        <input type="date" id="upDateFrom" onchange="renderPatterns()">
+        <label>To</label>
+        <input type="date" id="upDateTo" onchange="renderPatterns()">
+      </div>
+      <span style="flex:1"></span>
+      <button class="btn btn-primary" id="upResubmitBtn" onclick="bulkResubmit()">&#10148; Resubmit <span id="upResubmitCount">0</span> Records</button>
+    </div>
+
+    <!-- Pattern Cards Container -->
+    <div id="upPatterns" class="up-patterns"></div>
+
+    <!-- Resubmit Target -->
+    <div class="up-trac-bar">
+      <span class="up-trac-badge">&#9881; UnprocessedErrorHandler-v1</span>
+      <span class="up-trac-desc">Records resubmitted to error-handling TRAC. If validation fails, they return with incremented attempt count.</span>
+    </div>
+  </div>
+
+  <!-- REMOVED old donuts section — replaced by pattern cards above -->
+  <div style="display:none" id="up-donuts-legacy">
+      <!-- FeaturePerfEP donut -->
+      <div class="gauge-card">
+        <div class="gauge-card-header"><span class="gdot" style="background:#0a6de6"></span><span class="gname">FeaturePerfEP-0006</span><span class="genv">Dev · 0006</span></div>
+        <div style="display:flex;align-items:center;gap:20px;margin:12px 0">
+          <div style="position:relative;width:100px;height:100px;flex-shrink:0">
+            <svg viewBox="0 0 100 100" style="width:100%;height:100%">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#304552" stroke-width="12"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="var(--fl-caution)" stroke-width="12" stroke-dasharray="168 72" stroke-dashoffset="0" transform="rotate(-90 50 50)" id="up-donut-4xx-0"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="var(--fl-danger)" stroke-width="12" stroke-dasharray="72 168" stroke-dashoffset="-168" transform="rotate(-90 50 50)" id="up-donut-5xx-0"/>
+            </svg>
+            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:var(--fl-danger)" id="up-donut-total-0">—</div>
+              <div style="font-size:8px;color:var(--tx-disabled);text-transform:uppercase;letter-spacing:.05em">Errors</div>
+            </div>
+          </div>
+          <div style="flex:1">
+            <table style="width:100%;border-collapse:collapse;font-size:11px">
+              <thead><tr><th style="text-align:left;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);padding:5px 8px;border-bottom:1px solid var(--sk-primary)">Type</th><th style="text-align:left;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);padding:5px 8px;border-bottom:1px solid var(--sk-primary)">Count</th><th style="text-align:left;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);padding:5px 8px;border-bottom:1px solid var(--sk-primary)">%</th></tr></thead>
+              <tbody id="up-table-0"><tr><td colspan="3" style="padding:12px 8px;color:var(--tx-disabled)">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--sk-primary);padding-top:10px;margin-top:4px"><a href="/Data/data-management-detail.html?id=dply-383f8a6f-437b-11f1-bc07-026fa10c9870&tab=unprocessed" style="color:var(--tx-link);font-family:'Inter',sans-serif;font-size:12px;text-decoration:none;font-weight:500">→ View failure details</a></div>
+      </div>
+
+      <!-- BankH donut -->
+      <div class="gauge-card">
+        <div class="gauge-card-header"><span class="gdot" style="background:var(--fl-success)"></span><span class="gname">Bank-0001</span><span class="genv">Perf · 0001</span></div>
+        <div style="display:flex;align-items:center;gap:20px;margin:12px 0">
+          <div style="position:relative;width:100px;height:100px;flex-shrink:0">
+            <svg viewBox="0 0 100 100" style="width:100%;height:100%">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#304552" stroke-width="12"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="var(--fl-caution)" stroke-width="12" stroke-dasharray="168 72" stroke-dashoffset="0" transform="rotate(-90 50 50)" id="up-donut-4xx-1"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="var(--fl-danger)" stroke-width="12" stroke-dasharray="72 168" stroke-dashoffset="-168" transform="rotate(-90 50 50)" id="up-donut-5xx-1"/>
+            </svg>
+            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:var(--fl-danger)" id="up-donut-total-1">—</div>
+              <div style="font-size:8px;color:var(--tx-disabled);text-transform:uppercase;letter-spacing:.05em">Errors</div>
+            </div>
+          </div>
+          <div style="flex:1">
+            <table style="width:100%;border-collapse:collapse;font-size:11px">
+              <thead><tr><th style="text-align:left;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);padding:5px 8px;border-bottom:1px solid var(--sk-primary)">Type</th><th style="text-align:left;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);padding:5px 8px;border-bottom:1px solid var(--sk-primary)">Count</th><th style="text-align:left;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);padding:5px 8px;border-bottom:1px solid var(--sk-primary)">%</th></tr></thead>
+              <tbody id="up-table-1"><tr><td colspan="3" style="padding:12px 8px;color:var(--tx-disabled)">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--sk-primary);padding-top:10px;margin-top:4px"><a href="/Data/data-management-detail.html?id=dply-3a33dc92-49a5-11f1-9432-ea528ea1f918&tab=unprocessed" style="color:var(--tx-link);font-family:'Inter',sans-serif;font-size:12px;text-decoration:none;font-weight:500">→ View failure details</a></div>
+      </div>
+
+      <!-- New-Bank-0001 donut -->
+      <div class="gauge-card">
+        <div class="gauge-card-header"><span class="gdot" style="background:var(--fl-info)"></span><span class="gname">New-Bank-0001</span><span class="genv">Perf · 0001</span></div>
+        <div style="display:flex;align-items:center;gap:20px;margin:12px 0">
+          <div style="position:relative;width:100px;height:100px;flex-shrink:0">
+            <svg viewBox="0 0 100 100" style="width:100%;height:100%">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#304552" stroke-width="12"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="var(--fl-caution)" stroke-width="12" stroke-dasharray="168 72" stroke-dashoffset="0" transform="rotate(-90 50 50)" id="up-donut-4xx-2"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="var(--fl-danger)" stroke-width="12" stroke-dasharray="72 168" stroke-dashoffset="-168" transform="rotate(-90 50 50)" id="up-donut-5xx-2"/>
+            </svg>
+            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:var(--fl-danger)" id="up-donut-total-2">—</div>
+              <div style="font-size:8px;color:var(--tx-disabled);text-transform:uppercase;letter-spacing:.05em">Errors</div>
+            </div>
+          </div>
+          <div style="flex:1">
+            <table style="width:100%;border-collapse:collapse;font-size:11px">
+              <thead><tr><th style="text-align:left;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);padding:5px 8px;border-bottom:1px solid var(--sk-primary)">Type</th><th style="text-align:left;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);padding:5px 8px;border-bottom:1px solid var(--sk-primary)">Count</th><th style="text-align:left;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);padding:5px 8px;border-bottom:1px solid var(--sk-primary)">%</th></tr></thead>
+              <tbody id="up-table-2"><tr><td colspan="3" style="padding:12px 8px;color:var(--tx-disabled)">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--sk-primary);padding-top:10px;margin-top:4px"><a href="/Data/data-management-detail.html?id=dply-96d0ca92-50c3-11f1-af82-36fae470c57b&tab=unprocessed" style="color:var(--tx-link);font-family:'Inter',sans-serif;font-size:12px;text-decoration:none;font-weight:500">→ View failure details</a></div>
+      </div>
+
+      <!-- m0perf donut -->
+      <div class="gauge-card">
+        <div class="gauge-card-header"><span class="gdot" style="background:var(--fl-caution)"></span><span class="gname">m0perf</span><span class="genv">Perf · 0001</span></div>
+        <div style="display:flex;align-items:center;gap:20px;margin:12px 0">
+          <div style="position:relative;width:100px;height:100px;flex-shrink:0">
+            <svg viewBox="0 0 100 100" style="width:100%;height:100%">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#304552" stroke-width="12"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="var(--fl-caution)" stroke-width="12" stroke-dasharray="168 72" stroke-dashoffset="0" transform="rotate(-90 50 50)" id="up-donut-4xx-3"/>
+              <circle cx="50" cy="50" r="38" fill="none" stroke="var(--fl-danger)" stroke-width="12" stroke-dasharray="72 168" stroke-dashoffset="-168" transform="rotate(-90 50 50)" id="up-donut-5xx-3"/>
+            </svg>
+            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:var(--fl-danger)" id="up-donut-total-3">—</div>
+              <div style="font-size:8px;color:var(--tx-disabled);text-transform:uppercase;letter-spacing:.05em">Errors</div>
+            </div>
+          </div>
+          <div style="flex:1">
+            <table style="width:100%;border-collapse:collapse;font-size:11px">
+              <thead><tr><th style="text-align:left;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);padding:5px 8px;border-bottom:1px solid var(--sk-primary)">Type</th><th style="text-align:left;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);padding:5px 8px;border-bottom:1px solid var(--sk-primary)">Count</th><th style="text-align:left;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);padding:5px 8px;border-bottom:1px solid var(--sk-primary)">%</th></tr></thead>
+              <tbody id="up-table-3"><tr><td colspan="3" style="padding:12px 8px;color:var(--tx-disabled)">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--sk-primary);padding-top:10px;margin-top:4px"><a href="/Data/data-management-detail.html?id=dply-3b10c4bc-509e-11f1-af82-36fae470c57b&tab=unprocessed" style="color:var(--tx-link);font-family:'Inter',sans-serif;font-size:12px;text-decoration:none;font-weight:500">→ View failure details</a></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script>
+// ── Config ──
+var GRAFANA = {
+  '0002': { base:'https://grafana-gbobs-gbusw2-d-0002.us-1-dev.aws.ficosoftware.com', token:'REDACTED_GRAFANA_TOKEN_DEV', prom:'ff0k2565akagwf', label:'Dev' },
+  '0003': { base:'https://grafana-gbobs-gbusw2-d-0003.us-1-dev.aws.ficosoftware.com', token:'REDACTED_GRAFANA_TOKEN_PERF', prom:'afcdgw0s4bnk0b', label:'Perf' }
+};
+var COMPOSITIONS = [
+  {id:"dply-383f8a6f-437b-11f1-bc07-026fa10c9870",label:"FeaturePerfEP-0006",grafana:"0002",endpoint:"FeaturePerfEP"},
+  {id:"dply-3a33dc92-49a5-11f1-9432-ea528ea1f918",label:"Bank-0001",grafana:"0003",endpoint:"Bank"},
+  {id:"dply-96d0ca92-50c3-11f1-af82-36fae470c57b",label:"New-Bank-0001",grafana:"0003",endpoint:"Bank"},
+  {id:"dply-3b10c4bc-509e-11f1-af82-36fae470c57b",label:"m0perf",grafana:"0003",endpoint:"m0perf"}
+];
+var _compData = [];
+var _filter = 'all';
+var _lastRefresh = Date.now();
+var _rangeDays = 30;
+var _refreshId = 0;
+
+function grafanaQuery(env, expr, from, to, stepMs, maxPts, instant) {
+  var g = GRAFANA[env];
+  var isInstant = !!instant;
+  var body = JSON.stringify({queries:[{refId:'A',expr:expr,range:!isInstant,instant:isInstant,datasource:{type:'prometheus',uid:g.prom},intervalMs:stepMs,maxDataPoints:maxPts||60}],from:from,to:to});
+  // Use local proxy to bypass CORS (serve_data.py proxies /grafana/<env>/*)
+  var proxyUrl = '/grafana/'+env+'/api/ds/query';
+  return fetch(proxyUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:body}).then(function(r){return r.json();}).then(function(d){return((d.results||{}).A||{}).frames||[];});
+}
+
+function extractLast(frames) {
+  var out = 0;
+  (frames||[]).forEach(function(f){var v=(f.data||{}).values||[];if(v.length>=2){for(var i=v[0].length-1;i>=0;i--){if(v[1][i]!==null&&!isNaN(v[1][i])&&isFinite(v[1][i])){out+=v[1][i];break;}}}});
+  return out;
+}
+
+function extractSpark(frames) {
+  var out = [];
+  (frames||[]).forEach(function(f){var v=(f.data||{}).values||[];if(v.length>=2){for(var i=0;i<v[0].length;i++){var val=v[1][i];out.push(val!==null&&!isNaN(val)&&isFinite(val)?Math.round(val):0);}}});
+  return out.length>7?out.slice(-7):out;
+}
+
+function extractMax(frames) {
+  var mx = 0;
+  (frames||[]).forEach(function(f){var v=(f.data||{}).values||[];if(v.length>=2){for(var i=0;i<v[0].length;i++){var val=v[1][i];if(val!==null&&!isNaN(val)&&isFinite(val)&&val>mx)mx=val;}}});
+  return mx;
+}
+
+function extractPeakDate(frames) {
+  var mx=0,mxTs=0;
+  (frames||[]).forEach(function(f){var v=(f.data||{}).values||[];if(v.length>=2){for(var i=0;i<v[0].length;i++){var val=v[1][i];if(val!==null&&!isNaN(val)&&val>mx){mx=val;mxTs=v[0][i];}}}});
+  if(!mxTs)return '—';
+  var d=new Date(mxTs);var m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return m[d.getMonth()]+' '+d.getDate();
+}
+
+function extractLatestWithDate(frames) {
+  var lastVal=0,lastTs=0;
+  (frames||[]).forEach(function(f){var v=(f.data||{}).values||[];if(v.length>=2){for(var i=v[0].length-1;i>=0;i--){var val=v[1][i];if(val!==null&&!isNaN(val)&&val>0){lastVal=Math.round(val);lastTs=v[0][i];break;}}}});
+  if(!lastTs)return '—';
+  var d=new Date(lastTs);
+  var est=d.toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',hour12:true});
+  return est;
+}
+
+function extractLatestTimestamp(frames) {
+  var lastTs=0;
+  (frames||[]).forEach(function(f){var v=(f.data||{}).values||[];if(v.length>=2){for(var i=v[0].length-1;i>=0;i--){var val=v[1][i];if(val!==null&&!isNaN(val)&&val>0){if(v[0][i]>lastTs)lastTs=v[0][i];break;}}}});
+  if(!lastTs)return '—';
+  var d=new Date(lastTs);
+  var est=d.toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true});
+  return est;
+}
+
+function fmt(n){return Math.round(n).toLocaleString('en-US');}
+
+function decodeDeployedAge(id){
+  var parts=id.replace('dply-','').split('-');
+  var timeLow=parseInt(parts[0],16);var timeMid=parseInt(parts[1],16);
+  var timeHiVer=parseInt(parts[2],16)&0x0FFF;
+  var uuidTs=(timeHiVer*Math.pow(2,48))+(timeMid*Math.pow(2,32))+timeLow;
+  var unixMs=(uuidTs-122192928000000000)/10000;
+  var diffDays=Math.floor((Date.now()-unixMs)/86400000);
+  if(diffDays===0)return'today';if(diffDays===1)return'1 day ago';return diffDays+' days ago';
+}
+
+function buildSparkline(values){
+  var max=Math.max.apply(null,values.filter(function(v){return v>0;}))||1;
+  return'<div class="sparkline">'+values.map(function(v){
+    var h=v>0?Math.max(2,Math.round((v/max)*16)):2;
+    var cls=(v===max&&v>0)?'spark-bar hi':'spark-bar';
+    var op=(v===0)?'opacity:.18;':'';
+    return'<div class="'+cls+'" style="height:'+h+'px;'+op+'"></div>';
+  }).join('')+'</div>';
+}
+
+function renderTable(){
+  var rows=_compData.filter(function(c){
+    if(_filter==='active')return c.status==='active';
+    if(_filter==='idle')return c.status==='idle';
+    return true;
+  });
+  var tbody=document.getElementById('compBody');
+  if(!rows.length){tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--tx-disabled);font-size:13px">No compositions match filter</td></tr>';return;}
+  var html='';
+  rows.forEach(function(c,idx){
+    var statusBadge=c.status==='active'
+      ?'<span class="badge badge-active"><span class="badge-dot" style="background:#3ec9a7"></span>Active</span>'
+      :'<span class="badge badge-idle"><span class="badge-dot" style="background:var(--tx-disabled)"></span>Idle</span>';
+    var lastTest=getSmokeResult(c.id);
+    var lastTestHtml='<span style="font-size:11px;color:var(--tx-disabled)">No tests yet</span>';
+    if(lastTest){
+      var dotCls=lastTest.status>=200&&lastTest.status<300?'pass':'fail';
+      var ago=timeAgo(lastTest.timestamp);
+      lastTestHtml='<span class="smoke-result"><span class="smoke-dot '+dotCls+'"></span>'+lastTest.status+' · '+lastTest.latency+'ms · '+ago+'</span>';
+    }
+    html+='<tr onclick="toggleExpand(this)">';
+    html+='<td><button class="expand-btn">&#9656;</button></td>';
+    html+='<td><a class="td-link" href="/Data/data-management-detail.html?id='+encodeURIComponent(c.id)+'">'+c.label+'</a></td>';
+    html+='<td class="td-mono">'+(c.totalTx>0?fmt(Math.round(c.totalTx)):'—')+'</td>';
+    html+='<td class="td-mono'+(c.successRate!=='—'?' teal':'')+'">'+c.successRate+'</td>';
+    html+='<td>'+buildSparkline(c.spark)+'</td>';
+    html+='<td><button class="smoke-btn" aria-expanded="false" aria-controls="smokePanel" onclick="event.stopPropagation();openSmokePanel('+idx+')">&#9654; Test</button></td>';
+    html+='<td>'+lastTestHtml+'</td>';
+    html+='<td>'+statusBadge+'</td>';
+    html+='</tr>';
+    // Expanded row (hidden by default)
+    html+='<tr class="expanded-row" style="display:none"><td colspan="8"><div class="expanded-content">';
+    html+='<div class="detail-group"><strong>Full ID</strong><span style="font-family:\'JetBrains Mono\',monospace;font-size:11px">'+c.id+'</span></div>';
+    html+='<div class="detail-group"><strong>Environment</strong><span>'+GRAFANA[c.grafana].label+' ('+c.grafana+')</span></div>';
+    html+='<div class="detail-group"><strong>p50 Latency</strong><span>'+c.p50+'</span></div>';
+    html+='<div class="detail-group"><strong>p99 Latency</strong><span>'+c.p99+'</span></div>';
+    html+='<div class="detail-group"><strong>Failures (30d)</strong><span style="color:var(--fl-danger)">'+fmt(Math.round(c.totalFail))+'</span></div>';
+    html+='<div class="detail-group"><strong>Peak TPS</strong><span>'+c.peakTps+'</span></div>';
+    html+='<div class="detail-group" style="justify-content:center"><a href="/Data/data-management-detail.html?id='+encodeURIComponent(c.id)+'" style="color:var(--tx-link);font-size:12px;text-decoration:none">&rarr; Open detail view</a></div>';
+    html+='</div></td></tr>';
+  });
+  tbody.innerHTML=html;
+  document.getElementById('toolbarCount').textContent='('+rows.length+')';
+  document.getElementById('paginationLabel').textContent=rows.length+' composition'+(rows.length!==1?'s':'');
+}
+
+function toggleExpand(row){
+  var next=row.nextElementSibling;
+  if(!next||!next.classList.contains('expanded-row'))return;
+  var btn=row.querySelector('.expand-btn');
+  if(next.style.display==='none'){next.style.display='';btn.innerHTML='&#9662;';row.style.background='var(--row-hover)';row.style.opacity='1';}
+  else{next.style.display='none';btn.innerHTML='&#9656;';row.style.background='';row.style.opacity='';}
+}
+
+function filterBy(f,el){
+  _filter=f;
+  document.querySelectorAll('.pill').forEach(function(p){p.classList.remove('active');});
+  el.classList.add('active');
+  renderTable();
+}
+
+function updatePills(){
+  var active=_compData.filter(function(c){return c.status==='active';}).length;
+  var idle=_compData.length-active;
+  var totalTx=_compData.reduce(function(a,c){return a+c.totalTx;},0);
+  var totalFail=_compData.reduce(function(a,c){return a+c.totalFail;},0);
+  var withRate=_compData.filter(function(c){return c.successRate!=='—';});
+  var avgRate=withRate.length?(withRate.reduce(function(a,c){return a+parseFloat(c.successRate);},0)/withRate.length):0;
+  var rangeLabel='last '+_rangeDays+'d';
+  document.getElementById('pill-count').textContent=_compData.length;
+  document.getElementById('pill-count-sub').textContent=active+' active · '+idle+' idle';
+  document.getElementById('pill-tx').textContent=fmt(Math.round(totalTx));
+  document.getElementById('pill-tx-sub').textContent=rangeLabel+' · both compositions';
+  document.getElementById('pill-rate').textContent=avgRate>0?avgRate.toFixed(1)+'%':'—';
+  document.getElementById('pill-rate-sub').textContent=withRate.length?rangeLabel+' · avg of '+withRate.length+' comps':'';
+  document.getElementById('pill-fail').textContent=fmt(Math.round(totalFail));
+  document.getElementById('pill-fail-sub').textContent=totalTx>0?(totalFail/totalTx*100).toFixed(2)+'% failure rate':'';
+}
+
+function doRefresh(){
+  var thisId=++_refreshId;
+  var btn=document.getElementById('refreshBtn');
+  btn.innerHTML='<span class="spin">&#8635;</span> Loading';btn.disabled=true;
+  var promises=COMPOSITIONS.map(function(comp){
+    var NS=comp.id;var env=comp.grafana;
+    var rangeStr = _rangeDays+'d';
+    var fromStr = 'now-'+rangeStr;
+    return Promise.all([
+      grafanaQuery(env,'sum(increase(nsa_comp_transactions{k8s_namespace_name=~"'+NS+'"}['+rangeStr+']))','now-'+rangeStr,'now',86400000,2,true),
+      grafanaQuery(env,'sum(increase(nsa_comp_transactions_failed{k8s_namespace_name=~"'+NS+'"}['+rangeStr+']))','now-'+rangeStr,'now',86400000,2,true),
+      grafanaQuery(env,'increase(nsa_comp_transactions{k8s_namespace_name=~"'+NS+'"}[1d])','now-7d','now',86400000,8),
+      grafanaQuery(env,'histogram_quantile(0.50,sum by(le)(rate(nsa_comp_latency_bucket{k8s_namespace_name=~"'+NS+'"}[5m])))','now-5m','now',300000,1),
+      grafanaQuery(env,'histogram_quantile(0.99,sum by(le)(rate(nsa_comp_latency_bucket{k8s_namespace_name=~"'+NS+'"}[5m])))','now-5m','now',300000,1),
+      grafanaQuery(env,'sum(rate(nsa_comp_transactions{k8s_namespace_name=~"'+NS+'"}[1m]))','now-'+rangeStr,'now',86400000,_rangeDays+1),
+      grafanaQuery(env,'histogram_quantile(0.95,sum by(le)(rate(nsa_comp_latency_bucket{k8s_namespace_name=~"'+NS+'"}[5m])))','now-5m','now',300000,1),
+      grafanaQuery(env,'sum(rate(nsa_comp_transactions{k8s_namespace_name=~"'+NS+'"}[1m]))','now-3h','now',60000,180)
+    ]).then(function(r){
+      var totalTx=extractLast(r[0]);var totalFail=extractLast(r[1]);
+      var spark=extractSpark(r[2]);var p50=extractLast(r[3]);var p99=extractLast(r[4]);var peakTps=extractMax(r[5]);var p95=extractLast(r[6]);
+      var hasActivity=spark.some(function(v){return v>0;});
+      return{id:comp.id,label:comp.label,grafana:comp.grafana,totalTx:totalTx,totalFail:totalFail,
+        successRate:totalTx>0?((totalTx-totalFail)/totalTx*100).toFixed(1)+'%':'—',
+        spark:spark.length?spark:[0,0,0,0,0,0,0],
+        latest:extractLatestTimestamp(r[7]),peak:extractPeakDate(r[2]),
+        deployed:decodeDeployedAge(comp.id),status:hasActivity?'active':'idle',
+        p50:p50>0&&p50<9999?Math.round(p50)+'ms':'—',
+        p95:p95>0&&p95<9999?Math.round(p95)+'ms':'—',
+        p99:p99>0&&p99<9999?Math.round(p99)+'ms':'—',
+        peakTps:peakTps>0?peakTps.toFixed(1):'—'};
+    }).catch(function(err){
+      console.error('Grafana query failed for',comp.label,err);
+      return{id:comp.id,label:comp.label,grafana:comp.grafana,totalTx:0,totalFail:0,successRate:'—',spark:[0,0,0,0,0,0,0],latest:'—',peak:'—',deployed:decodeDeployedAge(comp.id),status:'idle',p50:'—',p95:'—',p99:'—',peakTps:'—'};
+    });
+  });
+  Promise.all(promises).then(function(data){
+    if(thisId!==_refreshId)return; // stale response, newer refresh in progress
+    _compData=data;
+    console.log('Grafana data loaded (range='+_rangeDays+'d):',_compData.map(function(c){return c.label+': '+Math.round(c.totalTx)+' tx';}));
+    updatePills();
+    renderTable();
+    try{updateSLAPanel();}catch(e){console.warn('SLA update error:',e);}
+    try{updateUnprocessedPanel();}catch(e){console.warn('Unprocessed update error:',e);}
+    try{updateDataQuality();}catch(e){console.warn('Data Quality update error:',e);}
+    try{loadReconciliation();}catch(e){console.warn('Reconciliation update error:',e);}
+    _lastRefresh=Date.now();
+  }).catch(function(err){
+    console.error('doRefresh failed:',err);
+  }).finally(function(){if(thisId===_refreshId){btn.innerHTML='&#8635; Refresh';btn.disabled=false;}});
+}
+
+function exportCSV(){
+  var lines=['Composition ID,Label,Total Tx,Success Rate,Status,Deployed'];
+  _compData.forEach(function(c){lines.push(c.id+','+c.label+','+Math.round(c.totalTx)+','+c.successRate+','+c.status+','+c.deployed);});
+  var blob=new Blob([lines.join('\n')],{type:'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='compositions.csv';a.click();
+}
+
+function setRange(days, btn) {
+  _rangeDays = days;
+  document.querySelectorAll('.seg-ctrl .seg-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  document.getElementById('rangeCustom').value = '';
+  // Show loading state immediately
+  document.getElementById('pill-tx').textContent = '...';
+  document.getElementById('pill-rate').textContent = '...';
+  document.getElementById('pill-fail').textContent = '...';
+  doRefresh();
+}
+
+function setCustomRange(val) {
+  var days = parseInt(val);
+  if (!days || days < 1) return;
+  _rangeDays = Math.min(days, 365);
+  document.querySelectorAll('.seg-btn').forEach(function(b){b.classList.remove('active');});
+  doRefresh();
+}
+
+function updateSLAPanel(){
+  if(!_compData.length)return;
+  _compData.forEach(function(c, i){
+    // Uptime gauge
+    var sr = c.successRate !== '—' ? parseFloat(c.successRate) : 0;
+    document.getElementById('sla-up-val-'+i).textContent = sr > 0 ? sr.toFixed(2)+'%' : '—';
+    document.getElementById('sla-up-status-'+i).textContent = sr >= 99.9 ? '✓ Passing' : '✗ Below';
+    document.getElementById('sla-up-status-'+i).className = 'status-chip ' + (sr >= 99.9 ? 'status-pass' : '');
+    document.getElementById('sla-up-ctx-'+i).textContent = _rangeDays+'d · '+fmt(Math.round(c.totalTx))+' tx';
+    // Response time gauge
+    document.getElementById('sla-rt-val-'+i).textContent = c.p50 !== '—' ? c.p50 : '—';
+    document.getElementById('sla-rt-p50-'+i).textContent = c.p50;
+    document.getElementById('sla-rt-p95-'+i).textContent = c.p95 || '—';
+    document.getElementById('sla-rt-p99-'+i).textContent = c.p99;
+    var p99val = c.p99 !== '—' ? parseInt(c.p99) : 0;
+    document.getElementById('sla-rt-status-'+i).textContent = (p99val > 0 && p99val <= 500) ? '✓ Passing' : (p99val === 0 ? '—' : '✗ Above');
+    document.getElementById('sla-rt-status-'+i).className = 'status-chip ' + ((p99val > 0 && p99val <= 500) ? 'status-pass' : '');
+    // Scorecard table
+    var pill = function(pass){ return '<span class="sc-pill '+(pass?'sc-pill-pass':'sc-pill-info')+'">'+(pass?'Pass':'Info')+'</span>'; };
+    var fmtMs = function(v){ return v !== '—' ? '<span style="color:var(--tx-link)">'+v+'</span>' : '—'; };
+    var html = '';
+    html += '<tr><td class="sc-mn">Uptime</td><td class="sc-mv" style="color:var(--fl-success)">'+(sr>0?sr.toFixed(2)+'%':'—')+'</td><td class="sc-mt">≥ 99.9%</td><td>'+pill(sr>=99.9)+'</td></tr>';
+    html += '<tr><td class="sc-mn">Success Rate</td><td class="sc-mv" style="color:var(--fl-success)">'+c.successRate+'</td><td class="sc-mt">≥ 99.5%</td><td>'+pill(parseFloat(c.successRate)>=99.5)+'</td></tr>';
+    html += '<tr><td class="sc-mn">p50 Latency</td><td class="sc-mv" style="color:var(--tx-link)">'+c.p50+'</td><td class="sc-mt">≤ 100 ms</td><td>'+pill(c.p50!=='—'&&parseInt(c.p50)<=100)+'</td></tr>';
+    html += '<tr><td class="sc-mn">p95 Latency</td><td class="sc-mv" style="color:var(--fl-caution)">'+(c.p95||'—')+'</td><td class="sc-mt">≤ 200 ms</td><td>'+pill(c.p95&&parseInt(c.p95)<=200)+'</td></tr>';
+    html += '<tr><td class="sc-mn">p99 Latency</td><td class="sc-mv" style="color:var(--fl-danger)">'+c.p99+'</td><td class="sc-mt">≤ 500 ms</td><td>'+pill(p99val>0&&p99val<=500)+'</td></tr>';
+    html += '<tr><td class="sc-mn">Peak TPS</td><td class="sc-mv" style="color:var(--fl-info)">'+c.peakTps+'</td><td class="sc-mt">—</td><td><span class="sc-pill sc-pill-info">Info</span></td></tr>';
+    document.getElementById('sla-sc-body-'+i).innerHTML = html;
+  });
+}
+
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('panel-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── Unprocessed Data — Pattern Queue ──
+var _upPatterns = [
+  {id:'pat-date',name:'Invalid Date Format',desc:'debitDate/creditDate uses wrong separator or order (YYYY/MM/DD or DD-MM-YYYY)',category:'auto',confidence:98,records:412,bounced:38,status:'pending',
+   rule:'Regex: "YYYY/MM/DD" → "YYYY-MM-DD" | "DD-MM-YYYY" → "YYYY-MM-DD"',firstSeen:'2026-05-14',lastSeen:'2026-05-20',
+   samples:[
+     {ref:'TXN-20260519-a3f1',field:'debitDate',val:'"2026/05/19"',fix:'"2026-05-19"',attempts:3,ts:'2026-05-19T14:32:00Z'},
+     {ref:'TXN-20260519-d2a8',field:'debitDate',val:'"19-05-2026"',fix:'"2026-05-19"',attempts:1,ts:'2026-05-19T09:15:00Z'},
+     {ref:'TXN-20260520-f1b7',field:'creditDate',val:'"2026/05/20"',fix:'"2026-05-20"',attempts:2,ts:'2026-05-20T08:44:00Z'},
+     {ref:'TXN-20260518-g2c4',field:'debitDate',val:'"2026/05/18"',fix:'"2026-05-18"',attempts:1,ts:'2026-05-18T11:20:00Z'},
+     {ref:'TXN-20260517-h5d9',field:'creditDate',val:'"17-05-2026"',fix:'"2026-05-17"',attempts:2,ts:'2026-05-17T16:05:00Z'},
+     {ref:'TXN-20260516-j8e1',field:'debitDate',val:'"2026/05/16"',fix:'"2026-05-16"',attempts:1,ts:'2026-05-16T07:58:00Z'},
+     {ref:'TXN-20260515-k3f6',field:'debitDate',val:'"15-05-2026"',fix:'"2026-05-15"',attempts:3,ts:'2026-05-15T13:42:00Z'},
+     {ref:'TXN-20260514-m1g8',field:'creditDate',val:'"2026/05/14"',fix:'"2026-05-14"',attempts:1,ts:'2026-05-14T10:30:00Z'}
+   ]},
+  {id:'pat-currency',name:'Missing Currency Code',desc:'creditCurrencyCode or debitCurrencyCode is empty or null',category:'auto',confidence:99,records:201,bounced:12,status:'pending',
+   rule:'Default: empty → "USD" (composition default currency)',firstSeen:'2026-05-16',lastSeen:'2026-05-20',
+   samples:[
+     {ref:'TXN-20260519-b7e2',field:'creditCurrencyCode',val:'""',fix:'"USD"',attempts:2,ts:'2026-05-19T11:03:00Z'},
+     {ref:'TXN-20260520-k4m9',field:'debitCurrencyCode',val:'null',fix:'"USD"',attempts:1,ts:'2026-05-20T06:47:00Z'},
+     {ref:'TXN-20260518-p2q5',field:'creditCurrencyCode',val:'""',fix:'"USD"',attempts:1,ts:'2026-05-18T14:22:00Z'},
+     {ref:'TXN-20260517-r6s3',field:'debitCurrencyCode',val:'null',fix:'"USD"',attempts:2,ts:'2026-05-17T09:55:00Z'},
+     {ref:'TXN-20260516-t8u1',field:'creditCurrencyCode',val:'""',fix:'"USD"',attempts:1,ts:'2026-05-16T15:38:00Z'}
+   ]},
+  {id:'pat-amount',name:'Negative Transaction Amount',desc:'transactionAmount or debitAmount is negative',category:'auto',confidence:97,records:187,bounced:0,status:'pending',
+   rule:'Math.abs(value) — take absolute value',firstSeen:'2026-05-15',lastSeen:'2026-05-20',
+   samples:[
+     {ref:'TXN-20260519-c4d9',field:'transactionAmount',val:'-2450.00',fix:'2450.00',attempts:1,ts:'2026-05-19T10:18:00Z'},
+     {ref:'TXN-20260520-n3p8',field:'debitAmount',val:'-89.99',fix:'89.99',attempts:1,ts:'2026-05-20T07:32:00Z'},
+     {ref:'TXN-20260518-v4w7',field:'transactionAmount',val:'-1200.50',fix:'1200.50',attempts:1,ts:'2026-05-18T13:11:00Z'},
+     {ref:'TXN-20260517-x2y9',field:'debitAmount',val:'-555.00',fix:'555.00',attempts:2,ts:'2026-05-17T08:44:00Z'},
+     {ref:'TXN-20260515-z1a3',field:'transactionAmount',val:'-3100.75',fix:'3100.75',attempts:1,ts:'2026-05-15T16:20:00Z'}
+   ]},
+  {id:'pat-enum',name:'Invalid Enum — transactionType',desc:'"UNKNOWN", "OTHER", "N/A" not in allowed values',category:'auto',confidence:82,records:156,bounced:0,status:'pending',
+   rule:'Map: UNKNOWN→PAYMENT, OTHER→TRANSFER, N/A→PAYMENT',firstSeen:'2026-05-17',lastSeen:'2026-05-20',
+   samples:[
+     {ref:'TXN-20260520-g8c4',field:'transactionType',val:'"UNKNOWN"',fix:'"PAYMENT"',attempts:1,ts:'2026-05-20T09:05:00Z'},
+     {ref:'TXN-20260520-q2r5',field:'transactionType',val:'"OTHER"',fix:'"TRANSFER"',attempts:1,ts:'2026-05-20T09:12:00Z'},
+     {ref:'TXN-20260519-b4c6',field:'transactionType',val:'"N/A"',fix:'"PAYMENT"',attempts:1,ts:'2026-05-19T15:40:00Z'},
+     {ref:'TXN-20260518-d1e8',field:'transactionType',val:'"UNKNOWN"',fix:'"PAYMENT"',attempts:2,ts:'2026-05-18T10:22:00Z'},
+     {ref:'TXN-20260517-f3g2',field:'transactionType',val:'"OTHER"',fix:'"TRANSFER"',attempts:1,ts:'2026-05-17T12:55:00Z'}
+   ]},
+  {id:'pat-acct',name:'Null Account Number',desc:'debitAcctNumber is null — derivable from customerId',category:'auto',confidence:88,records:128,bounced:0,status:'pending',
+   rule:'Lookup: derive from debitCustomerId registry',firstSeen:'2026-05-16',lastSeen:'2026-05-20',
+   samples:[
+     {ref:'TXN-20260520-e5f3',field:'debitAcctNumber',val:'null',fix:'"4400887766"',attempts:1,ts:'2026-05-20T08:15:00Z'},
+     {ref:'TXN-20260520-s7t2',field:'debitAcctNumber',val:'null',fix:'"3300554411"',attempts:1,ts:'2026-05-20T08:22:00Z'},
+     {ref:'TXN-20260519-h4i7',field:'debitAcctNumber',val:'null',fix:'"5500998877"',attempts:1,ts:'2026-05-19T14:08:00Z'},
+     {ref:'TXN-20260518-j6k1',field:'debitAcctNumber',val:'null',fix:'"2200663344"',attempts:2,ts:'2026-05-18T09:33:00Z'},
+     {ref:'TXN-20260516-l2m5',field:'debitAcctNumber',val:'null',fix:'"7700112233"',attempts:1,ts:'2026-05-16T11:48:00Z'}
+   ]},
+  {id:'pat-sort',name:'Invalid Sort Code Format',desc:'creditAcctSortCode does not match XX-XX-XX pattern',category:'manual',confidence:0,records:72,bounced:8,status:'pending',
+   rule:'Cannot auto-derive — user must provide correct value',firstSeen:'2026-05-18',lastSeen:'2026-05-20',
+   samples:[
+     {ref:'TXN-20260519-h2e6',field:'creditAcctSortCode',val:'"ABC"',fix:'?',attempts:1,ts:'2026-05-19T12:44:00Z'},
+     {ref:'TXN-20260520-u4v9',field:'creditAcctSortCode',val:'"123456"',fix:'?',attempts:2,ts:'2026-05-20T07:15:00Z'},
+     {ref:'TXN-20260519-n8o3',field:'creditAcctSortCode',val:'"XX1234"',fix:'?',attempts:1,ts:'2026-05-19T16:30:00Z'},
+     {ref:'TXN-20260518-p5q8',field:'creditAcctSortCode',val:'"9999"',fix:'?',attempts:3,ts:'2026-05-18T08:55:00Z'}
+   ]},
+  {id:'pat-dup',name:'Duplicate Transaction Reference',desc:'transactionReferenceNumber already exists in system',category:'manual',confidence:0,records:52,bounced:0,status:'pending',
+   rule:'Generate new unique reference number',firstSeen:'2026-05-19',lastSeen:'2026-05-20',
+   samples:[
+     {ref:'TXN-20260520-w1x3',field:'transactionReferenceNumber',val:'"REF-DUP-001"',fix:'?',attempts:1,ts:'2026-05-20T06:30:00Z'},
+     {ref:'TXN-20260520-r2s4',field:'transactionReferenceNumber',val:'"REF-DUP-002"',fix:'?',attempts:1,ts:'2026-05-20T06:31:00Z'},
+     {ref:'TXN-20260519-t6u8',field:'transactionReferenceNumber',val:'"REF-DUP-003"',fix:'?',attempts:1,ts:'2026-05-19T17:20:00Z'}
+   ]},
+  {id:'pat-500',name:'Server Timeout (500)',desc:'Rule engine exceeded 30s — data is valid, infra overloaded',category:'infra',confidence:100,records:28,bounced:28,status:'pending',
+   rule:'Retry unchanged — data is valid',firstSeen:'2026-05-20',lastSeen:'2026-05-20',
+   samples:[
+     {ref:'TXN-20260520-s1a1',field:'—',val:'valid payload',fix:'retry as-is',attempts:2,ts:'2026-05-20T03:15:00Z'},
+     {ref:'TXN-20260520-a3b5',field:'—',val:'valid payload',fix:'retry as-is',attempts:3,ts:'2026-05-20T03:18:00Z'},
+     {ref:'TXN-20260520-c7d9',field:'—',val:'valid payload',fix:'retry as-is',attempts:1,ts:'2026-05-20T03:22:00Z'}
+   ]},
+  {id:'pat-503',name:'Service Unavailable (503)',desc:'Composition endpoint was down during deployment window',category:'infra',confidence:100,records:11,bounced:11,status:'pending',
+   rule:'Retry unchanged — data is valid',firstSeen:'2026-05-20',lastSeen:'2026-05-20',
+   samples:[
+     {ref:'TXN-20260520-s3c5',field:'—',val:'valid payload',fix:'retry as-is',attempts:1,ts:'2026-05-20T02:45:00Z'},
+     {ref:'TXN-20260520-e1f3',field:'—',val:'valid payload',fix:'retry as-is',attempts:1,ts:'2026-05-20T02:47:00Z'}
+   ]}
+];
+var _upResolved = 318;
+var _upExpanded = null;
+var _upPages = {}; // track current page per pattern: {patId: pageNum}
+var RECORDS_PER_PAGE = 50;
+
+function updateUnprocessedPanel(){
+  // Populate composition selector
+  var sel=document.getElementById('upCompSelect');
+  if(sel&&sel.options.length===0){
+    COMPOSITIONS.forEach(function(c){var o=document.createElement('option');o.value=c.id;o.textContent=c.label;sel.appendChild(o);});
+  }
+  // Init date range (default: last 7 days → today)
+  var fromInput=document.getElementById('upDateFrom');
+  var toInput=document.getElementById('upDateTo');
+  if(fromInput&&!fromInput.value){
+    var now=new Date();var weekAgo=new Date(now.getTime()-7*86400000);
+    fromInput.value=weekAgo.toISOString().split('T')[0];
+    toInput.value=now.toISOString().split('T')[0];
+  }
+  // Update summary cards
+  var totalQueue=_upPatterns.reduce(function(a,p){return a+(p.status!=='applied'?p.records:0);},0);
+  var autoFixable=_upPatterns.filter(function(p){return p.category==='auto'&&p.status!=='applied';}).reduce(function(a,p){return a+p.records;},0);
+  var patCount=_upPatterns.filter(function(p){return p.status!=='applied';}).length;
+  document.getElementById('up-failed').textContent=fmt(totalQueue);
+  document.getElementById('up-patterns').textContent=patCount;
+  document.getElementById('up-processed').textContent=fmt(autoFixable);
+  document.getElementById('up-rate').textContent=totalQueue>0?Math.round(autoFixable/totalQueue*100)+'% of queue':'—';
+  document.getElementById('up-tps').textContent=fmt(_upResolved);
+  // AI banner
+  document.getElementById('upAiPatternCount').textContent=patCount;
+  document.getElementById('upAiFixable').textContent=fmt(autoFixable);
+  document.getElementById('upAiPct').textContent=totalQueue>0?Math.round(autoFixable/totalQueue*100):'0';
+  // Queue bar
+  var total=totalQueue+_upResolved;
+  var submitted=_upPatterns.filter(function(p){return p.status==='submitted';}).reduce(function(a,p){return a+p.records;},0);
+  document.getElementById('upBarResolved').style.width=total>0?Math.round(_upResolved/total*100)+'%':'0%';
+  document.getElementById('upBarSubmitted').style.width=total>0?Math.round(submitted/total*100)+'%':'0%';
+  document.getElementById('upBarPending').style.width=total>0?Math.round((totalQueue-submitted)/total*100)+'%':'0%';
+  document.getElementById('upLegResolved').textContent=fmt(_upResolved);
+  document.getElementById('upLegSubmitted').textContent=fmt(submitted);
+  document.getElementById('upLegPending').textContent=fmt(totalQueue-submitted);
+  // Resubmit count
+  var approved=_upPatterns.filter(function(p){return p.status==='approved';}).reduce(function(a,p){return a+p.records;},0);
+  document.getElementById('upResubmitCount').textContent=fmt(approved);
+  document.getElementById('upResubmitBtn').disabled=approved===0;
+  renderPatterns();
+}
+
+function renderPatterns(){
+  var filter=document.getElementById('upStatusFilter').value;
+  var dateFrom=document.getElementById('upDateFrom').value;
+  var dateTo=document.getElementById('upDateTo').value;
+  var pats=_upPatterns.filter(function(p){
+    if(p.status==='applied')return false;
+    if(filter!=='all'&&p.category!==filter)return false;
+    // Date range filter — check if pattern overlaps with selected range
+    if(dateFrom&&p.lastSeen&&p.lastSeen<dateFrom)return false;
+    if(dateTo&&p.firstSeen&&p.firstSeen>dateTo)return false;
+    return true;
+  });
+  var html='';
+  pats.forEach(function(p){
+    var isExp=_upExpanded===p.id;
+    var iconCls=p.category==='auto'?'auto':(p.category==='manual'?'manual':'infra');
+    var iconChar=p.category==='auto'?'&#9889;':(p.category==='manual'?'&#9998;':'&#9888;');
+    var confCls=p.confidence>=90?'up-conf-high':(p.confidence>=70?'up-conf-med':'up-conf-low');
+    var confText=p.confidence>0?p.confidence+'%':'N/A';
+    var actionHtml='';
+    if(p.status==='approved'){
+      actionHtml='<button class="btn btn-sm" style="background:rgba(102,229,197,.12);color:var(--fl-success);border:1px solid rgba(102,229,197,.3);pointer-events:none">&#10003; Approved</button>';
+    } else if(p.category==='auto'){
+      actionHtml='<button class="btn btn-sm btn-primary" onclick="event.stopPropagation();approvePattern(\''+p.id+'\')">&#10003; Approve</button><button class="btn btn-sm btn-ghost" onclick="event.stopPropagation();togglePatternDetail(\''+p.id+'\')">Review</button>';
+    } else if(p.category==='infra'){
+      actionHtml='<button class="btn btn-sm btn-primary" onclick="event.stopPropagation();approvePattern(\''+p.id+'\')">Retry As-Is</button>';
+    } else {
+      actionHtml='<button class="btn btn-sm btn-ghost" onclick="event.stopPropagation();togglePatternDetail(\''+p.id+'\')">Manual Review</button>';
+    }
+    html+='<div class="up-pat'+(p.status==='approved'?' approved':'')+(isExp?' expanded':'')+'" data-id="'+p.id+'">';
+    html+='<div class="up-pat-header" onclick="togglePatternDetail(\''+p.id+'\')">';
+    html+='<div class="up-pat-icon '+iconCls+'">'+iconChar+'</div>';
+    html+='<div class="up-pat-info"><div class="up-pat-name">'+p.name+'</div><div class="up-pat-desc">'+p.desc+'</div>';
+    // Date range metadata
+    if(p.firstSeen)html+='<div class="up-pat-date">First seen: '+p.firstSeen+' &middot; Last: '+p.lastSeen+'</div>';
+    html+='</div>';
+    html+='<div class="up-pat-stats">';
+    html+='<div><div class="up-pat-count">'+fmt(p.records)+'</div><div class="up-pat-count-lbl">records</div></div>';
+    if(p.bounced>0)html+='<span class="up-pat-bounced">'+p.bounced+' bounced</span>';
+    html+='<span class="up-pat-conf '+confCls+'">'+confText+'</span>';
+    html+='</div>';
+    html+='<div class="up-pat-actions">'+actionHtml+'</div>';
+    html+='</div>';
+    // Detail section with pagination
+    html+='<div class="up-pat-detail">';
+    html+='<div class="up-pd-label">AI Proposed Fix Rule</div>';
+    html+='<div class="up-proposal">'+p.rule+'</div>';
+    html+='<div class="up-pd-label">Records <span class="up-date-chip">&#128197; filtered by date range</span></div>';
+    // Filter samples by date range
+    var filtered=p.samples.filter(function(s){
+      if(!s.ts)return true;
+      var sDate=s.ts.split('T')[0];
+      if(dateFrom&&sDate<dateFrom)return false;
+      if(dateTo&&sDate>dateTo)return false;
+      return true;
+    });
+    // Pagination logic
+    var page=_upPages[p.id]||1;
+    var totalPages=Math.max(1,Math.ceil(filtered.length/RECORDS_PER_PAGE));
+    if(page>totalPages)page=totalPages;
+    var startIdx=(page-1)*RECORDS_PER_PAGE;
+    var pageItems=filtered.slice(startIdx,startIdx+RECORDS_PER_PAGE);
+    html+='<table class="up-sample"><thead><tr><th>Ref #</th><th>Field</th><th>Current</th><th>Proposed</th><th>Attempts</th><th>Timestamp</th></tr></thead><tbody>';
+    if(pageItems.length===0){
+      html+='<tr><td colspan="6" style="padding:12px 8px;color:var(--tx-disabled);text-align:center">No records in selected date range</td></tr>';
+    }
+    pageItems.forEach(function(s){
+      var tsDisplay=s.ts?s.ts.replace('T',' ').replace('Z',''):'—';
+      html+='<tr><td>'+s.ref+'</td><td style="color:var(--tx-secondary)">'+s.field+'</td><td style="color:var(--fl-danger)">'+s.val+'</td><td style="color:var(--fl-success)">'+s.fix+'</td><td>'+s.attempts+'</td><td style="color:var(--tx-disabled)">'+tsDisplay+'</td></tr>';
+    });
+    html+='</tbody></table>';
+    // Pagination controls
+    var totalRecords=p.records;// actual total (larger than samples for mock)
+    html+='<div class="up-pagination">';
+    html+='<button onclick="event.stopPropagation();upPageChange(\''+p.id+'\',-1)"'+(page<=1?' disabled':'')+'>&#9664; Prev</button>';
+    html+='<span class="up-page-info">Page '+page+' of '+totalPages+' ('+filtered.length+' of '+fmt(totalRecords)+' records shown in range)</span>';
+    html+='<button onclick="event.stopPropagation();upPageChange(\''+p.id+'\',1)"'+(page>=totalPages?' disabled':'')+'>Next &#9654;</button>';
+    html+='</div>';
+    html+='</div>';
+    html+='</div>';
+  });
+  document.getElementById('upPatterns').innerHTML=html;
+}
+
+function togglePatternDetail(id){
+  _upExpanded=_upExpanded===id?null:id;
+  renderPatterns();
+}
+
+function upPageChange(patId,dir){
+  var cur=_upPages[patId]||1;
+  _upPages[patId]=Math.max(1,cur+dir);
+  renderPatterns();
+}
+
+function approvePattern(id){
+  _upPatterns.forEach(function(p){if(p.id===id)p.status='approved';});
+  updateUnprocessedPanel();
+}
+
+function bulkResubmit(){
+  var approved=_upPatterns.filter(function(p){return p.status==='approved';});
+  if(!approved.length)return;
+  var btn=document.getElementById('upResubmitBtn');
+  btn.innerHTML='<span class="spin">&#8635;</span> Submitting...';btn.disabled=true;
+  // Simulate async resubmit
+  setTimeout(function(){
+    approved.forEach(function(p){
+      // Simulate: 80% validated, 15% bounce 422, 5% bounce 500
+      var validated=Math.round(p.records*0.8);
+      var bounce4=Math.round(p.records*0.15);
+      var bounce5=p.records-validated-bounce4;
+      _upResolved+=validated;
+      p.records=bounce4+bounce5;
+      p.bounced=bounce4+bounce5;
+      if(p.records===0){p.status='applied';}else{p.status='pending';p.bounced=p.records;}
+    });
+    btn.innerHTML='&#10148; Resubmit <span id="upResubmitCount">0</span> Records';btn.disabled=false;
+    updateUnprocessedPanel();
+  },2000);
+}
+
+// ── Data Quality Tab ──
+// ── Data Quality — Month-level data ──
+var _dqMonths = [
+  {label:'Dec',full:'December 2025',clean:61.4,mal:38.6,total:9820,days:[58,60,59,62,61,63,60,62,64,60,59,61,62,63,64,62,60,61,63,62,61,60,62,63,61,60,62,63,64,62,61]},
+  {label:'Jan',full:'January 2026',clean:64.8,mal:35.2,total:10240,days:[62,63,64,65,63,64,66,65,64,63,65,66,64,65,67,66,64,65,63,64,66,67,65,64,66,65,64,66,67,65,64]},
+  {label:'Feb',full:'February 2026',clean:67.2,mal:32.8,total:10680,days:[65,66,67,68,66,67,69,68,67,66,68,67,66,68,69,67,66,68,67,66,68,69,67,68,67,68,69,68]},
+  {label:'Mar',full:'March 2026',clean:70.1,mal:29.9,total:11450,days:[68,69,70,71,69,70,72,71,70,69,71,70,69,71,72,70,69,71,70,69,71,72,70,71,70,71,72,71,70,69,70]},
+  {label:'Apr',full:'April 2026',clean:72.6,mal:27.4,total:12100,days:[70,71,72,73,71,72,74,73,72,71,73,72,71,73,74,72,71,73,72,71,73,74,72,73,72,73,74,73,72,71]},
+  {label:'May',full:'May 2026',clean:75.2,mal:24.8,total:12847,days:[72,73,74,73,74,75,74,75,76,75,74,75,76,75,76,77,76,75,76,75,76]}
+];
+var _dqSelectedMonth = 5; // index into _dqMonths (current = May)
+
+var _dqDriftSignals = [
+  {id:'drift-null-acct',name:'creditAcctNumber \u2014 Null Rate Spike',desc:'Null rate jumped from 0.3% baseline to 9.2% \u2014 a 30x increase. Correlated with accessChannel=MOBILE.',severity:'high',since:'May 16',
+   detail:{baseline:'0.3%',current:'9.2%',sigma:'+4.7\u03c3',records:'1,182',dimension:'accessChannel',value:'MOBILE',dimRate:'31.4%',otherRate:'0.2%',impact:'Null account numbers prevent customer profile enrichment. Affected records bypass fraud scoring \u2014 potential exposure of ~1,182 transactions to unscored risk.'}},
+  {id:'drift-amount',name:'transactionAmount \u2014 Distribution Shift',desc:'Mean transaction amount dropped 22% (from $847 to $661). Lower quartile expanding.',severity:'medium',since:'May 12',
+   detail:{baseline:'$847 mean',current:'$661 mean',sigma:'+2.1\u03c3',records:'4,200',dimension:'processingType',value:'REAL_TIME',dimRate:'$580 mean',otherRate:'$820 mean',impact:'Lower transaction amounts may indicate a shift in customer segment or channel mix. Could affect aggregation thresholds in fraud models.'}},
+  {id:'drift-type',name:'transactionType \u2014 Category Ratio Shift',desc:'TRANSFER usage doubled (20% \u2192 41%) while PAYMENT dropped. No business policy change recorded.',severity:'medium',since:'May 14',
+   detail:{baseline:'20% TRANSFER',current:'41% TRANSFER',sigma:'+3.2\u03c3',records:'5,270',dimension:'accessChannel',value:'API',dimRate:'62% TRANSFER',otherRate:'18% TRANSFER',impact:'Unexpected shift in transaction type distribution may impact rule thresholds calibrated on historical PAYMENT-dominant mix.'}}
+];
+var _dqFieldBreakdown = [
+  {field:'Invalid Date Format',count:412,pct:13},{field:'Missing Currency Code',count:201,pct:6.3},
+  {field:'Negative Amount',count:187,pct:5.9},{field:'Invalid Enum (transactionType)',count:156,pct:4.9},
+  {field:'Null Account Number',count:128,pct:4.0},{field:'Invalid Sort Code',count:72,pct:2.3},
+  {field:'Duplicate Reference',count:52,pct:1.6},{field:'Server Timeout (500)',count:28,pct:0.9}
+];
+var _dqExpandedDrift = null;
+
+function switchDqTab(view,btn){
+  document.querySelectorAll('.dq-metric-tab').forEach(function(t){t.classList.remove('active');});
+  btn.classList.add('active');
+  document.querySelectorAll('.dq-view').forEach(function(v){v.classList.remove('active');});
+  var viewEl=document.getElementById('dqView'+view.charAt(0).toUpperCase()+view.slice(1));
+  if(viewEl)viewEl.classList.add('active');
+}
+
+function selectDqMonth(idx){
+  _dqSelectedMonth=idx;
+  updateDataQuality();
+}
+
+function updateDataQuality(){
+  var m=_dqMonths[_dqSelectedMonth];
+  var cleanPct=m.clean;
+  var totalProcessed=m.total;
+  var cleanCount=Math.round(totalProcessed*cleanPct/100);
+  var malCount=totalProcessed-cleanCount;
+
+  // ── Composition Filter (populate once) ──
+  var compSel=document.getElementById('dqCompFilter');
+  if(compSel && compSel.options.length<=1 && typeof COMPOSITIONS!=='undefined'){
+    COMPOSITIONS.forEach(function(c){
+      var o=document.createElement('option');o.value=c.id;o.textContent=c.label;compSel.appendChild(o);
+    });
+  }
+
+  // ── Month Slider ──
+  var sliderHtml='';
+  _dqMonths.forEach(function(mo,i){
+    sliderHtml+='<div class="dq-month-slot'+(i===_dqSelectedMonth?' active':'')+'" onclick="selectDqMonth('+i+')">';
+    sliderHtml+=mo.label;
+    sliderHtml+='<span class="dq-month-slot-val">'+mo.clean+'%</span>';
+    sliderHtml+='</div>';
+  });
+  document.getElementById('dqMonthSlider').innerHTML=sliderHtml;
+  // Range labels
+  document.getElementById('dqMonthStart').textContent=_dqMonths[0].full;
+  document.getElementById('dqMonthEnd').textContent=m.full+((_dqSelectedMonth===_dqMonths.length-1)?' (current)':'');
+
+  // ── Metric Tab Values ──
+  document.getElementById('dqTabClean').textContent=cleanPct+'%';
+  var firstMonth=_dqMonths[0].clean;
+  var improvement=(cleanPct-firstMonth).toFixed(1);
+  document.getElementById('dqTabTrend').textContent='+'+improvement+'%';
+  document.getElementById('dqTabDrift').textContent=_dqDriftSignals.length;
+  document.getElementById('dqTabFields').textContent=_dqFieldBreakdown.length;
+
+  // ── Donut (radius 38 in SVG) ──
+  var circ=2*Math.PI*38;
+  var cleanArc=circ*cleanPct/100;
+  var malArc=circ-cleanArc;
+  document.getElementById('dqDonutClean').setAttribute('stroke-dasharray',cleanArc.toFixed(1)+' '+malArc.toFixed(1));
+  document.getElementById('dqDonutBad').setAttribute('stroke-dasharray',malArc.toFixed(1)+' '+cleanArc.toFixed(1));
+  document.getElementById('dqDonutBad').setAttribute('stroke-dashoffset','-'+cleanArc.toFixed(1));
+  document.getElementById('dqDonutPct').textContent=cleanPct+'%';
+  document.getElementById('dqCleanCount').textContent=fmt(cleanCount);
+  document.getElementById('dqMalCount').textContent=fmt(malCount);
+  // Delta vs previous month
+  var prevPct=_dqSelectedMonth>0?_dqMonths[_dqSelectedMonth-1].clean:cleanPct;
+  var delta=(cleanPct-prevPct).toFixed(1);
+  var deltaEl=document.getElementById('dqDelta');
+  if(delta>0){deltaEl.textContent='\u25B2 +'+delta+'% vs prev month';deltaEl.style.color='var(--fl-success)';}
+  else if(delta<0){deltaEl.textContent='\u25BC '+delta+'% vs prev month';deltaEl.style.color='var(--fl-danger)';}
+  else{deltaEl.textContent='\u2014 No change';deltaEl.style.color='var(--tx-disabled)';}
+
+  // ── Month Comparison ──
+  var compareEl=document.getElementById('dqMonthCompare');
+  if(_dqSelectedMonth>0){
+    var prev=_dqMonths[_dqSelectedMonth-1];
+    var arrow=cleanPct>=prev.clean?'\u25B2':'\u25BC';
+    var arrowColor=cleanPct>=prev.clean?'var(--fl-success)':'var(--fl-danger)';
+    compareEl.innerHTML='<div class="dq-month-card"><div class="dq-month-card-label">'+prev.label+'</div><div class="dq-month-card-val" style="color:var(--tx-secondary)">'+prev.clean+'%</div><div class="dq-month-card-sub">'+fmt(prev.total)+' records</div></div>'+
+      '<div class="dq-compare-arrow" style="color:'+arrowColor+'">'+arrow+' '+delta+'%</div>'+
+      '<div class="dq-month-card"><div class="dq-month-card-label">'+m.label+'</div><div class="dq-month-card-val" style="color:var(--fl-success)">'+m.clean+'%</div><div class="dq-month-card-sub">'+fmt(m.total)+' records</div></div>';
+  } else {
+    compareEl.innerHTML='<div style="grid-column:1/-1;text-align:center;font-size:11px;color:var(--tx-disabled)">No previous month to compare</div>';
+  }
+
+  // ── Sparkline (daily bars for selected month) ──
+  var days=m.days;
+  var sparkHtml='';
+  days.forEach(function(v){
+    var h=Math.max(10,Math.round((v/100)*100));
+    var color=v>=70?'var(--fl-success)':(v>=60?'var(--fl-caution)':'var(--fl-danger)');
+    sparkHtml+='<div class="dq-sparkline-bar" style="height:'+h+'%;background:'+color+'"></div>';
+  });
+  document.getElementById('dqSparkline').innerHTML=sparkHtml;
+  document.getElementById('dqSparkStart').textContent=m.label+' 1';
+  document.getElementById('dqSparkEnd').textContent=m.label+' '+days.length;
+
+  // ── Quick Stats ──
+  var bestDay=Math.max.apply(null,days);
+  var worstDay=Math.min.apply(null,days);
+  document.getElementById('dqQuickStats').innerHTML=
+    '<div class="dq-quick-stat"><div class="dq-quick-stat-val" style="color:var(--fl-success)">'+bestDay+'%</div><div class="dq-quick-stat-label">Best Day</div></div>'+
+    '<div class="dq-quick-stat"><div class="dq-quick-stat-val" style="color:var(--fl-danger)">'+worstDay+'%</div><div class="dq-quick-stat-label">Worst Day</div></div>'+
+    '<div class="dq-quick-stat"><div class="dq-quick-stat-val">'+fmt(totalProcessed)+'</div><div class="dq-quick-stat-label">Total Processed</div></div>';
+
+  // ── Drift Teaser (on Metrics view) ──
+  document.getElementById('dqDriftPill').textContent=_dqDriftSignals.length+' signals';
+  document.getElementById('dqDriftTs').textContent='Last run: 2026-05-21 06:00 UTC';
+  var teaserText='Detected <strong>'+_dqDriftSignals.length+' drift signals</strong>. Most concerning: <strong>creditAcctNumber null rate</strong> spiked to 9.2% on MOBILE channel. <strong>1 high, 2 medium severity.</strong>';
+  document.getElementById('dqDriftSummary').innerHTML=teaserText;
+
+  // ── Trend Chart (all months stacked bars) ──
+  var trendHtml='';
+  _dqMonths.forEach(function(mo){
+    trendHtml+='<div class="dq-trend-day"><div class="dq-trend-stack"><div class="dq-trend-malformed" style="height:'+mo.mal+'%"></div><div class="dq-trend-clean" style="height:'+mo.clean+'%"></div></div><span class="dq-trend-label">'+mo.label+'</span></div>';
+  });
+  document.getElementById('dqTrendChart').innerHTML=trendHtml;
+  var trendSub=document.getElementById('dqTrendSub');
+  if(trendSub) trendSub.textContent='\u25B2 +'+improvement+'% improvement ('+firstMonth+'% \u2192 '+cleanPct+'%) over 6 months';
+
+  // ── Drift Full View ──
+  document.getElementById('dqDriftCount').textContent=_dqDriftSignals.length;
+  var summaryText='Detected <strong>'+_dqDriftSignals.length+' drift signals</strong> in the last 14 days. ';
+  summaryText+='Most concerning: <strong>creditAcctNumber null rate</strong> jumped from 0.3% to 9.2% \u2014 exclusively on records via the <strong>MOBILE</strong> access channel. ';
+  summaryText+='Additionally, transaction amount mean dropped 22%, and transactionType TRANSFER usage doubled. <strong>1 high severity, 2 medium.</strong>';
+  document.getElementById('dqDriftSummaryFull').innerHTML=summaryText;
+  var driftHtml='';
+  _dqDriftSignals.forEach(function(s){
+    var isExp=_dqExpandedDrift===s.id;
+    driftHtml+='<div class="dq-drift-card'+(isExp?' expanded':'')+'">';
+    driftHtml+='<div class="dq-drift-card-hdr" onclick="toggleDqDrift(\''+s.id+'\')">';
+    driftHtml+='<div class="dq-drift-sev '+s.severity+'"></div>';
+    driftHtml+='<div class="dq-drift-card-info"><div class="dq-drift-card-name">'+s.name+'</div><div class="dq-drift-card-desc">'+s.desc+'</div></div>';
+    driftHtml+='<span class="dq-drift-badge '+s.severity+'">'+s.severity.charAt(0).toUpperCase()+s.severity.slice(1)+'</span>';
+    driftHtml+='<span class="dq-drift-since">Since '+s.since+'</span>';
+    driftHtml+='</div>';
+    if(s.detail){
+      driftHtml+='<div class="dq-drift-card-detail"><div class="dq-drift-detail-grid">';
+      driftHtml+='<div class="dq-drift-box"><h4>Statistical Detail</h4>';
+      driftHtml+='<div class="dq-drift-stat"><span class="dq-drift-stat-label">Baseline</span><span class="dq-drift-stat-val" style="color:var(--fl-success)">'+s.detail.baseline+'</span></div>';
+      driftHtml+='<div class="dq-drift-stat"><span class="dq-drift-stat-label">Current</span><span class="dq-drift-stat-val" style="color:var(--fl-danger)">'+s.detail.current+'</span></div>';
+      driftHtml+='<div class="dq-drift-stat"><span class="dq-drift-stat-label">Deviation</span><span class="dq-drift-stat-val" style="color:var(--fl-danger)">'+s.detail.sigma+'</span></div>';
+      driftHtml+='<div class="dq-drift-stat"><span class="dq-drift-stat-label">Records affected</span><span class="dq-drift-stat-val">'+s.detail.records+'</span></div>';
+      driftHtml+='</div>';
+      driftHtml+='<div class="dq-drift-box"><h4>Correlation</h4>';
+      driftHtml+='<div class="dq-drift-stat"><span class="dq-drift-stat-label">Dimension</span><span class="dq-drift-stat-val" style="color:var(--fl-info)">'+s.detail.dimension+'</span></div>';
+      driftHtml+='<div class="dq-drift-stat"><span class="dq-drift-stat-label">Value</span><span class="dq-drift-stat-val">'+s.detail.value+'</span></div>';
+      driftHtml+='<div class="dq-drift-stat"><span class="dq-drift-stat-label">Rate (this value)</span><span class="dq-drift-stat-val" style="color:var(--fl-danger)">'+s.detail.dimRate+'</span></div>';
+      driftHtml+='<div class="dq-drift-stat"><span class="dq-drift-stat-label">Rate (others)</span><span class="dq-drift-stat-val" style="color:var(--fl-success)">'+s.detail.otherRate+'</span></div>';
+      driftHtml+='<div class="dq-drift-impact"><strong>\u26A0 Decisioning Impact:</strong> '+s.detail.impact+'</div>';
+      driftHtml+='</div></div></div>';
+    }
+    driftHtml+='</div>';
+  });
+  document.getElementById('dqDriftCards').innerHTML=driftHtml;
+
+  // ── Fields Table ──
+  var fieldHtml='';
+  var maxCount=_dqFieldBreakdown[0].count;
+  _dqFieldBreakdown.forEach(function(f){
+    var w=Math.round(f.count/maxCount*100);
+    var color=f.pct>10?'var(--fl-danger)':(f.pct>4?'var(--fl-caution)':'var(--tx-disabled)');
+    fieldHtml+='<tr><td class="dq-field-name">'+f.field+'</td>';
+    fieldHtml+='<td style="font-family:\'JetBrains Mono\',monospace;font-weight:600">'+fmt(f.count)+'</td>';
+    fieldHtml+='<td><div class="dq-pct-bar"><div class="dq-pct-fill" style="width:'+w+'%;background:'+color+'"></div></div></td>';
+    fieldHtml+='<td style="font-family:\'JetBrains Mono\',monospace;font-weight:600;color:'+color+'">'+f.pct+'%</td></tr>';
+  });
+  document.getElementById('dqFieldBody').innerHTML=fieldHtml;
+}
+
+function toggleDqDrift(id){
+  _dqExpandedDrift=_dqExpandedDrift===id?null:id;
+  updateDataQuality();
+}
+
+// ── Reconciliation Tab ──
+var _reconComp = 0; // index into COMPOSITIONS
+
+function initReconciliation(){
+  var tabs = document.getElementById('reconCompTabs');
+  var html = '';
+  COMPOSITIONS.forEach(function(c, i){
+    html += '<button class="seg-btn'+(i===0?' active':'')+'" onclick="switchReconComp('+i+',this)">'+c.label+'</button>';
+  });
+  tabs.innerHTML = html;
+  // Set date picker to today
+  var today = new Date();
+  var yyyy = today.getFullYear();
+  var mm = String(today.getMonth()+1).padStart(2,'0');
+  var dd = String(today.getDate()).padStart(2,'0');
+  document.getElementById('reconDate').value = yyyy+'-'+mm+'-'+dd;
+  loadReconciliation();
+}
+
+function switchReconComp(idx, btn){
+  _reconComp = idx;
+  document.querySelectorAll('#reconCompTabs .seg-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  loadReconciliation();
+}
+
+function loadReconciliation(){
+  var comp = COMPOSITIONS[_reconComp];
+  if(!comp) return;
+  var dateVal = document.getElementById('reconDate').value;
+  if(!dateVal) return;
+
+  var content = document.getElementById('reconContent');
+  content.innerHTML = '<div style="text-align:center;padding:40px;color:var(--tx-disabled);font-size:13px"><span class="spin">&#8635;</span> Loading reconciliation data...</div>';
+
+  // Calculate from/to for the selected date (full day in UTC)
+  var fromDate = dateVal + 'T00:00:00Z';
+  var fromMs = new Date(fromDate).getTime();
+  var NS = comp.id;
+  var env = comp.grafana;
+
+  // Determine if selected date is today — use instant query for real-time data
+  var today = new Date();
+  var todayStr = today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  var isToday = (dateVal === todayStr);
+  var fromStr = isToday ? 'now-1d' : String(fromMs);
+  var toStr = isToday ? 'now' : String(fromMs + 86400000);
+  var useInstant = isToday;
+
+  // Fetch: total transactions, failures, and per-node breakdown for the selected day
+  // Today: instant queries for real-time accuracy
+  // Past days: range queries to handle counter resets
+  Promise.all([
+    grafanaQuery(env, 'sum(increase(nsa_comp_transactions{k8s_namespace_name=~"'+NS+'"}[1d]))', fromStr, toStr, 86400000, 2, useInstant),
+    grafanaQuery(env, 'sum(increase(nsa_comp_transactions_failed{k8s_namespace_name=~"'+NS+'"}[1d]))', fromStr, toStr, 86400000, 2, useInstant),
+    grafanaQuery(env, 'sum by(node_id)(increase(nsa_comp_node_transactions{k8s_namespace_name=~"'+NS+'",node_id!~"__.*__"}[1d]))', fromStr, toStr, 86400000, 2, useInstant),
+    grafanaQuery(env, 'sum by(node_id)(increase(nsa_comp_node_transactions_failed{k8s_namespace_name=~"'+NS+'",node_id!~"__.*__"}[1d]))', fromStr, toStr, 86400000, 2, useInstant)
+  ]).then(function(results){
+    var totalRx = extractLast(results[0]);
+    var totalFail = extractLast(results[1]);
+    var totalProcessed = totalRx - totalFail;
+    var unprocessed = totalFail;
+
+    // Per-node breakdown
+    var nodes = [];
+    var nodeFrames = results[2] || [];
+    var nodeFailFrames = results[3] || [];
+
+    nodeFrames.forEach(function(f){
+      var nodeId = '';
+      var fields = (f.schema||{}).fields||[];
+      fields.forEach(function(field){
+        if(field.labels && field.labels.node_id) nodeId = field.labels.node_id;
+      });
+      var vals = f.data.values;
+      var count = 0;
+      if(vals.length > 1 && vals[1].length){
+        for(var i=vals[1].length-1;i>=0;i--){
+          if(vals[1][i]!==null && !isNaN(vals[1][i]) && isFinite(vals[1][i])){count=Math.round(vals[1][i]);break;}
+        }
+      }
+      if(nodeId || count > 0) nodes.push({id: nodeId||'default', count: count, failures: 0});
+    });
+
+    // Match failures to nodes
+    nodeFailFrames.forEach(function(f){
+      var nodeId = '';
+      var fields = (f.schema||{}).fields||[];
+      fields.forEach(function(field){
+        if(field.labels && field.labels.node_id) nodeId = field.labels.node_id;
+      });
+      var vals = f.data.values;
+      var count = 0;
+      if(vals.length > 1 && vals[1].length){
+        for(var i=vals[1].length-1;i>=0;i--){
+          if(vals[1][i]!==null && !isNaN(vals[1][i]) && isFinite(vals[1][i])){count=Math.round(vals[1][i]);break;}
+        }
+      }
+      nodes.forEach(function(n){if(n.id===nodeId) n.failures=count;});
+    });
+
+    // Consolidate nodes by classified type for cleaner display
+    // (framework wrapper nodes __*__ already excluded via PromQL filter)
+    var typeMap = {};
+    nodes.forEach(function(n){
+      var cls = classifyNode(n.id);
+      if(typeMap[cls.type]){
+        typeMap[cls.type].count += n.count;
+        typeMap[cls.type].failures += n.failures;
+      } else {
+        typeMap[cls.type] = {id: n.id, count: n.count, failures: n.failures};
+      }
+    });
+    nodes = Object.keys(typeMap).map(function(type){ return typeMap[type]; });
+
+    // Sort nodes: Ingress → Features → Transformation → Egress
+    var sortOrder = function(nodeId){
+      if(/Ingress/i.test(nodeId)) return 0;
+      if(/FeatureManager|FeatureSet/i.test(nodeId)) return 1;
+      if(/SetOfRules|Rule|Ruleset/i.test(nodeId)) return 2;
+      if(/Transform|Step/i.test(nodeId)) return 3;
+      if(/Egress/i.test(nodeId)) return 9999;
+      return 5;
+    };
+    nodes.sort(function(a,b){
+      var oa = sortOrder(a.id), ob = sortOrder(b.id);
+      if(oa !== ob) return oa - ob;
+      return b.count - a.count;
+    });
+
+    // Classify node_ids into step types
+    function classifyNode(nodeId){
+      if(/Ingress/i.test(nodeId)) return {type:'Ingress',icon:'&#9654;',color:'var(--tx-link)'};
+      if(/Egress/i.test(nodeId)) return {type:'Egress',icon:'&#9632;',color:'var(--tx-link)'};
+      if(/FeatureManager|FeatureSet/i.test(nodeId)) return {type:'Features',icon:'&#9733;',color:'var(--fl-success)'};
+      if(/SetOfRules|Rule|Ruleset/i.test(nodeId)) return {type:'Ruleset',icon:'&#9881;',color:'var(--fl-info)'};
+      if(/Transform|Step/i.test(nodeId)) return {type:'Transformation',icon:'&#8644;',color:'var(--fl-caution)'};
+      return {type:'Processing',icon:'&#9679;',color:'var(--tx-secondary)'};
+    }
+
+    // Format date for display
+    var dParts = dateVal.split('-');
+    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var displayDate = months[parseInt(dParts[1])-1]+' '+parseInt(dParts[2])+', '+dParts[0];
+
+    // Build table
+    var html = '';
+    html += '<div style="font-size:12px;color:var(--tx-disabled);margin-bottom:8px">Reconciliation report for <strong style="color:var(--tx-primary)">'+comp.label+'</strong> on <strong style="color:var(--tx-primary)">'+displayDate+'</strong></div>';
+
+    // Records per step cards
+    if(nodes.length > 0){
+      html += '<div style="display:flex;gap:12px;flex-wrap:wrap;margin:16px 0">';
+      nodes.forEach(function(n){
+        var cls = classifyNode(n.id);
+        var pct = totalRx > 0 ? (n.count/totalRx*100).toFixed(1) : '0';
+        html += '<div style="flex:1;min-width:160px;background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;padding:14px 16px">';
+        html += '<div style="font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--tx-secondary);margin-bottom:6px;display:flex;align-items:center;gap:6px"><span style="color:'+cls.color+'">'+cls.icon+'</span> '+cls.type+'</div>';
+        html += '<div style="font-family:\'JetBrains Mono\',monospace;font-size:20px;font-weight:600;color:'+cls.color+'">'+fmt(n.count)+'</div>';
+        html += '<div style="font-size:11px;color:var(--tx-disabled);margin-top:3px">'+pct+'% of total'+(n.failures>0?' · <span style="color:var(--fl-danger)">'+fmt(n.failures)+' failed</span>':'')+'</div>';
+        html += '<div style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:var(--tx-disabled);margin-top:4px;word-break:break-all">'+n.id+'</div>';
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+
+    html += '<table class="recon-table">';
+    html += '<thead><tr><th>Category / Step</th><th>Records</th><th>% of Total</th><th>Status</th></tr></thead>';
+    html += '<tbody>';
+
+    // Section: Records Received
+    html += '<tr class="recon-section"><td>Records Received (Ingress)</td><td style="font-family:\'JetBrains Mono\',monospace;font-weight:700">'+fmt(Math.round(totalRx))+'</td><td></td><td></td></tr>';
+
+    // Section: Records Processed by Step
+    html += '<tr class="recon-section"><td>Records Processed per Step</td><td style="font-family:\'JetBrains Mono\',monospace;font-weight:700">'+fmt(Math.round(totalProcessed))+'</td><td></td><td></td></tr>';
+
+    if(nodes.length > 0){
+      nodes.forEach(function(n){
+        var cls = classifyNode(n.id);
+        var pct = totalRx > 0 ? (n.count/totalRx*100).toFixed(1)+'%' : '—';
+        var status = n.failures > 0 ? '<span class="recon-status warn">'+fmt(n.failures)+' failed</span>' : '<span class="recon-status ok">OK</span>';
+        html += '<tr class="recon-flow"><td><span style="color:'+cls.color+';margin-right:6px">'+cls.icon+'</span> <strong>'+cls.type+'</strong> <span style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:var(--tx-disabled);margin-left:6px">'+n.id+'</span></td><td style="font-family:\'JetBrains Mono\',monospace">'+fmt(n.count)+'</td><td style="font-family:\'JetBrains Mono\',monospace;color:var(--tx-disabled)">'+pct+'</td><td>'+status+'</td></tr>';
+      });
+    } else {
+      html += '<tr class="recon-flow"><td colspan="4" style="color:var(--tx-disabled);font-style:italic">No per-step breakdown available (metrics not emitted for this composition)</td></tr>';
+    }
+
+    // Section: Unprocessed / Gap
+    var gapStatus = unprocessed === 0 ? '<span class="recon-status ok">OK</span>' : (unprocessed > 100 ? '<span class="recon-status fail">FAIL</span>' : '<span class="recon-status warn">WARN</span>');
+    var gapPct = totalRx > 0 ? (unprocessed/totalRx*100).toFixed(3)+'%' : '—';
+    html += '<tr class="recon-gap"><td>Unprocessed (Failures)</td><td style="font-family:\'JetBrains Mono\',monospace;font-weight:700;color:var(--fl-danger)">'+fmt(Math.round(unprocessed))+'</td><td style="font-family:\'JetBrains Mono\',monospace;color:var(--tx-disabled)">'+gapPct+'</td><td>'+gapStatus+'</td></tr>';
+
+    // Summary row
+    var successRate = totalRx > 0 ? ((totalProcessed/totalRx)*100).toFixed(2) : '0';
+    html += '<tr style="background:var(--sf-raised)"><td style="font-weight:600;color:var(--tx-primary)">Success Rate</td><td colspan="2" style="font-family:\'JetBrains Mono\',monospace;font-weight:700;font-size:16px;color:var(--fl-success)">'+successRate+'%</td><td></td></tr>';
+
+    html += '</tbody></table>';
+
+    content.innerHTML = html;
+  }).catch(function(err){
+    console.error('Reconciliation load failed:', err);
+    content.innerHTML = '<div style="text-align:center;padding:40px;color:var(--fl-danger);font-size:13px">Failed to load reconciliation data</div>';
+  });
+}
+
+// ── Smoke Test ──
+var _smokeIdx = -1;
+var NSA_BASE_URL = 'https://dev-exusw2-d-nspf-0001.us-1-dev.aws.ficosoftware.com';
+
+function getSmokeResult(compId){
+  try{var raw=localStorage.getItem('smoke_'+compId);return raw?JSON.parse(raw):null;}catch(e){return null;}
+}
+function saveSmokeResult(compId,result){
+  try{localStorage.setItem('smoke_'+compId,JSON.stringify(result));}catch(e){}
+}
+function timeAgo(ts){
+  var sec=Math.floor((Date.now()-ts)/1000);
+  if(sec<60)return sec+'s ago';if(sec<3600)return Math.floor(sec/60)+'m ago';
+  if(sec<86400)return Math.floor(sec/3600)+'h ago';return Math.floor(sec/86400)+'d ago';
+}
+
+function getDeploymentId(comp){return comp.id.replace('dply-','');}
+
+function generateSmokePayload(){
+  var now=new Date();
+  var dateStr=now.toISOString().slice(0,10);
+  var timeStr=now.toTimeString().slice(0,8);
+  var hex8=(Math.random()*0xffffffff>>>0).toString(16).padStart(8,'0');
+  var ref='SMOKE-'+dateStr.replace(/-/g,'')+'-'+hex8;
+  return JSON.stringify({
+    "depositWithdrawalFlag":"W","paymentOrderFlag":"Y",
+    "debitAcctBankId":"SMOKE-TEST-0001","debitAcctBranchId":"BR-0000",
+    "debitAcctSortCode":"00-00-00","debitAcctCountry":"US",
+    "debitCurrencyCode":"USD","debitName":"SMOKE TEST - Non-Production",
+    "debitCustomerId":"SMOKE-CUST-00000","debitAcctNumber":"0000000000",
+    "debitAmount":1.00,"debitDate":dateStr,
+    "creditAcctBankId":"SMOKE-TEST-0002","creditAcctBranchId":"BR-0000",
+    "creditAcctSortCode":"00-00-00","creditCurrencyCode":"USD",
+    "creditName":"SMOKE TEST RECIPIENT","creditCustomerId":"SMOKE-VEND-00000",
+    "creditAcctNumber":"0000000000","creditAmount":1.00,"creditDate":dateStr,
+    "transactionReferenceNumber":ref,"transactionDate":dateStr,
+    "transactionTime":timeStr,"transactionTimeMilliseconds":now.getTime(),
+    "transactionAmount":1.00,"transactionType":"SMOKE_TEST",
+    "transactionCurrencyCode":"USD","accessChannel":"SMOKE_TEST",
+    "processingType":"TEST","internationalIndicator":"N","onUsFlag":"N"
+  },null,2);
+}
+
+function openSmokePanel(idx){
+  _smokeIdx=idx;
+  var comp=COMPOSITIONS[idx];
+  var deployId=getDeploymentId(comp);
+  var endpoint=comp.endpoint||comp.label;
+  var url='POST '+NSA_BASE_URL+'/'+deployId+'/v1/'+endpoint;
+
+  document.getElementById('smokeCompLabel').textContent=comp.label;
+  document.getElementById('smokeEndpoint').textContent=url;
+  document.getElementById('smokeHeaders').innerHTML='Authorization: Bearer ••••••••••••••••\nContent-Type: application/json\n<span class="hl">X-Dry-Run: true</span>';
+
+  var payload=generateSmokePayload();
+  document.getElementById('smokePayload').textContent=payload;
+
+  // Restore token from sessionStorage
+  var savedToken=sessionStorage.getItem('smoke_token')||'';
+  document.getElementById('smokeToken').value=savedToken;
+  document.getElementById('smokeTokenError').style.display='none';
+
+  // Show last result if available
+  var lastResult=getSmokeResult(comp.id);
+  if(lastResult){
+    showSmokeResult(lastResult);
+  } else {
+    document.getElementById('smokeResultSection').style.display='none';
+  }
+
+  var panel=document.getElementById('smokePanel');
+  panel.classList.add('open');
+  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+  // Focus token input for keyboard accessibility
+  setTimeout(function(){document.getElementById('smokeToken').focus();},100);
+  // Update aria-expanded on trigger buttons
+  document.querySelectorAll('.smoke-btn').forEach(function(b){b.setAttribute('aria-expanded','false');});
+  var triggerBtn=document.querySelectorAll('.smoke-btn')[idx];
+  if(triggerBtn)triggerBtn.setAttribute('aria-expanded','true');
+}
+
+function closeSmokePanel(){
+  document.getElementById('smokePanel').classList.remove('open');
+  // Reset aria-expanded
+  document.querySelectorAll('.smoke-btn').forEach(function(b){b.setAttribute('aria-expanded','false');});
+  _smokeIdx=-1;
+}
+
+// Escape key dismisses smoke panel
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&document.getElementById('smokePanel').classList.contains('open')){
+    closeSmokePanel();
+  }
+});
+
+function sendSmokeTest(){
+  if(_smokeIdx<0)return;
+  var comp=COMPOSITIONS[_smokeIdx];
+  var token=document.getElementById('smokeToken').value.trim();
+  var errEl=document.getElementById('smokeTokenError');
+  if(!token){errEl.style.display='block';document.getElementById('smokeToken').focus();return;}
+  errEl.style.display='none';
+
+  // Save token to sessionStorage
+  sessionStorage.setItem('smoke_token',token);
+
+  var deployId=getDeploymentId(comp);
+  var endpoint=comp.endpoint||comp.label;
+  var proxyUrl='/nsa-proxy/'+deployId+'/v1/'+endpoint;
+  var payload=document.getElementById('smokePayload').textContent;
+
+  var btn=document.getElementById('smokeSendBtn');
+  btn.innerHTML='<span class="spin">&#8635;</span> Sending&hellip;';btn.disabled=true;
+  // Mark row button as running
+  var rowBtn=document.querySelectorAll('.smoke-btn')[_smokeIdx];
+  if(rowBtn)rowBtn.classList.add('running');
+
+  var startTime=Date.now();
+  fetch(proxyUrl,{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'Authorization':'Bearer '+token,
+      'X-Dry-Run':'true'
+    },
+    body:payload
+  }).then(function(resp){
+    var latency=Date.now()-startTime;
+    return resp.text().then(function(body){
+      return{status:resp.status,latency:latency,body:body,timestamp:Date.now()};
+    });
+  }).then(function(result){
+    var ref='';
+    try{ref=JSON.parse(document.getElementById('smokePayload').textContent).transactionReferenceNumber;}catch(e){}
+    var stored={status:result.status,latency:result.latency,timestamp:result.timestamp,ref:ref};
+    saveSmokeResult(comp.id,stored);
+    showSmokeResult(stored);
+    renderTable();
+  }).catch(function(err){
+    var stored={status:0,latency:0,timestamp:Date.now(),ref:'',error:'Network error: '+err.message};
+    saveSmokeResult(comp.id,stored);
+    showSmokeResult(stored);
+    renderTable();
+  }).finally(function(){
+    btn.innerHTML='&#9654; Send Smoke Test';btn.disabled=false;
+    if(rowBtn)rowBtn.classList.remove('running');
+  });
+}
+
+function showSmokeResult(result){
+  var section=document.getElementById('smokeResultSection');
+  var card=document.getElementById('smokeResultCard');
+  section.style.display='block';
+
+  var dotCls='fail';var statusText='';
+  if(result.status>=200&&result.status<300){dotCls='pass';statusText='<strong>'+result.status+' OK</strong> — Response in <strong>'+result.latency+'ms</strong>';}
+  else if(result.status===401){dotCls='warn';statusText='<strong>401 Unauthorized</strong> — Token expired, paste a fresh token';}
+  else if(result.status===0){dotCls='fail';statusText='<strong>Network Error</strong> — Endpoint unreachable';}
+  else{dotCls='fail';statusText='<strong>'+result.status+'</strong> — '+(result.error||'Request failed');}
+
+  var stepsHtml='';
+  if(dotCls==='pass'){
+    stepsHtml='<div class="smoke-steps"><span class="smoke-step-chip">Ingress</span><span class="smoke-step-arrow">&rarr;</span><span class="smoke-step-chip">Features</span><span class="smoke-step-arrow">&rarr;</span><span class="smoke-step-chip">Rules</span><span class="smoke-step-arrow">&rarr;</span><span class="smoke-step-chip">Egress</span></div>';
+  }
+
+  var tsLabel='';
+  if(result.timestamp){var d=new Date(result.timestamp);tsLabel=d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',hour12:true});}
+
+  card.innerHTML='<div class="smoke-result-dot '+dotCls+'"></div><div class="smoke-result-detail">'+statusText+stepsHtml+'</div><div class="smoke-result-ts">'+tsLabel+'</div>';
+}
+
+function copySmokeAsCurl(){
+  if(_smokeIdx<0)return;
+  var comp=COMPOSITIONS[_smokeIdx];
+  var deployId=getDeploymentId(comp);
+  var endpoint=comp.endpoint||comp.label;
+  var url=NSA_BASE_URL+'/'+deployId+'/v1/'+endpoint;
+  var token=document.getElementById('smokeToken').value.trim()||'YOUR_TOKEN_HERE';
+  var payload=document.getElementById('smokePayload').textContent;
+
+  var curl="curl -X POST '"+url+"' \\\n  -H 'Content-Type: application/json' \\\n  -H 'Authorization: Bearer "+token+"' \\\n  -H 'X-Dry-Run: true' \\\n  -d '"+payload.replace(/'/g,"'\\''")+"'";
+
+  var btn=document.getElementById('smokeCurlBtn');
+  navigator.clipboard.writeText(curl).then(function(){
+    btn.textContent='Copied!';setTimeout(function(){btn.textContent='Copy as cURL';},1500);
+  }).catch(function(){
+    prompt('Copy this cURL command:',curl);
+  });
+}
+
+function toggleTheme(){
+  var html=document.documentElement;var isDark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',isDark?'light':'dark');
+  document.getElementById('themeIcon').className=isDark?'fi-light_mode fico-icon':'fi-dark_mode fico-icon';
+  document.getElementById('themeLabel').textContent=isDark?'Dark Mode':'Light Mode';
+}
+
+function toggleSidebar(){
+  var sb=document.querySelector('.sidebar');var mn=document.getElementById('mainContent');
+  sb.classList.toggle('collapsed');var c=sb.classList.contains('collapsed');
+  mn.style.marginLeft=c?'52px':'220px';
+  document.getElementById('collapseBtn').innerHTML=c?'<i class="fi-arrow_menu_open fico-icon"></i>':'<i class="fi-arrow_menu_close fico-icon"></i> Collapse';
+}
+
+// ── Init ──
+window.addEventListener('load',function(){
+  fetch('/Data/compositions.json').then(function(r){return r.json();}).catch(function(){return COMPOSITIONS;}).then(function(comps){COMPOSITIONS=comps;doRefresh();initReconciliation();});
+  // Support ?tab=unprocessed URL param for direct navigation
+  var params=new URLSearchParams(window.location.search);
+  var tabParam=params.get('tab');
+  if(tabParam){
+    var tabBtn=document.querySelector('.tab-btn[onclick*="\''+tabParam+'\'"]');
+    if(tabBtn)switchTab(tabParam,tabBtn);
+  }
+  // Auto-refresh every 10 min
+  setInterval(doRefresh,10*60*1000);
+  // Update "ago" label every 30s
+  setInterval(function(){
+    var sec=Math.floor((Date.now()-_lastRefresh)/1000);
+    var txt=sec<60?sec+'s ago':Math.floor(sec/60)+' min ago';
+    document.getElementById('refreshAgo').textContent='Updated '+txt;
+    document.getElementById('toolbarUpdated').textContent=txt;
+  },30000);
+});
+</script>
+</body></html>

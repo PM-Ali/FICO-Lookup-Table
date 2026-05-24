@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Quality — Refined Layout</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sf-primary:#101b22;--sf-container:#16252f;--sf-raised:#1c2e3d;--sf-hover:#1a3a5c;
+  --sf-disabled:#304552;--tx-primary:#fbfbfb;--tx-secondary:#d0d6da;--tx-disabled:#5e707a;
+  --tx-link:#79a7ff;--sk-primary:#5e707a;--sk-focus:#aac5fb;--fl-success:#66e5c5;
+  --fl-info:#b5acff;--fl-danger:#ffa5a9;--fl-caution:#ffde33;
+  --fl-info-bg:rgba(181,172,255,.10);--fl-info-bg-subtle:rgba(181,172,255,.06);--fl-info-border:rgba(181,172,255,.15);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf-primary);color:var(--tx-primary);font-family:'Outfit',sans-serif;font-size:14px;line-height:1.5;padding:0;min-height:100vh}
+
+/* Page frame */
+.page{max-width:1200px;margin:0 auto;padding:24px 32px}
+
+/* Tab bar */
+.parent-tabs{display:flex;gap:0;border-bottom:2px solid var(--sk-primary);margin-bottom:20px}
+.parent-tab{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;padding:8px 14px;color:var(--tx-disabled);border-bottom:2px solid transparent;margin-bottom:-2px}
+.parent-tab.active{color:var(--tx-link);border-bottom-color:var(--tx-link)}
+
+/* Top bar: disclaimer + filters */
+.top-bar{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.disclaimer-chip{display:flex;align-items:center;gap:6px;padding:6px 12px;background:rgba(121,167,255,.05);border:1px solid rgba(121,167,255,.12);border-radius:6px;font-size:10px;color:var(--tx-secondary)}
+.disclaimer-chip .ic{color:var(--tx-link);font-size:12px}
+.disclaimer-chip strong{color:var(--tx-primary)}
+.filter-group{display:flex;align-items:center;gap:8px;margin-left:auto}
+.filter-group select{background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:6px;color:var(--tx-primary);font-family:'Inter',sans-serif;font-size:11px;padding:6px 10px;outline:none}
+
+/* Month slider */
+.month-slider-wrap{margin-bottom:20px}
+.month-slider-label{font-family:'Inter',sans-serif;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-secondary);margin-bottom:8px}
+.month-slider{display:flex;align-items:center;gap:0;background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px;padding:4px;overflow:hidden}
+.month-slot{flex:1;text-align:center;padding:8px 4px;font-family:'Inter',sans-serif;font-size:11px;font-weight:500;color:var(--tx-disabled);cursor:pointer;border-radius:6px;transition:all .12s;position:relative}
+.month-slot:hover{color:var(--tx-primary);background:var(--sf-raised)}
+.month-slot.active{color:var(--tx-primary);background:var(--sf-hover);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.month-slot .month-val{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx-disabled);margin-top:2px;display:block}
+.month-slot.active .month-val{color:var(--fl-success)}
+.month-range{display:flex;align-items:center;gap:8px;margin-top:8px}
+.month-range-track{flex:1;height:4px;background:var(--sf-raised);border-radius:2px;position:relative}
+.month-range-fill{position:absolute;top:0;left:0;height:100%;background:linear-gradient(90deg,var(--fl-info),var(--fl-success));border-radius:2px;width:100%}
+.month-range-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--tx-disabled);margin-top:4px}
+
+/* Metric tabs */
+.metric-tabs{display:flex;gap:0;border-bottom:1px solid var(--sk-primary);margin-bottom:0}
+.metric-tab{padding:12px 20px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .12s}
+.metric-tab:hover{background:var(--sf-raised)}
+.metric-tab.active{border-bottom-color:var(--tx-link)}
+.metric-tab-label{font-family:'Inter',sans-serif;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--tx-disabled);margin-bottom:4px}
+.metric-tab.active .metric-tab-label{color:var(--tx-link)}
+.metric-tab-val{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--tx-primary)}
+.metric-tab-val.green{color:var(--fl-success)}.metric-tab-val.red{color:var(--fl-danger)}.metric-tab-val.yellow{color:var(--fl-caution)}.metric-tab-val.blue{color:var(--fl-info)}
+
+/* Content area */
+.content-area{background:var(--sf-container);border:1px solid var(--sk-primary);border-top:none;border-radius:0 0 10px 10px;padding:20px}
+
+/* ═══ Metrics view: 2-col layout ═══ */
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.metrics-panel{background:var(--sf-primary);border:1px solid rgba(94,112,122,.2);border-radius:8px;padding:16px}
+.metrics-panel h4{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--tx-secondary);margin-bottom:12px}
+.donut-area{display:flex;align-items:center;gap:16px;justify-content:center}
+.donut-legend{display:flex;flex-direction:column;gap:8px}
+.donut-legend-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx-secondary)}
+.donut-legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.donut-legend-val{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--tx-primary)}
+
+/* Month comparison */
+.month-compare{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.month-card{text-align:center;padding:12px;background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:8px}
+.month-card-label{font-size:10px;color:var(--tx-disabled);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.month-card-val{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700}
+.month-card-sub{font-size:10px;color:var(--tx-disabled);margin-top:2px}
+.compare-arrow{font-size:20px;color:var(--fl-success);font-weight:700}
+
+/* Sparkline row */
+.sparkline-row{display:flex;align-items:flex-end;gap:3px;height:40px;margin-top:12px}
+.sparkline-bar{flex:1;border-radius:2px 2px 0 0;transition:height .3s}
+
+/* Quick stats */
+.quick-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.quick-stat{text-align:center;padding:10px;background:var(--sf-container);border:1px solid rgba(94,112,122,.15);border-radius:6px}
+.quick-stat-val{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700}
+.quick-stat-label{font-size:9px;color:var(--tx-disabled);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+
+/* ═══ AI Drift Section ═══ */
+.drift-header-bar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.drift-ai-badge{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--fl-info-bg-subtle);border:1px solid var(--fl-info-border);border-radius:8px}
+.drift-ai-badge .ai-icon{width:28px;height:28px;border-radius:6px;background:var(--fl-info-bg);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--fl-info)}
+.drift-ai-badge .ai-label{font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:var(--tx-primary)}
+.drift-ai-badge .ai-sub{font-size:10px;color:var(--tx-secondary)}
+.drift-count-pill{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;padding:4px 10px;border-radius:12px;background:var(--fl-caution);color:var(--sf-primary)}
+.drift-summary-text{font-size:12px;color:var(--tx-secondary);line-height:1.7;padding:12px 14px;background:var(--sf-primary);border:1px solid rgba(94,112,122,.15);border-radius:8px;margin-bottom:14px}
+.drift-summary-text strong{color:var(--tx-primary)}
+.drift-cards{display:flex;flex-direction:column;gap:8px}
+.drift-card{background:var(--sf-primary);border:1px solid var(--sk-primary);border-radius:8px;overflow:hidden;transition:border-color .12s}
+.drift-card:hover{border-color:var(--sk-focus)}
+.drift-card-hdr{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer}
+.drift-sev{width:4px;height:32px;border-radius:2px;flex-shrink:0}
+.drift-sev.high{background:var(--fl-danger)}.drift-sev.medium{background:var(--fl-caution)}
+.drift-card-info{flex:1;min-width:0}
+.drift-card-name{font-family:'Inter',sans-serif;font-size:12px;font-weight:600}
+.drift-card-desc{font-size:10px;color:var(--tx-secondary);margin-top:2px}
+.drift-badge{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;padding:3px 8px;border-radius:4px}
+.drift-badge.high{background:rgba(255,165,169,.12);color:var(--fl-danger)}
+.drift-badge.medium{background:rgba(255,222,51,.1);color:var(--fl-caution)}
+.drift-since{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx-disabled)}
+.drift-card-detail{display:none;padding:12px 16px;border-top:1px solid var(--sk-primary);background:var(--sf-container)}
+.drift-card.expanded .drift-card-detail{display:block}
+.drift-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.drift-box{background:var(--sf-primary);border:1px solid rgba(94,112,122,.15);border-radius:6px;padding:10px 12px}
+.drift-box h5{font-family:'Inter',sans-serif;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-secondary);margin-bottom:6px}
+.drift-stat{display:flex;align-items:center;justify-content:space-between;padding:3px 0;font-size:11px}
+.drift-stat-label{color:var(--tx-secondary)}.drift-stat-val{font-family:'JetBrains Mono',monospace;font-weight:600}
+.drift-impact{font-size:10px;color:var(--tx-secondary);line-height:1.6;margin-top:8px;padding:8px 10px;background:rgba(255,222,51,.04);border:1px solid rgba(255,222,51,.1);border-radius:6px}
+.drift-impact strong{color:var(--fl-caution)}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- Tab bar -->
+<div class="parent-tabs">
+  <div class="parent-tab">Overview</div>
+  <div class="parent-tab">Reconciliation</div>
+  <div class="parent-tab">Unprocessed Data</div>
+  <div class="parent-tab active">Data Quality</div>
+  <div class="parent-tab">SLA</div>
+</div>
+
+<!-- Top bar: disclaimer + filters -->
+<div class="top-bar">
+  <div class="disclaimer-chip"><span class="ic">&#9432;</span><span><strong>Maintenance Composition</strong> — Updates Features &amp; Profiles</span></div>
+  <div class="filter-group">
+    <select>
+      <option>All Compositions</option>
+      <option>Bank-0001</option>
+      <option>New-Bank-0001</option>
+      <option>FeaturePerfEP-0006</option>
+    </select>
+  </div>
+</div>
+
+<!-- Month Slider -->
+<div class="month-slider-wrap">
+  <div class="month-slider-label">Time Period</div>
+  <div class="month-slider">
+    <div class="month-slot"><span>Dec</span><span class="month-val">41%</span></div>
+    <div class="month-slot"><span>Jan</span><span class="month-val">48%</span></div>
+    <div class="month-slot"><span>Feb</span><span class="month-val">55%</span></div>
+    <div class="month-slot"><span>Mar</span><span class="month-val">61%</span></div>
+    <div class="month-slot"><span>Apr</span><span class="month-val">68%</span></div>
+    <div class="month-slot active"><span>May</span><span class="month-val">75%</span></div>
+  </div>
+  <div class="month-range">
+    <div class="month-range-track"><div class="month-range-fill"></div></div>
+  </div>
+  <div class="month-range-labels"><span>Dec 2025</span><span>May 2026 (current)</span></div>
+</div>
+
+<!-- Metric Tabs -->
+<div class="metric-tabs">
+  <div class="metric-tab active">
+    <div class="metric-tab-label">Clean Rate</div>
+    <div class="metric-tab-val green">75.2%</div>
+  </div>
+  <div class="metric-tab">
+    <div class="metric-tab-label">6-Month Trend</div>
+    <div class="metric-tab-val blue">+34%</div>
+  </div>
+  <div class="metric-tab">
+    <div class="metric-tab-label">AI QA Drift Detector</div>
+    <div class="metric-tab-val yellow">3</div>
+  </div>
+  <div class="metric-tab">
+    <div class="metric-tab-label">Fields</div>
+    <div class="metric-tab-val">8</div>
+  </div>
+</div>
+
+<!-- Content: Metrics View (2-column, denser) -->
+<div class="content-area">
+  <div class="metrics-grid">
+    <!-- Left: Donut + month comparison -->
+    <div class="metrics-panel">
+      <h4>Quality Ratio — May 2026</h4>
+      <div class="donut-area">
+        <svg viewBox="0 0 100 100" style="width:110px;height:110px">
+          <circle cx="50" cy="50" r="38" fill="none" stroke="#304552" stroke-width="10"/>
+          <circle cx="50" cy="50" r="38" fill="none" stroke="var(--fl-success)" stroke-width="10" stroke-dasharray="179 60" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+          <circle cx="50" cy="50" r="38" fill="none" stroke="var(--fl-danger)" stroke-width="10" stroke-dasharray="60 179" stroke-dashoffset="-179" transform="rotate(-90 50 50)"/>
+          <text x="50" y="47" text-anchor="middle" fill="var(--tx-primary)" font-family="JetBrains Mono" font-size="14" font-weight="700">75.2%</text>
+          <text x="50" y="61" text-anchor="middle" fill="var(--tx-disabled)" font-family="Inter" font-size="8">clean</text>
+        </svg>
+        <div class="donut-legend">
+          <div class="donut-legend-item"><div class="donut-legend-dot" style="background:var(--fl-success)"></div>Clean<span class="donut-legend-val" style="margin-left:12px">9,663</span></div>
+          <div class="donut-legend-item"><div class="donut-legend-dot" style="background:var(--fl-danger)"></div>Malformed<span class="donut-legend-val" style="margin-left:12px">3,184</span></div>
+          <div style="margin-top:8px;font-size:10px;color:var(--fl-success);font-weight:600">&#9650; +7.2% vs April</div>
+        </div>
+      </div>
+      <!-- Month-over-month comparison -->
+      <div class="month-compare" style="margin-top:16px">
+        <div class="month-card">
+          <div class="month-card-label">April</div>
+          <div class="month-card-val" style="color:var(--fl-caution)">68.0%</div>
+          <div class="month-card-sub">8,140 clean</div>
+        </div>
+        <div class="compare-arrow">&#8594;</div>
+        <div class="month-card">
+          <div class="month-card-label">May</div>
+          <div class="month-card-val" style="color:var(--fl-success)">75.2%</div>
+          <div class="month-card-sub">9,663 clean</div>
+        </div>
+      </div>
+    </div>
+    <!-- Right: Daily sparkline + quick stats -->
+    <div class="metrics-panel">
+      <h4>Daily Breakdown — May 2026</h4>
+      <div class="sparkline-row">
+        <div class="sparkline-bar" style="height:53%;background:var(--fl-danger);opacity:.6"></div>
+        <div class="sparkline-bar" style="height:56%;background:var(--fl-danger);opacity:.6"></div>
+        <div class="sparkline-bar" style="height:58%;background:var(--fl-caution);opacity:.7"></div>
+        <div class="sparkline-bar" style="height:60%;background:var(--fl-caution);opacity:.7"></div>
+        <div class="sparkline-bar" style="height:62%;background:var(--fl-caution);opacity:.7"></div>
+        <div class="sparkline-bar" style="height:64%;background:var(--fl-caution);opacity:.7"></div>
+        <div class="sparkline-bar" style="height:66%;background:var(--fl-success);opacity:.7"></div>
+        <div class="sparkline-bar" style="height:68%;background:var(--fl-success);opacity:.7"></div>
+        <div class="sparkline-bar" style="height:70%;background:var(--fl-success);opacity:.8"></div>
+        <div class="sparkline-bar" style="height:71%;background:var(--fl-success);opacity:.8"></div>
+        <div class="sparkline-bar" style="height:72%;background:var(--fl-success);opacity:.8"></div>
+        <div class="sparkline-bar" style="height:73%;background:var(--fl-success);opacity:.85"></div>
+        <div class="sparkline-bar" style="height:74%;background:var(--fl-success);opacity:.85"></div>
+        <div class="sparkline-bar" style="height:75%;background:var(--fl-success);opacity:.9"></div>
+        <div class="sparkline-bar" style="height:75%;background:var(--fl-success)"></div>
+        <div class="sparkline-bar" style="height:76%;background:var(--fl-success)"></div>
+        <div class="sparkline-bar" style="height:76%;background:var(--fl-success)"></div>
+        <div class="sparkline-bar" style="height:75%;background:var(--fl-success)"></div>
+        <div class="sparkline-bar" style="height:76%;background:var(--fl-success)"></div>
+        <div class="sparkline-bar" style="height:75%;background:var(--fl-success)"></div>
+        <div class="sparkline-bar" style="height:75%;background:var(--fl-success)"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:8px;color:var(--tx-disabled);margin-top:4px"><span>May 1</span><span>May 21</span></div>
+      <div class="quick-stats">
+        <div class="quick-stat"><div class="quick-stat-val" style="color:var(--fl-success)">75.2%</div><div class="quick-stat-label">Best Day</div></div>
+        <div class="quick-stat"><div class="quick-stat-val" style="color:var(--fl-danger)">53%</div><div class="quick-stat-label">Worst Day</div></div>
+        <div class="quick-stat"><div class="quick-stat-val" style="color:var(--fl-info)">12,847</div><div class="quick-stat-label">Total Records</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI QA Drift Detector section (visible as teaser on metrics view) -->
+  <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--sk-primary)">
+    <div class="drift-header-bar">
+      <div class="drift-ai-badge">
+        <div class="ai-icon">&#9733;</div>
+        <div>
+          <div class="ai-label">AI QA Drift Detector</div>
+          <div class="ai-sub">Statistical anomaly &middot; Distribution shift &middot; Correlation</div>
+        </div>
+      </div>
+      <span class="drift-count-pill">3 signals</span>
+      <span style="margin-left:auto;font-size:10px;color:var(--tx-disabled);font-family:'JetBrains Mono',monospace">Last run: 2026-05-21 06:00 UTC</span>
+    </div>
+    <div class="drift-summary-text">
+      Detected <strong>3 drift signals</strong> this period. Most critical: <strong>creditAcctNumber null rate</strong> spiked from 0.3% to 9.2% — isolated to <strong>MOBILE</strong> channel (correlates with May 16 SDK update). Also: transaction amount mean dropped 22%, and TRANSFER type usage doubled unexpectedly.
+    </div>
+    <div class="drift-cards">
+      <!-- Card 1: High -->
+      <div class="drift-card expanded">
+        <div class="drift-card-hdr">
+          <div class="drift-sev high"></div>
+          <div class="drift-card-info">
+            <div class="drift-card-name">creditAcctNumber — Null Rate Spike</div>
+            <div class="drift-card-desc">30x increase in null rate. Correlated with accessChannel=MOBILE since May 16.</div>
+          </div>
+          <span class="drift-badge high">High</span>
+          <span class="drift-since">Since May 16</span>
+        </div>
+        <div class="drift-card-detail">
+          <div class="drift-detail-grid">
+            <div class="drift-box">
+              <h5>Statistical Detail</h5>
+              <div class="drift-stat"><span class="drift-stat-label">Baseline (30d avg)</span><span class="drift-stat-val" style="color:var(--fl-success)">0.3%</span></div>
+              <div class="drift-stat"><span class="drift-stat-label">Current (7d avg)</span><span class="drift-stat-val" style="color:var(--fl-danger)">9.2%</span></div>
+              <div class="drift-stat"><span class="drift-stat-label">Std deviations</span><span class="drift-stat-val" style="color:var(--fl-danger)">+4.7&#963;</span></div>
+              <div class="drift-stat"><span class="drift-stat-label">Records affected</span><span class="drift-stat-val">1,182</span></div>
+            </div>
+            <div class="drift-box">
+              <h5>Correlation</h5>
+              <div class="drift-stat"><span class="drift-stat-label">Dimension</span><span class="drift-stat-val" style="color:var(--fl-info)">accessChannel</span></div>
+              <div class="drift-stat"><span class="drift-stat-label">Value</span><span class="drift-stat-val">MOBILE</span></div>
+              <div class="drift-stat"><span class="drift-stat-label">Null rate (MOBILE)</span><span class="drift-stat-val" style="color:var(--fl-danger)">31.4%</span></div>
+              <div class="drift-stat"><span class="drift-stat-label">Null rate (others)</span><span class="drift-stat-val" style="color:var(--fl-success)">0.2%</span></div>
+              <div class="drift-impact"><strong>&#9888; Decisioning Impact:</strong> Null account numbers bypass fraud scoring — ~1,182 transactions at unscored risk.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Card 2: Medium -->
+      <div class="drift-card">
+        <div class="drift-card-hdr">
+          <div class="drift-sev medium"></div>
+          <div class="drift-card-info">
+            <div class="drift-card-name">transactionAmount — Distribution Shift</div>
+            <div class="drift-card-desc">Mean dropped 22% ($847 → $661). Lower quartile expanding.</div>
+          </div>
+          <span class="drift-badge medium">Medium</span>
+          <span class="drift-since">Since May 12</span>
+        </div>
+      </div>
+      <!-- Card 3: Medium -->
+      <div class="drift-card">
+        <div class="drift-card-hdr">
+          <div class="drift-sev medium"></div>
+          <div class="drift-card-info">
+            <div class="drift-card-name">transactionType — Category Ratio Shift</div>
+            <div class="drift-card-desc">TRANSFER doubled (20% → 41%). No policy change recorded.</div>
+          </div>
+          <span class="drift-badge medium">Medium</span>
+          <span class="drift-since">Since May 14</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

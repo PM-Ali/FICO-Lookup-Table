@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SLA Tab — Final</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--sf-primary:#101b22;--sf-container:#16252f;--sf-raised:#1c2e3d;--tx-primary:#fbfbfb;--tx-secondary:#d0d6da;--tx-disabled:#5e707a;--tx-link:#79a7ff;--sk-primary:#5e707a;--fl-success:#66e5c5;--fl-info:#b5acff;--fl-danger:#ffa5a9;--fl-caution:#ffde33}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf-primary);color:var(--tx-primary);font-family:'Inter',sans-serif;padding:40px}
+h1{font-size:18px;font-weight:600;margin-bottom:6px}
+.sub{font-size:12px;color:var(--tx-secondary);margin-bottom:28px}
+
+/* Section label */
+.section-label{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tx-secondary);margin-bottom:12px;margin-top:24px}
+.section-label:first-of-type{margin-top:0}
+
+/* Two-column */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+
+/* Gauge card (Option B style — clean) */
+.gauge-card{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;padding:20px 24px}
+.gauge-card-header{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.gauge-card-header .dot{width:8px;height:8px;border-radius:3px}
+.gauge-card-header .name{font-size:13px;font-weight:600;color:var(--tx-primary)}
+.gauge-card-header .env{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx-disabled);margin-left:auto}
+.gauge-card-header .sla-type{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--fl-info);background:rgba(181,172,255,.1);padding:2px 7px;border-radius:3px;margin-left:8px}
+
+.gauge-row{display:flex;align-items:center;gap:24px}
+.gauge-wrap{width:120px;height:68px;position:relative;flex-shrink:0}
+.gauge-wrap svg{width:100%;height:100%;overflow:visible}
+.gauge-center{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);text-align:center}
+.gauge-center-val{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;line-height:1}
+.gauge-center-sub{font-size:8px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);margin-top:1px}
+
+.gauge-info{display:flex;flex-direction:column;gap:5px}
+.gauge-info-item{font-size:12px;color:var(--tx-secondary);display:flex;align-items:center;gap:6px}
+.gauge-info-item strong{color:var(--tx-primary);font-weight:600}
+.status-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:5px;font-size:10px;font-weight:700;letter-spacing:.03em}
+.status-pass{background:rgba(102,229,197,.1);color:var(--fl-success);border:1px solid rgba(102,229,197,.2)}
+.status-fail{background:rgba(255,165,169,.1);color:var(--fl-danger);border:1px solid rgba(255,165,169,.2)}
+
+/* Scorecard */
+.scorecard-section{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:10px;overflow:hidden}
+.scorecard-header{padding:11px 16px;border-bottom:1px solid var(--sk-primary);font-size:12px;font-weight:600;color:var(--tx-secondary);letter-spacing:.04em;text-transform:uppercase}
+.scorecard-body{display:grid;grid-template-columns:1fr 1fr}
+.scorecard-panel:first-child{border-right:1px solid var(--sk-primary)}
+.sc-panel-hdr{display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--sf-raised);border-bottom:1px solid var(--sk-primary)}
+.sc-panel-hdr .dot{width:6px;height:6px;border-radius:2px}
+.sc-panel-hdr .name{font-size:11px;font-weight:600;color:var(--tx-primary)}
+.sc-panel-hdr .env{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx-disabled);margin-left:auto}
+.sc-table{width:100%;border-collapse:collapse}
+.sc-table th{text-align:left;font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-disabled);padding:7px 12px;border-bottom:1px solid var(--sk-primary)}
+.sc-table td{padding:8px 12px;border-bottom:1px solid var(--sk-primary);font-size:11px}
+.sc-table tr:last-child td{border-bottom:none}
+.mn{font-weight:500;color:var(--tx-primary)}
+.mv{font-family:'JetBrains Mono',monospace;font-weight:600}
+.mt{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx-disabled)}
+.pill{display:inline-flex;padding:2px 7px;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.pill-pass{background:rgba(102,229,197,.12);color:var(--fl-success)}
+.pill-info{background:rgba(181,172,255,.1);color:var(--fl-info)}
+</style>
+</head>
+<body>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+  <div>
+    <h1 style="margin-bottom:4px">SLA Tab</h1>
+    <div class="sub" style="margin-bottom:0">Two SLA metrics: Uptime (availability) and Response Time (latency). One gauge per composition per SLA.</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div style="display:flex;align-items:center;gap:6px;padding:6px 12px;background:rgba(181,172,255,.08);border:1px solid rgba(181,172,255,.2);border-radius:6px">
+      <span style="font-size:12px;color:var(--fl-info)">&#9432;</span>
+      <span style="font-family:'Inter',sans-serif;font-size:11px;color:var(--fl-info);font-weight:500">Updated monthly</span>
+    </div>
+    <div style="position:relative;display:inline-flex">
+      <select style="appearance:none;-webkit-appearance:none;background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:6px;color:var(--tx-primary);font-family:'Inter',sans-serif;font-size:12px;font-weight:500;padding:7px 32px 7px 12px;cursor:pointer;outline:none;min-width:140px">
+        <option>May 2026</option>
+        <option>April 2026</option>
+        <option>March 2026</option>
+        <option>February 2026</option>
+        <option>January 2026</option>
+        <option>December 2025</option>
+        <option>November 2025</option>
+        <option>October 2025</option>
+        <option>September 2025</option>
+        <option>August 2025</option>
+        <option>July 2025</option>
+        <option>June 2025</option>
+      </select>
+      <span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--tx-disabled);pointer-events:none">▼</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLA 1: Uptime -->
+<div class="section-label">Uptime SLA</div>
+<div class="two-col">
+
+  <div class="gauge-card">
+    <div class="gauge-card-header">
+      <span class="dot" style="background:#0a6de6"></span>
+      <span class="name">FeaturePerfEP</span>
+      <span class="sla-type">Uptime</span>
+      <span class="env">Dev · 0002</span>
+    </div>
+    <div class="gauge-row">
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 120 68">
+          <path d="M 8 60 A 52 52 0 0 1 112 60" fill="none" stroke="#304552" stroke-width="7" stroke-linecap="round"/>
+          <path d="M 8 60 A 52 52 0 0 1 111.5 59.5" fill="none" stroke="#66e5c5" stroke-width="7" stroke-linecap="round"/>
+        </svg>
+        <div class="gauge-center">
+          <div class="gauge-center-val" style="color:var(--fl-success)">99.97%</div>
+          <div class="gauge-center-sub">Uptime</div>
+        </div>
+      </div>
+      <div class="gauge-info">
+        <div class="gauge-info-item"><strong>Target:</strong> ≥ 99.9%</div>
+        <div class="gauge-info-item"><span class="status-chip status-pass">✓ Passing</span></div>
+        <div class="gauge-info-item" style="font-size:10px;color:var(--tx-disabled)">30d window · 1.43M tx processed</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gauge-card">
+    <div class="gauge-card-header">
+      <span class="dot" style="background:var(--fl-success)"></span>
+      <span class="name">BankH</span>
+      <span class="sla-type">Uptime</span>
+      <span class="env">Perf · 0003</span>
+    </div>
+    <div class="gauge-row">
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 120 68">
+          <path d="M 8 60 A 52 52 0 0 1 112 60" fill="none" stroke="#304552" stroke-width="7" stroke-linecap="round"/>
+          <path d="M 8 60 A 52 52 0 0 1 112 60" fill="none" stroke="#66e5c5" stroke-width="7" stroke-linecap="round"/>
+        </svg>
+        <div class="gauge-center">
+          <div class="gauge-center-val" style="color:var(--fl-success)">99.99%</div>
+          <div class="gauge-center-sub">Uptime</div>
+        </div>
+      </div>
+      <div class="gauge-info">
+        <div class="gauge-info-item"><strong>Target:</strong> ≥ 99.9%</div>
+        <div class="gauge-info-item"><span class="status-chip status-pass">✓ Passing</span></div>
+        <div class="gauge-info-item" style="font-size:10px;color:var(--tx-disabled)">30d window · 820K tx processed</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- SLA 2: Response Time -->
+<div class="section-label">Response Time SLA</div>
+<div class="two-col">
+
+  <div class="gauge-card">
+    <div class="gauge-card-header">
+      <span class="dot" style="background:#0a6de6"></span>
+      <span class="name">FeaturePerfEP</span>
+      <span class="sla-type">Response</span>
+      <span class="env">Dev · 0002</span>
+    </div>
+    <div class="gauge-row">
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 120 68">
+          <path d="M 8 60 A 52 52 0 0 1 112 60" fill="none" stroke="#304552" stroke-width="7" stroke-linecap="round"/>
+          <path d="M 8 60 A 52 52 0 0 1 95 18" fill="none" stroke="#66e5c5" stroke-width="7" stroke-linecap="round"/>
+        </svg>
+        <div class="gauge-center">
+          <div class="gauge-center-val" style="color:var(--tx-link)">42ms</div>
+          <div class="gauge-center-sub">p50</div>
+        </div>
+      </div>
+      <div class="gauge-info">
+        <div class="gauge-info-item"><strong>p50:</strong> 42 ms</div>
+        <div class="gauge-info-item"><strong>p95:</strong> <span style="color:var(--fl-caution)">128 ms</span></div>
+        <div class="gauge-info-item"><strong>p99:</strong> <span style="color:var(--fl-danger)">187 ms</span></div>
+        <div class="gauge-info-item"><strong>Target:</strong> p99 ≤ 500 ms</div>
+        <div class="gauge-info-item"><span class="status-chip status-pass">✓ Passing</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gauge-card">
+    <div class="gauge-card-header">
+      <span class="dot" style="background:var(--fl-success)"></span>
+      <span class="name">BankH</span>
+      <span class="sla-type">Response</span>
+      <span class="env">Perf · 0003</span>
+    </div>
+    <div class="gauge-row">
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 120 68">
+          <path d="M 8 60 A 52 52 0 0 1 112 60" fill="none" stroke="#304552" stroke-width="7" stroke-linecap="round"/>
+          <path d="M 8 60 A 52 52 0 0 1 88 14" fill="none" stroke="#66e5c5" stroke-width="7" stroke-linecap="round"/>
+        </svg>
+        <div class="gauge-center">
+          <div class="gauge-center-val" style="color:var(--tx-link)">35ms</div>
+          <div class="gauge-center-sub">p50</div>
+        </div>
+      </div>
+      <div class="gauge-info">
+        <div class="gauge-info-item"><strong>p50:</strong> 35 ms</div>
+        <div class="gauge-info-item"><strong>p95:</strong> <span style="color:var(--fl-caution)">95 ms</span></div>
+        <div class="gauge-info-item"><strong>p99:</strong> <span style="color:var(--fl-danger)">142 ms</span></div>
+        <div class="gauge-info-item"><strong>Target:</strong> p99 ≤ 500 ms</div>
+        <div class="gauge-info-item"><span class="status-chip status-pass">✓ Passing</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Scorecard table -->
+<div class="section-label">SLA Scorecard</div>
+<div class="scorecard-section">
+  <div class="scorecard-body">
+    <div class="scorecard-panel">
+      <div class="sc-panel-hdr"><span class="dot" style="background:#0a6de6"></span><span class="name">FeaturePerfEP</span><span class="env">Dev · 0002</span></div>
+      <table class="sc-table">
+        <thead><tr><th>Metric</th><th>Actual</th><th>Target</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="mn">Uptime</td><td class="mv" style="color:var(--fl-success)">99.97%</td><td class="mt">≥ 99.9%</td><td><span class="pill pill-pass">Pass</span></td></tr>
+          <tr><td class="mn">Success Rate</td><td class="mv" style="color:var(--fl-success)">99.7%</td><td class="mt">≥ 99.5%</td><td><span class="pill pill-pass">Pass</span></td></tr>
+          <tr><td class="mn">p50 Latency</td><td class="mv" style="color:var(--tx-link)">42 ms</td><td class="mt">≤ 100 ms</td><td><span class="pill pill-pass">Pass</span></td></tr>
+          <tr><td class="mn">p95 Latency</td><td class="mv" style="color:var(--fl-caution)">128 ms</td><td class="mt">≤ 200 ms</td><td><span class="pill pill-pass">Pass</span></td></tr>
+          <tr><td class="mn">p99 Latency</td><td class="mv" style="color:var(--fl-danger)">187 ms</td><td class="mt">≤ 500 ms</td><td><span class="pill pill-pass">Pass</span></td></tr>
+          <tr><td class="mn">Peak TPS</td><td class="mv" style="color:var(--fl-info)">16.4</td><td class="mt">—</td><td><span class="pill pill-info">Info</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="scorecard-panel">
+      <div class="sc-panel-hdr"><span class="dot" style="background:var(--fl-success)"></span><span class="name">BankH</span><span class="env">Perf · 0003</span></div>
+      <table class="sc-table">
+        <thead><tr><th>Metric</th><th>Actual</th><th>Target</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="mn">Uptime</td><td class="mv" style="color:var(--fl-success)">99.99%</td><td class="mt">≥ 99.9%</td><td><span class="pill pill-pass">Pass</span></td></tr>
+          <tr><td class="mn">Success Rate</td><td class="mv" style="color:var(--fl-success)">99.9%</td><td class="mt">≥ 99.5%</td><td><span class="pill pill-pass">Pass</span></td></tr>
+          <tr><td class="mn">p50 Latency</td><td class="mv" style="color:var(--tx-link)">35 ms</td><td class="mt">≤ 100 ms</td><td><span class="pill pill-pass">Pass</span></td></tr>
+          <tr><td class="mn">p95 Latency</td><td class="mv" style="color:var(--fl-caution)">95 ms</td><td class="mt">≤ 200 ms</td><td><span class="pill pill-pass">Pass</span></td></tr>
+          <tr><td class="mn">p99 Latency</td><td class="mv" style="color:var(--fl-danger)">142 ms</td><td class="mt">≤ 500 ms</td><td><span class="pill pill-pass">Pass</span></td></tr>
+          <tr><td class="mn">Peak TPS</td><td class="mv" style="color:var(--fl-info)">22.1</td><td class="mt">—</td><td><span class="pill pill-info">Info</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

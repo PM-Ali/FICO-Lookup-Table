@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Tracker — v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sf-primary:#101b22;--sf-container:#16252f;--sf-raised:#1c2e3d;
+  --tx-primary:#fbfbfb;--tx-secondary:#D0D6DA;--tx-disabled:#5e707a;
+  --sk-primary:#5e707a;
+  --c-primary:#304552;--c-info:#0A6DE6;--c-border:#007799;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--sf-primary);color:var(--tx-primary);font-family:'Inter',sans-serif;font-size:14px;padding:24px;}
+h1{font-size:18px;font-weight:700;margin-bottom:3px;}
+.subtitle{color:var(--tx-secondary);font-size:12px;margin-bottom:18px;}
+
+.frame{background:var(--sf-container);border:1px solid var(--sk-primary);border-radius:12px;overflow:hidden;max-width:980px;margin:0 auto;}
+.topbar{background:var(--sf-raised);border-bottom:1px solid var(--sk-primary);padding:9px 18px;display:flex;align-items:center;gap:10px;}
+.tab{font-size:13px;font-weight:500;color:var(--tx-disabled);padding:4px 10px;border-bottom:2px solid transparent;}
+.tab.active{color:var(--c-info);border-bottom-color:var(--c-info);font-weight:600;}
+
+.toolbar{padding:11px 18px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(94,112,122,.2);}
+.toolbar-left{display:flex;align-items:center;gap:10px;flex:1;}
+.date-chip{display:flex;flex-direction:column;font-family:'JetBrains Mono',monospace;line-height:1.3;}
+.d-date{font-size:11px;font-weight:700;color:var(--tx-primary);}
+.d-time{font-size:11px;color:var(--c-border);}
+.d-tz{font-size:9px;color:var(--tx-disabled);}
+.vdiv{width:1px;height:26px;background:var(--sk-primary);opacity:.4;}
+.stat-chip{display:flex;flex-direction:column;align-items:center;background:var(--sf-raised);border-radius:6px;padding:5px 10px;}
+.stat-num{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:var(--tx-primary);line-height:1;}
+.stat-label{font-size:9px;color:var(--tx-disabled);text-transform:uppercase;letter-spacing:.06em;margin-top:2px;}
+.live-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(0,119,153,.09);border:1px solid rgba(0,119,153,.3);border-radius:999px;padding:4px 11px;font-size:10px;font-weight:600;color:#4ab8d0;letter-spacing:.06em;}
+.live-dot{width:5px;height:5px;border-radius:50%;background:#4ab8d0;animation:blink 2.5s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+.toolbar-right{display:flex;gap:6px;}
+.btn{font-family:'Inter',sans-serif;font-size:12px;font-weight:600;padding:5px 12px;border-radius:6px;border:1px solid var(--sk-primary);background:transparent;color:var(--tx-secondary);cursor:pointer;}
+.btn-now{background:var(--c-info);color:#fff;border-color:var(--c-info);}
+
+/* Platform map */
+.platform-map{
+  padding:14px 16px;
+  display:grid;
+  grid-template-areas:
+    "feat feat dec  test"
+    "comp gen  gen  test";
+  grid-template-columns:2.2fr 1.8fr 1.5fr 1fr;
+  grid-template-rows:auto auto;
+  gap:10px;
+}
+.seg{border-radius:10px;padding:12px 14px;border:1px solid rgba(94,112,122,.25);background:rgba(20,34,45,.5);}
+.seg-feat{grid-area:feat;}
+.seg-dec{grid-area:dec;}
+.seg-test{grid-area:test;}
+.seg-comp{grid-area:comp;}
+.seg-gen{grid-area:gen;}
+
+/* Segment label — very subtle */
+.seg-label{
+  font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;
+  color:rgba(94,112,122,.6);  /* greyed — barely visible */
+  margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;
+}
+.seg-active-cnt{font-family:'JetBrains Mono',monospace;font-size:8px;color:rgba(0,119,153,.5);}
+
+.bubbles{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;}
+
+/* Bubble */
+.bubble{
+  border-radius:50%;
+  background:var(--sf-raised);
+  border:1.5px solid rgba(94,112,122,.4);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;flex-shrink:0;cursor:pointer;
+  transition:transform .12s,border-color .12s;
+  overflow:hidden; /* keep avatars inside circle */
+}
+.bubble:hover{transform:scale(1.06);}
+.bubble.dead{opacity:.18;pointer-events:none;}
+.bubble.warm{background:rgba(48,69,82,.35);border-color:rgba(0,119,153,.28);}
+.bubble.hot{background:var(--c-primary);border-color:var(--c-border);}
+.bubble.hot::after{
+  content:'';position:absolute;top:5px;right:5px;
+  width:5px;height:5px;border-radius:50%;
+  background:var(--c-info);animation:blink 2.5s infinite;
+  z-index:2;
+}
+
+/* Zone name — GREYED, very subdued */
+.b-name{
+  font-size:8px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;
+  text-align:center;
+  color:rgba(94,112,122,.55);  /* very grey, almost invisible */
+  line-height:1.2;padding:0 6px;position:relative;z-index:1;
+}
+
+/* Avatar layouts — maximise use of space inside bubble */
+
+/* Single row — for 1-3 users */
+.b-avs-row{display:flex;align-items:center;margin-top:3px;position:relative;z-index:1;}
+.b-avs-row .av{border:1.5px solid var(--sf-raised);margin-left:-4px;flex-shrink:0;}
+.b-avs-row .av:first-child{margin-left:0;}
+
+/* Grid 2×2 — for 4 users in a larger bubble */
+.b-avs-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:2px;
+  margin-top:3px;position:relative;z-index:1;
+}
+
+/* 2-row staggered — for 5-6 users */
+.b-avs-rows{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:3px;position:relative;z-index:1;}
+.b-avs-rows .row{display:flex;gap:2px;}
+
+.av{border-radius:50%;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+/* sizes scale with bubble size */
+.av-s{width:15px;height:15px;font-size:5px;}
+.av-m{width:20px;height:20px;font-size:7px;}
+.av-l{width:24px;height:24px;font-size:8px;}
+.av-xl{width:28px;height:28px;font-size:9px;}
+
+.ov{border-radius:50%;background:rgba(48,69,82,.9);border:1.5px solid var(--c-border);font-weight:700;color:var(--tx-secondary);display:flex;align-items:center;justify-content:center;font-size:7px;flex-shrink:0;}
+.ov-s{width:15px;height:15px;}
+
+/* Bubble sizes by user count */
+.u0{width:36px;height:36px;}
+.u1{width:52px;height:52px;}
+.u2{width:64px;height:64px;}
+.u3{width:76px;height:76px;}
+.u4{width:88px;height:88px;}
+.u5{width:100px;height:100px;}
+.u6{width:114px;height:114px;}
+
+/* Who's Here */
+.presence-strip{margin:0 16px 14px;padding:8px 12px;background:rgba(48,69,82,.18);border:1px solid rgba(0,119,153,.18);border-radius:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.ph{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#4ab8d0;white-space:nowrap;}
+.pl{display:flex;gap:6px;flex-wrap:wrap;flex:1;}
+.who{display:flex;align-items:center;gap:4px;background:var(--sf-raised);border:1px solid var(--sk-primary);border-radius:12px;padding:2px 8px 2px 3px;font-size:11px;color:var(--tx-secondary);cursor:pointer;transition:border-color .12s;}
+.who:hover{border-color:var(--c-info);}
+.who.selected{border-color:var(--c-info);background:rgba(10,109,230,.08);}
+.wh-av{width:15px;height:15px;border-radius:50%;font-size:5px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;}
+.wh-zone{font-size:9px;color:var(--tx-disabled);}
+.wh-ago{font-family:'JetBrains Mono',monospace;font-size:9px;color:#4ab8d0;margin-left:1px;}
+
+/* Timeline */
+.tl{padding:0 16px 14px;}
+.tl-track{height:3px;background:var(--sf-raised);border-radius:2px;position:relative;margin:5px 0;}
+.tl-fill{height:100%;background:var(--c-border);border-radius:2px;width:100%;opacity:.5;}
+.tl-thumb{position:absolute;right:-1px;top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;background:var(--c-info);border:2px solid var(--sf-primary);}
+.tl-footer{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx-disabled);}
+.tl-now{color:var(--c-info);font-weight:600;}
+
+/* ── User detail panel (click a Who's Here user) ── */
+.user-panel{
+  margin:0 16px 14px;
+  background:rgba(10,109,230,.05);
+  border:1px solid rgba(10,109,230,.2);
+  border-radius:8px;overflow:hidden;
+}
+.up-hdr{
+  background:rgba(10,109,230,.08);
+  border-bottom:1px solid rgba(10,109,230,.15);
+  padding:8px 14px;
+  display:flex;align-items:center;gap:8px;
+}
+.up-av{width:26px;height:26px;border-radius:50%;font-size:9px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;border:2px solid rgba(10,109,230,.4);}
+.up-name{font-size:13px;font-weight:600;color:var(--tx-primary);flex:1;}
+.up-badge{font-size:9px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(0,119,153,.15);color:#4ab8d0;border:1px solid rgba(0,119,153,.3);}
+.up-close{background:none;border:none;color:var(--tx-disabled);cursor:pointer;font-size:14px;padding:0 4px;}
+.up-body{padding:8px 14px;}
+.up-meta{font-size:10px;color:var(--tx-disabled);margin-bottom:8px;font-family:'JetBrains Mono',monospace;}
+.up-events{display:flex;flex-direction:column;gap:4px;}
+.up-event{display:flex;align-items:flex-start;gap:8px;padding:5px 7px;border-radius:5px;background:var(--sf-raised);}
+.up-event.recent{background:rgba(10,109,230,.07);border-left:2px solid var(--c-info);}
+.ue-time{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--tx-disabled);white-space:nowrap;padding-top:1px;min-width:40px;}
+.ue-body{flex:1;font-size:11px;}
+.ue-action{color:var(--tx-secondary);}
+.ue-zone{display:inline-block;font-size:9px;font-weight:600;padding:1px 5px;border-radius:3px;background:var(--sf-primary);color:#4ab8d0;margin-left:3px;}
+.ue-ago{font-family:'JetBrains Mono',monospace;font-size:9px;color:#4ab8d0;margin-left:4px;}
+</style>
+</head>
+<body>
+
+<h1>Live Tracker — v3</h1>
+<p class="subtitle">Zone names greyed · all avatars shown inside bubble · click user = last 30 min activity only</p>
+
+<div class="frame">
+  <div class="topbar">
+    <span class="tab">Audit Events</span>
+    <span class="tab">Insights</span>
+    <span class="tab active">Live Tracker</span>
+  </div>
+
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="date-chip">
+        <span class="d-date">Sat, May 3</span>
+        <span class="d-time">14:22:07</span>
+        <span class="d-tz">EST</span>
+      </div>
+      <div class="vdiv"></div>
+      <div class="stat-chip"><div class="stat-num">7</div><div class="stat-label">actors online</div></div>
+      <div class="stat-chip"><div class="stat-num">6</div><div class="stat-label">zones active</div></div>
+      <div class="live-badge"><span class="live-dot"></span> LIVE · 30 min</div>
+    </div>
+    <div class="toolbar-right">
+      <button class="btn">▶ Play</button>
+      <button class="btn btn-now">● Now</button>
+    </div>
+  </div>
+
+  <div class="platform-map">
+
+    <!-- FEATURES -->
+    <div class="seg seg-feat">
+      <div class="seg-label">Features <span class="seg-active-cnt">4 active</span></div>
+      <div class="bubbles">
+
+        <!-- Aggregations: 6 users — show all 6 in 2-row layout -->
+        <div class="bubble u6 hot">
+          <span class="b-name">Aggregations</span>
+          <div class="b-avs-rows">
+            <div class="row">
+              <div class="av av-l" style="background:#1a3a7a">AK</div>
+              <div class="av av-l" style="background:#3a1a6a">MB</div>
+              <div class="av av-l" style="background:#4a2010">CI</div>
+            </div>
+            <div class="row">
+              <div class="av av-l" style="background:#0f3020">FP</div>
+              <div class="av av-l" style="background:#4a1050">SA</div>
+              <div class="av av-l" style="background:#1a4a3a">JD</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expression: 4 users — 2×2 grid -->
+        <div class="bubble u4 hot">
+          <span class="b-name">Expression</span>
+          <div class="b-avs-grid">
+            <div class="av av-m" style="background:#1a3a7a">AK</div>
+            <div class="av av-m" style="background:#3a1a6a">MB</div>
+            <div class="av av-m" style="background:#4a2010">CI</div>
+            <div class="av av-m" style="background:#2a1a5a">NP</div>
+          </div>
+        </div>
+
+        <!-- Hotlist Mgmt: 2 users -->
+        <div class="bubble u2 warm">
+          <span class="b-name">Hotlist Mgmt</span>
+          <div class="b-avs-row">
+            <div class="av av-m" style="background:#0f3020">FP</div>
+            <div class="av av-m" style="background:#4a1050">SA</div>
+          </div>
+        </div>
+
+        <!-- Hotlist: 1 user -->
+        <div class="bubble u1 warm">
+          <span class="b-name">Hotlist</span>
+          <div class="b-avs-row">
+            <div class="av av-s" style="background:#1a4a3a">JD</div>
+          </div>
+        </div>
+
+        <!-- Primitive: 0 users -->
+        <div class="bubble u0 dead"><span class="b-name">Primitive</span></div>
+      </div>
+    </div>
+
+    <!-- DECISIONS -->
+    <div class="seg seg-dec">
+      <div class="seg-label">Decisions <span class="seg-active-cnt">1 active</span></div>
+      <div class="bubbles">
+        <!-- Ruleset: 3 users -->
+        <div class="bubble u3 hot">
+          <span class="b-name">Ruleset</span>
+          <div class="b-avs-row">
+            <div class="av av-m" style="background:#4a2010">CI</div>
+            <div class="av av-m" style="background:#1a3a7a">AK</div>
+            <div class="av av-m" style="background:#2a1a5a">NP</div>
+          </div>
+        </div>
+        <div class="bubble u0 dead"><span class="b-name">Trees</span></div>
+        <div class="bubble u0 dead"><span class="b-name">Tables</span></div>
+      </div>
+    </div>
+
+    <!-- TESTING -->
+    <div class="seg seg-test">
+      <div class="seg-label">Testing <span class="seg-active-cnt">1 active</span></div>
+      <div class="bubbles" style="flex-direction:column;align-items:center;">
+        <!-- Test Cases: 2 users -->
+        <div class="bubble u2 warm">
+          <span class="b-name">Test Cases</span>
+          <div class="b-avs-row">
+            <div class="av av-m" style="background:#0f3020">FP</div>
+            <div class="av av-m" style="background:#3a2a0a">RM</div>
+          </div>
+        </div>
+        <div class="bubble u0 dead" style="margin-top:8px;"><span class="b-name">Test Exec</span></div>
+      </div>
+    </div>
+
+    <!-- COMPOSITIONS -->
+    <div class="seg seg-comp">
+      <div class="seg-label">Compositions <span class="seg-active-cnt">1 active</span></div>
+      <div class="bubbles">
+        <!-- TRAC: 5 users — 2-row layout -->
+        <div class="bubble u5 hot">
+          <span class="b-name">TRAC</span>
+          <div class="b-avs-rows">
+            <div class="row">
+              <div class="av av-m" style="background:#1a3a7a">AK</div>
+              <div class="av av-m" style="background:#4a2010">CI</div>
+              <div class="av av-m" style="background:#3a1a6a">MB</div>
+            </div>
+            <div class="row">
+              <div class="av av-m" style="background:#0f3020">FP</div>
+              <div class="av av-m" style="background:#1a4a2a">DL</div>
+            </div>
+          </div>
+        </div>
+        <div class="bubble u0 dead"><span class="b-name">Biz Process</span></div>
+        <div class="bubble u0 dead"><span class="b-name">Approval</span></div>
+        <div class="bubble u0 dead"><span class="b-name">Task</span></div>
+        <div class="bubble u0 dead"><span class="b-name">Deployment</span></div>
+      </div>
+    </div>
+
+    <!-- GENERAL -->
+    <div class="seg seg-gen">
+      <div class="seg-label">
+        General
+        <span style="font-size:8px;color:rgba(94,112,122,.45);text-transform:none;letter-spacing:0;font-weight:400;">catch-all</span>
+      </div>
+      <div class="bubbles" style="align-items:center;">
+        <!-- IAM: 3 users -->
+        <div class="bubble u3 hot">
+          <span class="b-name">IAM / Perms</span>
+          <div class="b-avs-row">
+            <div class="av av-m" style="background:#1a4a2a">DL</div>
+            <div class="av av-m" style="background:#4a2a1a">KW</div>
+            <div class="av av-m" style="background:#2a1a4a">PR</div>
+          </div>
+        </div>
+        <!-- Platform Ops: 2 users -->
+        <div class="bubble u2 warm">
+          <span class="b-name">Platform Ops</span>
+          <div class="b-avs-row">
+            <div class="av av-m" style="background:#3a1a1a">JS</div>
+            <div class="av av-m" style="background:#1a3a2a">HL</div>
+          </div>
+        </div>
+        <!-- API Access: 1 user -->
+        <div class="bubble u1 warm">
+          <span class="b-name">API</span>
+          <div class="b-avs-row">
+            <div class="av av-s" style="background:#1a2a4a">TM</div>
+          </div>
+        </div>
+        <div class="bubble u0 dead"><span class="b-name">Other</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Who's Here — clicking a user opens their 30-min panel -->
+  <div class="presence-strip">
+    <span class="ph">● Who's Here</span>
+    <div class="pl">
+      <div class="who selected" onclick="togglePanel(this)">
+        <div class="wh-av" style="background:#1a3a7a">AK</div>
+        alikhan@fico.com
+        <span class="wh-zone">· Aggregations</span>
+        <span class="wh-ago">2m</span>
+      </div>
+      <div class="who" onclick="togglePanel(this)">
+        <div class="wh-av" style="background:#3a1a6a">MB</div>
+        macbelniak@fico.com
+        <span class="wh-zone">· Expression</span>
+        <span class="wh-ago">7m</span>
+      </div>
+      <div class="who" onclick="togglePanel(this)">
+        <div class="wh-av" style="background:#4a2010">CI</div>
+        comp-ns-iam
+        <span class="wh-zone">· Aggregations</span>
+        <span class="wh-ago">11m</span>
+      </div>
+      <div class="who" onclick="togglePanel(this)">
+        <div class="wh-av" style="background:#0f3020">FP</div>
+        featplat-admin
+        <span class="wh-zone">· TRAC</span>
+        <span class="wh-ago">15m</span>
+      </div>
+      <div class="who" onclick="togglePanel(this)">
+        <div class="wh-av" style="background:#1a4a2a">DL</div>
+        dlindsey@fico.com
+        <span class="wh-zone">· IAM</span>
+        <span class="wh-ago">19m</span>
+      </div>
+      <div class="who" onclick="togglePanel(this)">
+        <div class="wh-av" style="background:#0f3020">SA</div>
+        satherly@fico.com
+        <span class="wh-zone">· Hotlist Mgmt</span>
+        <span class="wh-ago">24m</span>
+      </div>
+      <div class="who" onclick="togglePanel(this)">
+        <div class="wh-av" style="background:#3a2a0a">RM</div>
+        rmckinley@fico.com
+        <span class="wh-zone">· Test Cases</span>
+        <span class="wh-ago">27m</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- User detail panel — last 30 min ONLY -->
+  <div class="user-panel" id="userPanel">
+    <div class="up-hdr">
+      <div class="up-av" style="background:#1a3a7a">AK</div>
+      <span class="up-name">alikhan@fico.com</span>
+      <span class="up-badge">Last 30 min · 6 events</span>
+      <button class="up-close" onclick="closePanel()">✕</button>
+    </div>
+    <div class="up-body">
+      <div class="up-meta">14:00–14:22 EST · showing all activity in last 30 min</div>
+      <div class="up-events">
+        <div class="up-event recent">
+          <span class="ue-time">14:22</span>
+          <div class="ue-body"><span class="ue-action">Archived expression feature ExprK6_V0</span><span class="ue-zone">Expression</span><span class="ue-ago">2m ago</span></div>
+        </div>
+        <div class="up-event recent">
+          <span class="ue-time">14:20</span>
+          <div class="ue-body"><span class="ue-action">Listed expression features</span><span class="ue-zone">Expression</span><span class="ue-ago">4m ago</span></div>
+        </div>
+        <div class="up-event">
+          <span class="ue-time">14:14</span>
+          <div class="ue-body"><span class="ue-action">Updated aggregation feature qtd_Acum</span><span class="ue-zone">Aggregations</span><span class="ue-ago">10m ago</span></div>
+        </div>
+        <div class="up-event">
+          <span class="ue-time">14:09</span>
+          <div class="ue-body"><span class="ue-action">Created aggregation feature</span><span class="ue-zone">Aggregations</span><span class="ue-ago">15m ago</span></div>
+        </div>
+        <div class="up-event">
+          <span class="ue-time">14:05</span>
+          <div class="ue-body"><span class="ue-action">Listed aggregation features</span><span class="ue-zone">Aggregations</span><span class="ue-ago">19m ago</span></div>
+        </div>
+        <div class="up-event">
+          <span class="ue-time">13:58</span>
+          <div class="ue-body"><span class="ue-action">Published feature set v2026.05</span><span class="ue-zone">Expression</span><span class="ue-ago">26m ago</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tl">
+    <div class="tl-track">
+      <div class="tl-fill"></div>
+      <div class="tl-thumb"></div>
+    </div>
+    <div class="tl-footer">
+      <span>Apr 27</span><span>Apr 29</span><span>May 1</span><span class="tl-now">● NOW</span>
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePanel(el) {
+  document.querySelectorAll('.who').forEach(w => w.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('userPanel').style.display = '';
+}
+function closePanel() {
+  document.getElementById('userPanel').style.display = 'none';
+  document.querySelectorAll('.who').forEach(w => w.classList.remove('selected'));
+}
+</script>
+</body>
+</html>
